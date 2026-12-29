@@ -1,0 +1,14 @@
+{
+  "name": "pixel-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn images into pixel art for wplace, bplace, pixelcanvas and pixelplanet",
+  "scripts": {
+    "start": "python -m http.server 8080 -d site",
+    "test": "node tests/smoke.js",
+    "images": "node docs/make-images.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
