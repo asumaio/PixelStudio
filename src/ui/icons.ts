@@ -338,8 +338,8 @@ const PIXEL_INKS = {
   b: '#5cb8ff',
   k: '#8a5a3b',
   r: '#ff5d73',
-  d: '#7c86ff',
-  s: '#c3c9da', // steam, animated by the style sheet
+  d: '#fff',
+  s: '#f4f6fb', // steam, animated by the style sheet
 }
 
 export const pix = (n: string) =>

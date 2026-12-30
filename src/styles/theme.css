@@ -70,7 +70,13 @@ button.on {
   place-items: center;
   flex: none;
   width: 36px;
-  background: var(--p2);
+}
+/* each in its own colour, with the same relief as every button */
+#coffee {
+  background: #9c6438;
+}
+#discord {
+  background: #5865f2;
 }
 /* the name is for screen readers; the drawing speaks for itself */
 .social span {
@@ -83,6 +89,7 @@ button.on {
 .social:hover,
 .social:focus-visible {
   border-color: var(--a2);
+  filter: brightness(1.12);
 }
 .social:active {
   box-shadow: inset 2px 2px 0 #0008;
