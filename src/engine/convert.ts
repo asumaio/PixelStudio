@@ -1,6 +1,7 @@
 /** Entry point of the engine. */
 
 import { rgbToLab } from './color/space'
+import { convertFaithful } from './faithful/convert'
 import { convertFlatImage } from './flat/convert'
 import { paintMosaic } from './mosaic/paint'
 import { paintByZones } from './painter/paint'
@@ -37,6 +38,9 @@ export async function convertImage({
   palette: Rgb[]
   options: EngineOptions
 }): Promise<ConvertResult> {
+  if (options.mode === 'faithful') {
+    return convertFaithful(pixels, width, height, palette)
+  }
   if (options.mode === 'mosaic') {
     return paintMosaic(pixels, width, height, scale, palette, options.shadeStrength || 1)
   }

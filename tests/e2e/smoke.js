@@ -1,5 +1,6 @@
 // Walks through the built studio end to end:  npm run test:e2e
 import assert from 'node:assert'
+import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { done, launch, open, ROOT, serve } from './helpers.js'
@@ -200,8 +201,31 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`#${id}`)])
     await dl.saveAs(temporary(id))
   }
+  await page.fill('#wplacePlace', '1024, 1024, 0, 0')
+  const [wplace] = await Promise.all([page.waitForEvent('download'), page.click('#xWplace')])
+  await wplace.saveAs(temporary('wplace'))
+  // the browser reads the indexed PNG inside the template back with the colours of the art
+  const template = JSON.parse(fs.readFileSync(temporary('wplace'), 'utf8'))
+  const differences = await page.evaluate(async (dataUrl) => {
+    const image = new Image()
+    image.src = dataUrl
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    const decoded = context.getImageData(0, 0, image.width, image.height).data
+    const { rendered, edits, paletteRgb } = window.pixelStudio.state
+    return [...rendered].filter((value, i) => {
+      const colour = edits.get(i) ?? value
+      if (colour < 0) return decoded[i * 4 + 3] !== 0
+      return paletteRgb[colour].some((channel, c) => decoded[i * 4 + c] !== channel)
+    }).length
+  }, template.image.dataUrl)
+  assert.strictEqual(differences, 0)
   await page.keyboard.press('Escape')
-  ok('export PNG, guide and CSV')
+  ok('export PNG, guide, CSV and wplace template')
 
   const [projectDownload] = await Promise.all([page.waitForEvent('download'), page.click('#saveP')])
   assert.strictEqual(projectDownload.suggestedFilename(), 'pixelstudio-project.json')

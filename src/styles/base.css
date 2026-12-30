@@ -204,6 +204,21 @@ header {
   padding: 5px 14px;
   border-radius: 20px;
 }
+/* the quick preview of a large image */
+#busy:has(canvas:not([hidden])) {
+  border-radius: 8px;
+  padding: 8px;
+}
+#preview {
+  display: block;
+  max-width: min(320px, 60vw);
+  max-height: 40vh;
+  margin-bottom: 4px;
+  image-rendering: pixelated;
+}
+#preview[hidden] {
+  display: none;
+}
 #txt {
   top: 62px;
   left: 10px;

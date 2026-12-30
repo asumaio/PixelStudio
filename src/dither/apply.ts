@@ -6,6 +6,7 @@ import { state } from '../state'
 import type { Conversion } from '../types'
 import { closestPaletteColor, plainOklab } from './color'
 import { ARTIST_PATTERNS, DIFFUSION_KERNELS, ditherThreshold, noise } from './patterns'
+import { smoothAreas } from './placement'
 
 // Returns a copy of `solid` (palette indices) with the dithering of `settings` applied.
 export function applyDithering(
@@ -144,9 +145,17 @@ function applyClassicDithering(
 ) {
   const result = solid.slice()
   const { blendColor, blendAmount, source, paletteIds } = info
+  // "only smooth areas": edges and textures stay solid, unless painted by hand
+  const smooth =
+    settings.ditherPlacement === 'smooth' && source
+      ? smoothAreas(source, width, result.length / width)
+      : null
   // empty pixels and strokes are never dotted
   const active = (i: number) =>
-    result[i] >= 0 && blendColor[i] !== -2 && dithersAt(i, settings, mask)
+    result[i] >= 0 &&
+    blendColor[i] !== -2 &&
+    dithersAt(i, settings, mask) &&
+    (!smooth || smooth[i] === 1 || mask?.[i] === 1)
   const kernel = DIFFUSION_KERNELS[settings.pattern]
 
   if (kernel && source) {

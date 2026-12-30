@@ -121,7 +121,7 @@
         <p style="color: var(--d)">Drag on the image to move it.</p>
         <button type="button" id="tApply" class="go" data-i="check">Apply text</button>
       </div>
-      <div id="busy" hidden>Converting…</div>
+      <div id="busy" hidden><canvas id="preview" hidden></canvas>Converting…</div>
       <div class="float" id="zoombar" hidden>
         <button type="button" id="cmp" data-i="split" title="Compare with the original (O)"></button>
         <button type="button" id="gridb" data-i="grid" class="on" title="Grid (when zoomed in)"></button>
@@ -195,10 +195,14 @@
                 <option value="bayer4">Soft (4×4)</option>
                 <option value="bayer2">Retro (2×2)</option>
                 <option value="bayer8">Very soft (8×8)</option>
+                <option value="bayer16">Finest (16×16)</option>
+                <option value="blue">Even grain (blue noise)</option>
                 <option value="checker">Checker</option>
                 <option value="lines">Lines</option>
                 <option value="noise">Random grain</option>
                 <option value="floyd">Floyd-Steinberg diffusion</option>
+                <option value="sierra">Sierra diffusion</option>
+                <option value="sierraLite">Sierra Lite diffusion</option>
                 <option value="atkinson">Atkinson diffusion</option>
               </optgroup>
             </select></label
@@ -207,6 +211,12 @@
             >Strength <b></b><input type="range" id="dstr" min="20" max="200" value="100" /><small
               >How many dots appear.</small
             ></label
+          >
+          <label
+            >Where<select id="dplace" style="width: 100%">
+              <option value="all">Everywhere</option>
+              <option value="smooth">Only smooth areas (clean edges)</option>
+            </select></label
           >
           <label
             ><span id="dcolorName">Dot colour</span><select id="dcolor" style="width: 100%">
@@ -305,6 +315,17 @@
       <button type="button" id="xPng" data-i="image">Transparent PNG</button>
       <button type="button" id="xGuide" data-i="grid">Painting guide (grid and numbers)</button>
       <button type="button" id="xCsv" data-i="palette">Colour list (CSV)</button>
+      <div id="wplaceExport">
+        <h2>wplace template</h2>
+        <label
+          >Where its top-left corner goes<input
+            type="text"
+            id="wplacePlace"
+            style="width: 100%"
+            placeholder="wplace link, or: tile x, tile y, pixel x, pixel y"
+        /></label>
+        <button type="button" id="xWplace" data-i="grid">Download .wplace</button>
+      </div>
       <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 

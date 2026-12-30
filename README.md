@@ -147,6 +147,7 @@ Click a colour to paint with it. Double or right click it to leave it out of the
 ### Export and plan
 
 - **Transparent PNG** at true size or enlarged.
+- **.wplace template** that wplace places on the map.
 - **Painting guide:** the grid with the number of each colour and a key.
 - **Colour list** (CSV) and **project file** to continue later. The work is also autosaved.
 - **Clean up lone pixels** before exporting.
@@ -191,7 +192,7 @@ src/
   palette/   the colours of each game
   settings/  styles and the side panel
   io/        opening and analysing images
-  export/    PNG, painting guide, projects
+  export/    PNG, painting guide, wplace template, projects
   text/      the pixel text tool
   ui/        buttons, keyboard, icons
 ```
@@ -211,10 +212,14 @@ Follow updates with `journalctl -u pixelstudio-update`. A push never changes the
 
 ## Limits
 
-- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups, and simple nearest-colour matching can look more faithful on them.
+- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups; the `Faithful` preset (under `Smooth`) stays closest to the original, at the cost of more single dots to paint.
 - Very dark scenes lose detail, because the game palettes have few dark colours.
-- Very large images are slow to convert.
+- Very large images take several seconds to convert; a small preview shows while you wait.
 - Blurred upscaled pixel art is not detected.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The font, the example images and the pictures of the community vote keep their own licences, listed below.
 
 ## Credits
 

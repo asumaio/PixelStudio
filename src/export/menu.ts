@@ -1,18 +1,57 @@
 /** The export dialog, project buttons and "resume". */
 
 import { countColors } from '../editor/stats'
+import { currentPixels } from '../editor/view'
 import { state } from '../state'
 import { $ } from '../ui/dom'
 import { artCanvas, saveBlob } from './download'
 import { drawColorKey, drawNumbers, drawRulers } from './guide'
+import { indexedPng } from './indexed-png'
 import { database, openProject, projectData } from './project'
+import { parsePlace, wplaceTemplate } from './wplace'
+
+// the artwork as a PNG, or null when it is too large to build
+async function pngBlob(scale: number) {
+  if (state.artWidth * state.artHeight * scale * scale > 2e8) return null
+  const file = await indexedPng(
+    currentPixels(),
+    state.artWidth,
+    state.artHeight,
+    state.paletteRgb,
+    scale,
+  )
+  return new Blob([file], { type: 'image/png' })
+}
+
+const asDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.readAsDataURL(blob)
+  })
 
 export function initExportMenu() {
-  $('xPng').onclick = () => {
+  $('xPng').onclick = async () => {
     const scale = +$('scale').value
-    artCanvas(scale).toBlob((blob) =>
-      saveBlob(blob, `pixelstudio-${state.artWidth * scale}x${state.artHeight * scale}.png`),
+    const size = `${state.artWidth * scale}x${state.artHeight * scale}`
+    saveBlob(await pngBlob(scale), `pixelstudio-${size}.png`)
+  }
+  $('xWplace').onclick = async () => {
+    const origin = parsePlace($('wplacePlace').value)
+    if (!origin) {
+      return alert('Paste a wplace link, or type: tile x, tile y, pixel x, pixel y.')
+    }
+    const png = await pngBlob(1)
+    if (!png) return alert('Image too large for a template.')
+    const template = wplaceTemplate(
+      'Pixel Studio',
+      await asDataUrl(png),
+      state.artWidth,
+      state.artHeight,
+      origin,
+      crypto.randomUUID(),
     )
+    saveBlob(new Blob([JSON.stringify(template)]), 'pixelstudio.wplace')
   }
   // a large image with coordinates, a number on every pixel and a colour key
   $('xGuide').onclick = () => {

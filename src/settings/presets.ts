@@ -160,7 +160,7 @@ export const PRESETS: Preset[] = [
     id: 'crisp',
     name: 'Faithful',
     icon: 'image',
-    settings: withDefaults({ evenAreas: 0, smoothing: 0, cleanStray: 0, softColors: 1 }),
+    settings: withDefaults({ mode: 'faithful', dither: 1, pattern: 'floyd' }),
   },
 ]
 
@@ -196,6 +196,7 @@ export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
   pixelArt: COLOR_SLIDERS,
   flat: ['softColors', ...COLOR_SLIDERS],
   mosaic: COLOR_SLIDERS,
+  faithful: COLOR_SLIDERS,
 }
 
 /** The ways an image can be converted, each with its presets (the first is its default). */

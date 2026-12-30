@@ -1,11 +1,20 @@
 /** Ordered thresholds, noise, diffusion kernels and hand-drawn patterns. */
 
+import { blueNoise } from './blue-noise'
+
 // Dithering: applied on top of the engine's solid colours, so changing it is instant.
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 // ordered dithering: the threshold (0..1) of the pixel at x, y
 export function ditherThreshold(pattern, x: number, y: number) {
   switch (pattern) {
+    case 'bayer16': {
+      // the 4x4 pattern, repeated inside each step of itself
+      const coarse = BAYER4[((y >> 2) & 3) * 4 + ((x >> 2) & 3)]
+      return (coarse + BAYER4[(y & 3) * 4 + (x & 3)] * 16 + 0.5) / 256
+    }
+    case 'blue':
+      return blueNoise(x, y)
     case 'bayer8': {
       const coarse = BAYER4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)]
       return (coarse + BAYER4[(y & 3) * 4 + (x & 3)] * 16 + 0.5) / 256
@@ -28,6 +37,23 @@ export const DIFFUSION_KERNELS = {
     [-1, 1, 3 / 16],
     [0, 1, 5 / 16],
     [1, 1, 1 / 16],
+  ],
+  sierra: [
+    [1, 0, 5 / 32],
+    [2, 0, 3 / 32],
+    [-2, 1, 2 / 32],
+    [-1, 1, 4 / 32],
+    [0, 1, 5 / 32],
+    [1, 1, 4 / 32],
+    [2, 1, 2 / 32],
+    [-1, 2, 2 / 32],
+    [0, 2, 3 / 32],
+    [1, 2, 2 / 32],
+  ],
+  sierraLite: [
+    [1, 0, 2 / 4],
+    [-1, 1, 1 / 4],
+    [0, 1, 1 / 4],
   ],
   atkinson: [
     [1, 0, 1 / 8],

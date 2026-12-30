@@ -11,6 +11,7 @@ import { updateControlVisibility } from './visibility'
 export function syncDitherControls() {
   const artist = !!ARTIST_PATTERNS[state.settings.pattern]
   $('dcolor').value = String(state.settings.ditherColor)
+  $('dplace').value = String(state.settings.ditherPlacement)
   $('algo').value = String(state.settings.colorMatching)
   $('fSolid').classList.toggle('on', !state.settings.dither)
   $('fArt').classList.toggle('on', !!state.settings.dither && artist)
