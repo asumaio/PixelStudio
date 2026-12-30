@@ -33,6 +33,7 @@ function convert() {
     return
   }
   const { paletteIds, request } = createJob(width, height, used)
+  document.body.classList.add('has-image')
   $('busy').hidden = false
   $('export').disabled = $('saveP').disabled = true
   showPreview(width, height, used)

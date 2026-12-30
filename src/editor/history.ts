@@ -2,7 +2,6 @@
 import { redither } from '../dither/apply'
 import type { Step } from '../state'
 import { state } from '../state'
-import { showStep } from '../ui/dom'
 import { colorAt, paint } from './view'
 
 export function beginStroke() {
@@ -29,7 +28,6 @@ export function setDots(i: number, value: number) {
 export function commitStroke() {
   const step = state.currentStroke
   if (step && (step.pixels.size || step.dots.size)) {
-    showStep(3)
     state.undoStack.push(step)
     if (state.undoStack.length > 100) state.undoStack.shift()
     state.redoStack = []

@@ -22,7 +22,7 @@ import { renderStyleCards } from '../settings/style-cards'
 import { state } from '../state'
 import { store } from '../storage/local-store'
 import { applyText, textChanged } from '../text/text'
-import { $, all, showSliderValue, showStep } from './dom'
+import { $, all, showSliderValue } from './dom'
 import { TOOLS } from './icons'
 
 // forgets the hand painted dot areas, as one undo step
@@ -185,7 +185,6 @@ export function initControls() {
     showCheckup()
   }
   $('export').onclick = () => {
-    showStep(4)
     showCheckup()
     $('wplaceExport').hidden = $('game').value !== 'wplace'
     $<HTMLDialogElement>('exports').showModal()

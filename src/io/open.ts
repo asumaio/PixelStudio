@@ -7,7 +7,7 @@ import { syncControls } from '../settings/controls'
 import { isModified, markStyle, styleSettings, withKeptChoices } from '../settings/style-cards'
 import { state } from '../state'
 import type { SourceImage } from '../types'
-import { $, showStep } from '../ui/dom'
+import { $ } from '../ui/dom'
 import { looksFlat, looksPhoto, tooBusy } from './analyse'
 import { detectPixelArt } from './pixel-art'
 
@@ -87,7 +87,6 @@ export function setImage(image: any, keepWidth?: boolean, saved?: any) {
   syncControls()
   setTool('pan')
   refresh()
-  showStep(2)
 }
 
 function showProblem(message: string) {

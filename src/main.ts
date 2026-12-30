@@ -11,9 +11,11 @@ import { initSettingsPanel } from './settings/panel'
 import { PRESETS } from './settings/presets'
 import { state } from './state'
 import { initControls } from './ui/controls'
+import { initMenus } from './ui/menus'
 import { initToolbarIcons } from './ui/toolbar-icons'
 
 initToolbarIcons()
+initMenus()
 initSettingsPanel()
 initPointer()
 initExportMenu()

@@ -20,16 +20,20 @@
   <body>
     <header>
       <div class="brand"><img src="/logo.svg" alt="" />Pixel<b>Studio</b></div>
-      <div id="steps">
-        <span class="on">1 Image</span><span>2 Style</span><span>3 Touch up</span
-        ><span>4 Export</span>
-      </div>
+      <details class="menu" id="fileMenu">
+        <summary data-i="folder" title="Open, save and more">File</summary>
+        <div class="menu-list">
+          <button type="button" id="open" data-i="image">Open image</button>
+          <button type="button" id="openP" data-i="folder">Open project</button>
+          <button type="button" id="saveP" data-i="disk" disabled>Save project</button>
+          <a id="voteLink" href="vote/" title="Help tune the converter: pick the better picture"
+            >Community vote</a
+          >
+        </div>
+      </details>
       <span class="sp"></span>
       <select id="game" title="Game / palette"></select>
-      <button type="button" id="open" data-i="image" title="Open an image">Image</button>
-      <button type="button" id="openP" data-i="folder" title="Open a saved project">Project</button>
       <span class="sp"></span>
-      <a id="voteLink" href="vote/" title="Help tune the converter: pick the better picture">Vote</a>
       <a
         id="coffee"
         href="https://ko-fi.com/asumaio"
@@ -64,7 +68,6 @@
         </svg>
         <span>buy me a coffee</span>
       </a>
-      <button type="button" id="saveP" data-i="disk" title="Save project" disabled>Save</button>
       <button type="button" id="export" class="go" data-i="download" title="Export" disabled>Export</button>
       <input type="file" id="file" accept="image/*,.svg" hidden />
       <input type="file" id="pfile" accept=".json" hidden />
@@ -72,21 +75,26 @@
 
     <nav id="rail">
       <button type="button" data-t="pan" title="Move"></button>
+      <button type="button" data-t="pick" title="Eyedropper"></button>
+      <hr />
       <button type="button" data-t="pen" title="Pencil"></button>
       <button type="button" data-t="erase" title="Eraser"></button>
       <button type="button" data-t="fill" title="Fill"></button>
-      <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
-      <button type="button" data-t="pick" title="Eyedropper"></button>
+      <button type="button" data-t="dither" title="Dither brush"></button>
+      <hr />
       <button type="button" data-t="select" title="Rectangle select"></button>
       <button type="button" data-t="lasso" title="Freehand select"></button>
+      <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
+      <button type="button" data-t="crop" title="Crop"></button>
+      <hr />
       <button type="button" data-t="line" title="Line"></button>
       <button type="button" data-t="rect" title="Rectangle"></button>
       <button type="button" data-t="oval" title="Ellipse"></button>
       <button type="button" data-t="text" title="Text"></button>
-      <button type="button" data-t="dither" title="Dither brush"></button>
-      <button type="button" data-t="crop" title="Crop"></button>
+      <hr />
       <button type="button" id="undo" title="Undo (Ctrl+Z)"></button>
       <button type="button" id="redo" title="Redo (Ctrl+Y)"></button>
+      <hr />
       <button type="button" id="sw" title="Current colour"></button>
       <button type="button" id="help" title="Shortcuts (?)"></button>
     </nav>
@@ -140,6 +148,7 @@
       </div>
 
       <div class="page" id="p-convert">
+        <p class="hint" id="noImage">Open an image to choose the size, method and preset.</p>
         <h2>Size</h2>
         <div class="row segments" id="sizes">
           <button type="button" data-px="128">128</button
@@ -164,10 +173,15 @@
         <h2>Preset</h2>
         <div class="row segments wrap">
           <select id="preset" title="Preset"></select>
-          <button type="button" id="saveStyle" data-i="plus" title="Save current as a preset"></button>
-          <button type="button" id="delStyle" data-i="trash" title="Delete this preset" hidden></button>
-          <button type="button" id="expStyle" data-i="download" title="Export my presets"></button>
-          <button type="button" id="impStyle" data-i="upload" title="Import presets"></button>
+          <details class="menu" id="presetMenu">
+            <summary title="Save, import and export presets">⋯</summary>
+            <div class="menu-list">
+              <button type="button" id="saveStyle" data-i="plus">Save as my preset</button>
+              <button type="button" id="delStyle" data-i="trash" hidden>Delete this preset</button>
+              <button type="button" id="expStyle" data-i="download">Export my presets</button>
+              <button type="button" id="impStyle" data-i="upload">Import presets</button>
+            </div>
+          </details>
           <input type="file" id="sfile" accept=".json" hidden />
         </div>
         <div class="row segments wrap" id="presetActions" style="margin-top: 6px" hidden>
