@@ -194,7 +194,7 @@ curl -fsSLO https://raw.githubusercontent.com/asumaio/PixelStudio/main/deploy/in
 sudo bash install.sh
 ```
 
-Follow updates with `journalctl -u pixelstudio-update`.
+Follow updates with `journalctl -u pixelstudio-update`. A push never changes the update script or the systemd units installed on the server; run `install.sh` again for that.
 
 ## Limits
 
