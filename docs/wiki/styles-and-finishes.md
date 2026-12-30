@@ -19,7 +19,7 @@ Each method card previews your own image, zoomed on a detail. **Automatic** pick
 | Painted      | Anime           | whole zones in one colour, a little more saturation        | anime characters                         |
 | Painted      | Drawing         | like Anime with soft dots and fewer colours                | line art, cartoons                       |
 | Painted      | Sticker         | removes the background and adds a border                   | a single character or object             |
-| Smooth       | Photo           | smooths texture, keeps gradients, shades with dots         | photographs, paintings                   |
+| Smooth       | Photo           | smooths texture and mixes colours in dots, true to tone    | photographs, paintings                   |
 | Smooth       | Portrait        | like Photo, gentler on skin, a little more contrast        | faces                                    |
 | Smooth       | Faithful        | the closest colours with nothing simplified                | when others lose a detail you need       |
 | Smooth       | Pop poster      | very saturated, strong outlines, large areas               | bold posters                             |

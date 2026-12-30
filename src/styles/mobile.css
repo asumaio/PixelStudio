@@ -80,6 +80,13 @@
     width: 20px;
     height: 20px;
   }
+  #voteLink {
+    height: 40px;
+    min-width: 40px;
+    margin-right: 0;
+    padding: 0 4px;
+    font-size: 12px;
+  }
   #coffee {
     flex: none;
     width: 40px;

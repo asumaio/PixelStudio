@@ -4,3 +4,5 @@ dist.new/
 dist.old/
 .deployed
 .env
+vote-data/
+vote-proposal.md

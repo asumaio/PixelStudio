@@ -29,6 +29,7 @@
       <button type="button" id="open" data-i="image" title="Open an image">Image</button>
       <button type="button" id="openP" data-i="folder" title="Open a saved project">Project</button>
       <span class="sp"></span>
+      <a id="voteLink" href="vote/" title="Help tune the converter: pick the better picture">Vote</a>
       <a
         id="coffee"
         href="https://ko-fi.com/asumaio"
@@ -37,9 +38,14 @@
         title="Support me on Ko-fi"
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="5" y="0" width="1" height="2" fill="#f4ead2" />
-          <rect x="6" y="2" width="1" height="2" fill="#f4ead2" />
-          <rect x="9" y="1" width="1" height="2" fill="#f4ead2" />
+          <!-- steam: two wisps, each drifting up on its own beat -->
+          <g class="steam">
+            <rect x="5" y="2" width="1" height="2" fill="#7a4f2c" />
+            <rect x="6" y="4" width="1" height="1" fill="#7a4f2c" />
+          </g>
+          <g class="steam late">
+            <rect x="9" y="3" width="1" height="2" fill="#7a4f2c" />
+          </g>
           <rect x="1" y="5" width="12" height="10" fill="#1b1230" />
           <rect x="12" y="6" width="4" height="7" fill="#1b1230" />
           <rect x="13" y="8" width="1" height="3" fill="#8d5f3a" />
@@ -181,6 +187,7 @@
             >Pattern<select id="pattern" style="width: 100%">
               <optgroup label="Soft dots">
                 <option value="artist">Checker in shadows</option>
+                <option value="mix">True colour mix</option>
                 <option value="bands">Flat bands, dots only on transitions</option>
                 <option value="hatch">Diagonal hatching</option>
               </optgroup>

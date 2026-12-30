@@ -8,7 +8,7 @@ import { isModified, markStyle, styleSettings, withKeptChoices } from '../settin
 import { state } from '../state'
 import type { SourceImage } from '../types'
 import { $, showStep } from '../ui/dom'
-import { looksFlat, looksPhoto, looksSmooth, tooBusy } from './analyse'
+import { looksFlat, looksPhoto, tooBusy } from './analyse'
 import { detectPixelArt } from './pixel-art'
 
 // make sure an SVG has its namespaces and is drawn large
@@ -57,7 +57,7 @@ export const readImage = (url: string) =>
 function guessStyle(image) {
   if (image.pix) return 'draw'
   if (looksFlat(image)) return 'flat'
-  return looksPhoto(image) && !looksSmooth(image) ? 'photo' : 'draw'
+  return looksPhoto(image) ? 'photo' : 'draw'
 }
 
 // Starts converting `image`. `keepWidth` is used after a crop; `saved` are settings to restore.

@@ -141,17 +141,3 @@ export function tooBusy(image) {
   const { luma, roughness } = textureProfile(pixels)
   return isDarkScene(luma) || roughness[(roughness.length * 0.75) | 0] > 20
 }
-
-// a soft image with no texture
-export function looksSmooth(image) {
-  const pixels = sample(image, 450, (context: CanvasRenderingContext2D) => {
-    context.imageSmoothingQuality = 'high'
-  })
-  const { luma, roughness } = textureProfile(pixels)
-  return (
-    roughness.length > 0 &&
-    !isDarkScene(luma) &&
-    roughness[(roughness.length * 0.75) | 0] < 4.5 &&
-    roughness.filter((v) => v < 2.5).length / roughness.length > 0.55
-  )
-}

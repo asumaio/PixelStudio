@@ -11,6 +11,7 @@ Under **Shading**, press **Soft dots** or **Dithering**, then choose a **Pattern
 | Pattern                        | Look                                                    |
 | ------------------------------ | ------------------------------------------------------- |
 | Checker in shadows             | dots only in shadows and missing colours. The best start |
+| True colour mix                | every pixel mixes the two colours closest to it. Best for photos |
 | Flat bands                     | solid bands, dots only where two bands meet             |
 | Diagonal hatching              | slanted strokes                                         |
 | Soft (4×4), Very soft (8×8)    | smooth ordered gradients                                |

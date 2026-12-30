@@ -74,7 +74,7 @@ exports[`convertImage > large single scale 1`] = `
 {
   "blend": "ec049c111091",
   "indices": "6bc279cf42ec",
-  "shading": false,
+  "shading": null,
   "size": "140x140",
   "source": "b2e7e24be608",
 }
@@ -117,6 +117,16 @@ exports[`convertImage > painted pixel art 1`] = `
   "shading": "7eb83504f133 3da93b07d5bf bc4466467455",
   "size": "96x96",
   "source": "19c416ec96a0",
+}
+`;
+
+exports[`convertImage > painted with colour mix 1`] = `
+{
+  "blend": null,
+  "indices": "bc4dcfaf0c7d",
+  "shading": "ac8a4165bc3c 407158faca2b ca7a965db681",
+  "size": "72x72",
+  "source": "f28347891823",
 }
 `;
 

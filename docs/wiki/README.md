@@ -12,6 +12,7 @@ How to get the most out of [Pixel Studio](https://studio.asuma.site).
 | [Colours](colours.md)                          | work with game palettes and the colours you own       |
 | [Export and plan](export-and-plan.md)          | save the art, print a painting guide, estimate time   |
 | [Tips and problems](tips-and-problems.md)      | follow recipes and fix results you do not like        |
+| [Community vote](vote.md)                      | see how people's picks tune the converter             |
 
 ## The idea in one minute
 

@@ -32,6 +32,10 @@ export function createColorMatcher({
     if (wantedChroma > visibleChroma && paintChroma < t.greyChroma) {
       score += (0.0015 + 0.12 * Math.min(wantedChroma - visibleChroma, 0.05)) * t.greyingFactor
     }
+    // dark browns and purples never turn bluish grey
+    if (wanted[0] < 0.45 && wantedChroma < 0.025 && wanted[1] > 0.002 && paint[2] < -0.012) {
+      score += t.coldShadowPenalty
+    }
     // warm yellow and orange never drift to green
     if (wanted[1] > 0.002 && wanted[2] > 0.02 && paint[1] < -0.008) {
       score += t.warmToGreenPenalty

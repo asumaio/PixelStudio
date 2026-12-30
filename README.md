@@ -15,6 +15,12 @@ It runs entirely in your browser: your images are never uploaded.</p>
 
 Most converters either snap every pixel to the nearest colour, which muddies outlines, or dither everything, which looks like noise. Pixel Studio aims for something closer to hand-made work: solid colours, clean outlines, dots only where a shadow or a gradient needs them, and tools to fix by hand whatever is left.
 
+## Community vote
+
+[studio.asuma.site/vote](https://studio.asuma.site/vote/) shows two conversions of the same picture
+and asks which is better. The votes show which settings people prefer, and the presets are tuned
+from them. How it works and how to add pictures: [Community vote](docs/wiki/vote.md).
+
 ## Examples
 
 All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and shading on each image, which is the way to use the app.
@@ -218,5 +224,6 @@ Follow updates with `journalctl -u pixelstudio-update`. A push never changes the
   - [Wikipe-tan](https://commons.wikimedia.org/wiki/File:Wikipe-tan_full_length.png) by Kasuga, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Downscaled; the converted versions in `docs/img/` are shared under the same licence.
   - [The Great Wave off Kanagawa](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) and [Fine Wind, Clear Morning](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) by Katsushika Hokusai, public domain.
   - [Tournée du Chat Noir](https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile-Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_de_Rodolphe_Salis_(Tour_of_Rodolphe_Salis%27_Chat_Noir)_-_Google_Art_Project.jpg) by Théophile Steinlen, public domain. Margins cropped.
+- Pictures in the community vote: public domain, CC0 or Creative Commons. Author, licence and source of each are in [`vote/images.json`](vote/images.json); converted versions of CC BY-SA pictures are shared under the same licence.
 
 Not affiliated with wplace, bplace, PixelCanvas or PixelPlanet.

@@ -10,6 +10,7 @@ import { findFineLines } from '../lines/fine-lines'
 import { liftStrokes } from '../lines/lift-strokes'
 import { shrinkStrokeMask } from '../lines/shrink-strokes'
 import { filterImage } from '../parallel/pool'
+import { shadeWithMixes } from '../shading/mix'
 import { shadeWithPatterns } from '../shading/shade'
 import { flattenBackground } from '../tone/background'
 import { enhanceDeepShadows } from '../tone/deep-shadows'
@@ -98,10 +99,11 @@ export async function convertWithFilters(
 
   // 6. extras for dithering and artist shading
   const { blendColor, blendAmount } = findBlendColors(indices, stroke, source, lab, chosen)
-  let shading: any =
-    options.shade &&
-    shadeWithPatterns(smooth, indices, protect, lab, palette, options, width, height)
-  if (shading) {
+  let shading: any = null
+  if (options.shade && options.pattern === 'mix') {
+    shading = shadeWithMixes(source, indices, protect, palette, options)
+  } else if (options.shade) {
+    shading = shadeWithPatterns(smooth, indices, protect, lab, palette, options, width, height)
     const sharpened = sharpen(detailSource, width, height, TUNING.detail.sharpen)
     shading = refineDetail(sharpened, detailSource, shading, protect, lab, options, width, height)
   }

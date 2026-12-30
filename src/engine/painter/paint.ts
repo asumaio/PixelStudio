@@ -3,6 +3,7 @@
 import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { filterImage } from '../parallel/pool'
+import { shadeWithMixes } from '../shading/mix'
 import { shadeWithPatterns } from '../shading/shade'
 import type { EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
 import { dotTransitions, plainShading, restorePixelGrid } from './finish'
@@ -101,7 +102,10 @@ function addShadingDots(
   width: number,
   height: number,
 ) {
-  const full = shadeWithPatterns(source, indices, null, lab, rgb, options, width, height)
+  const full =
+    options.pattern === 'mix'
+      ? shadeWithMixes(source, indices, new Uint8Array(indices.length), rgb, options)
+      : shadeWithPatterns(source, indices, null, lab, rgb, options, width, height)
   for (let i = 0; i < indices.length; i++) {
     const own = indices[i]
     const mixesOwn = full.primary[i] === own || full.secondary[i] === own

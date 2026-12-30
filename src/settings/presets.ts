@@ -1,6 +1,7 @@
 /** Built-in styles and the "Adjust" sliders. */
 import type { ConversionPath, Method, Preset } from '../types'
 import { withDefaults } from './settings'
+import tuned from './tuned.json'
 
 /** "auto" picks one of the others according to the image. */
 export const PRESETS: Preset[] = [
@@ -38,8 +39,8 @@ export const PRESETS: Preset[] = [
       autoStroke: 1,
       detail: 4,
       softColors: 1,
-      saturation: 112,
       flatBackground: 1,
+      saturation: 104,
       pattern: 'artist',
     }),
   },
@@ -59,9 +60,8 @@ export const PRESETS: Preset[] = [
       smoothing: 2,
       cleanStray: 3,
       detail: 3,
-      saturation: 108,
       dither: 1,
-      pattern: 'artist',
+      pattern: 'mix',
     }),
   },
   {
@@ -165,6 +165,9 @@ export const PRESETS: Preset[] = [
 ]
 
 export const SLIDER_GROUPS = ['Colour', 'Detail', 'Background and border']
+
+// settings the community vote chose over the ones above (see vote/evolve.js)
+for (const preset of PRESETS) Object.assign(preset.settings ?? {}, tuned.presets[preset.id])
 
 // [setting, label, minimum, maximum, group, what it does]
 export const SLIDERS: [string, string, number, number, number, string][] = [
