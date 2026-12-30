@@ -9,6 +9,8 @@ APP=/opt/pixelstudio
 
 [ "$(id -u)" = 0 ] || { echo "Run with sudo." >&2; exit 1; }
 
+cd / # the app user cannot read the home folder this may be run from
+
 id pixelstudio >/dev/null 2>&1 ||
   useradd --system --create-home --home-dir /var/lib/pixelstudio --shell /usr/sbin/nologin pixelstudio
 install -d -o pixelstudio -g pixelstudio -m 755 "$APP"
