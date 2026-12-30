@@ -10,6 +10,17 @@ npx playwright install chromium
 npm run dev
 ```
 
+## Branches and pull requests
+
+`main` is what runs on the live site, so it only receives finished work.
+
+1. Branch from an up-to-date `main`, named after the change: `feat/…`, `fix/…`, `perf/…`, `ui/…`, `docs/…` or `chore/…`.
+2. Keep one subject per branch, so that it can be reviewed and reverted on its own.
+3. Open a pull request. CI runs the lint, the type check and all the tests.
+4. Merge with **Squash and merge** once CI passes, then delete the branch.
+
+The weekly community vote workflow also commits its pictures to `main`.
+
 ## How a conversion works
 
 1. `createJob()` (`src/convert/job.ts`) draws the image larger than the result and builds a request.
