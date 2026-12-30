@@ -40,7 +40,10 @@ export function renderToolOptions() {
     html += button('oDel', !state.brushAddsDots, 'Remove dots')
   }
   if (state.tool === 'crop') {
-    html += `<span>Drag over the area to keep.</span><button type="button" id="uncrop">Restore original</button>`
+    html += '<span>Drag over the area to keep.</span>'
+    if (state.sourceImage !== state.originalImage) {
+      html += '<button type="button" id="uncrop">Restore original</button>'
+    }
   }
   if (state.selection || ['select', 'lasso', 'wand'].includes(state.tool))
     html += selectionOptions()

@@ -3,7 +3,8 @@
 import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { filterImage } from '../parallel/pool'
-import type { EngineOptions, Pixels, Rgb } from '../types'
+import { shadeWithPatterns } from '../shading/shade'
+import type { EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
 import { dotTransitions, plainShading, restorePixelGrid } from './finish'
 import { choosePaints } from './paints'
 import { sharpenTransitions } from './smooth'
@@ -80,7 +81,40 @@ export async function paintByZones(
   let shading = null
   if (options.shade) {
     shading = plainShading(indices)
-    if (!isPixelArt) dotTransitions(shading, indices, lab, width, height)
+    if (!isPixelArt) {
+      addShadingDots(shading, source, indices, lab, rgb, options, width, height)
+      dotTransitions(shading, indices, lab, width, height)
+    }
   }
   return { indices, source, width, height, shading }
+}
+
+// Artist shading on top of the zones: dots where the picture is between the zone's colour and
+// another one. Mixes without the zone's colour are left out, so that flat areas stay clean.
+function addShadingDots(
+  shading: Shading,
+  source: Pixels,
+  indices: Indices,
+  lab: Lab[],
+  rgb: Rgb[],
+  options: EngineOptions,
+  width: number,
+  height: number,
+) {
+  const full = shadeWithPatterns(source, indices, null, lab, rgb, options, width, height)
+  for (let i = 0; i < indices.length; i++) {
+    const own = indices[i]
+    const mixesOwn = full.primary[i] === own || full.secondary[i] === own
+    if (own < 0 || !full.level[i] || !mixesOwn || looksLikeSkin(lab[own])) continue
+    shading.primary[i] = full.primary[i]
+    shading.secondary[i] = full.secondary[i]
+    shading.level[i] = full.level[i]
+  }
+}
+
+// light warm colours: dots on a face look like a rash
+function looksLikeSkin([lightness, a, b]: Lab) {
+  const chroma = Math.hypot(a, b)
+  const hue = (Math.atan2(b, a) * 180) / Math.PI
+  return lightness > 0.72 && chroma > 0.02 && chroma < 0.13 && hue > 20 && hue < 85
 }

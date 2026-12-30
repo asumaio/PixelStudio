@@ -6,19 +6,28 @@ import type { ConvertResult, EngineOptions, Indices, Settings } from '../engine/
 import { activeColors, nearest } from '../palette/palette'
 import { COLOR_ALGORITHMS } from '../settings/settings'
 import { state } from '../state'
+import type { ConversionPath } from '../types'
 import { $ } from '../ui/dom'
+
+// pixel art is converted at its true size: the original squares, or null
+function pixelArtSource(width: number, settings: Settings) {
+  const pix = state.sourceImage?.pix
+  const zones = settings.paintZones && settings.mode !== 'flat'
+  return zones && pix && width >= pix.w * 0.95 ? pix : null
+}
+
+// the part of the engine that will convert with these settings: they do not all read the same ones
+export function conversionPath(width: number, settings: Settings): ConversionPath {
+  if (settings.mode === 'mosaic') return 'mosaic'
+  if (pixelArtSource(width, settings)) return 'pixelArt'
+  if (settings.paintZones) return 'zones'
+  return settings.mode === 'flat' ? 'flat' : 'filter'
+}
 
 // Builds the request for the engine (see ../engine/convert.ts).
 // Also returns paletteIds, which translates the engine's indices back to palette indices.
 export function createJob(width: number, height: number, settings: Settings) {
-  // pixel art is converted at its true size
-  const pixelArt =
-    settings.paintZones &&
-    settings.mode !== 'flat' &&
-    state.sourceImage.pix &&
-    width >= state.sourceImage.pix.w * 0.95
-      ? state.sourceImage.pix
-      : null
+  const pixelArt = pixelArtSource(width, settings)
   const requested = [width, height]
   if (pixelArt) {
     width = pixelArt.w
@@ -38,8 +47,13 @@ export function createJob(width: number, height: number, settings: Settings) {
   canvas.height = height * scale
   const context = canvas.getContext('2d', { willReadFrequently: true })
   context.imageSmoothingQuality = 'high'
-  const adjust = pixelArt ? settings.grayscale : !isFlat || settings.grayscale || settings.adjusted
-  if (adjust) {
+  // flat colours and pixel art stay untouched unless a colour adjustment was asked for
+  const recoloured =
+    settings.grayscale ||
+    settings.saturation !== 100 ||
+    settings.contrast !== 100 ||
+    settings.brightness !== 100
+  if (recoloured || (!pixelArt && !isFlat)) {
     context.filter = `grayscale(${settings.grayscale}%) saturate(${settings.saturation}%) contrast(${settings.contrast}%) brightness(${settings.brightness}%)`
   }
   context.drawImage(pixelArt ? pixelArt.c : state.sourceImage, 0, 0, canvas.width, canvas.height)

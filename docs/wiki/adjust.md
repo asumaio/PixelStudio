@@ -1,10 +1,10 @@
-# Adjust
+# Fine-tune
 
 [Wiki home](README.md)
 
-The Adjust tab changes how the image is read before colours are chosen. Move one slider at a time and watch the result. Once you change something, no style card is highlighted: that is your own mix.
+**Fine-tune**, at the bottom of the Convert tab, changes how the image is read before colours are chosen. Each control says what it does. Move one at a time and watch the result; the style stays selected, marked as **modified**, and **Reset** takes the changes back.
 
-Some sliders are hidden when the current style does not use them.
+Controls that would change nothing with the current style and image are hidden. For example, the border sliders appear once something is transparent.
 
 ## Simplify
 
@@ -20,7 +20,7 @@ Some sliders are hidden when the current style does not use them.
 | Slider            | Effect                                        |
 | ----------------- | --------------------------------------------- |
 | Fine lines        | finds thin lines and draws them again         |
-| Enhance details   | sharpens. In zone styles, allows more colours |
+| Keep details      | sharpens. In zone styles, allows more colours |
 | Enhance outlines  | darkens the edges between shapes              |
 
 ## Light and colour
@@ -42,9 +42,4 @@ Some sliders are hidden when the current style does not use them.
 | Border colour                       | white or black                                          |
 | Remove the background automatically | makes the colour found on the edges transparent         |
 | Single-colour background            | flattens an uneven background to one colour             |
-| Black and white only                | uses just the darkest and lightest colours              |
-
-## Modes
-
-- **Paint by zones:** solid areas, the way a person would paint them. Good for drawings.
-- **Flat colour mode:** for flags and logos. Most filters do nothing here, and Saturation, Contrast and Brightness only apply when Black and white is above 0.
+| Only black and white                | uses just the darkest and lightest colours              |

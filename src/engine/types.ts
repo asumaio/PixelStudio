@@ -40,8 +40,6 @@ export interface Settings {
   ditherStrength: number
   ditherColor: string
   colorMatching: string
-  /** Set while restyling a selection: apply the colour adjustments even in flat mode. */
-  adjusted?: number
 }
 
 /** The settings plus the values derived from the image. */

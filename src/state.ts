@@ -34,7 +34,6 @@ export const state = {
   autoNeedsFilters: false,
   myStyles: (store.get('styles') || []) as SavedStyle[],
   /** dithering chosen by the person; without a choice the style's applies */
-  chosenFinish: null as Pick<Settings, 'dither' | 'pattern' | 'ditherStrength'> | null,
 
   // images
   originalImage: null as SourceImage | null,

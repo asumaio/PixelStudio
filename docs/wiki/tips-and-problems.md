@@ -7,8 +7,8 @@
 1. Pick the game and disable the colours you do not have.
 2. Set the width.
 3. Try several styles.
-4. Choose the finish.
-5. Adjust one or two sliders.
+4. Choose the shading.
+5. Fine-tune one or two sliders.
 6. Fix areas with the selection tools.
 7. Touch up by hand.
 8. Check, export and save a project.
@@ -20,9 +20,9 @@
 | Anime character        | Checkerboard with Saturation 110 and Brightness 106, or Anime for flat colours |
 | Flag or logo           | Flag / logo, with a large width                                    |
 | Painting or print      | Checkerboard or Drawing                                            |
-| Poster with text       | Anime with Solid colours                                           |
+| Poster with text       | Anime with no shading                                           |
 | Portrait photo         | Portrait, then raise Smooth textures if skin is noisy              |
-| Landscape              | Photo or Portrait with Artist shading                              |
+| Landscape              | Photo or Portrait with Soft dots                              |
 | Sticker                | Sticker on an image with a plain background                        |
 
 ## Problems

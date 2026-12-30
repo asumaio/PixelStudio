@@ -17,7 +17,7 @@ Most converters either snap every pixel to the nearest colour, which muddies out
 
 ## Examples
 
-All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and finishes on each image, which is the way to use the app.
+All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and shading on each image, which is the way to use the app.
 
 ### Character with a transparent background
 
@@ -55,7 +55,7 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 1. **Open** an image: drag it in, click the drop area or press `Ctrl+V` (PNG, JPG, WebP or SVG).
 2. Choose the **game** at the top and the **width** in pixels.
-3. Pick a **style**, then a **finish**.
+3. Pick a **style**, then the **shading**.
 4. **Touch up** what needs it.
 5. **Export** the PNG or the painting guide.
 
@@ -63,44 +63,49 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
 
-### Styles
+The **Convert** tab has three steps.
 
-Every card previews the style on your own image. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
+### 1. Size
+
+The width in pixels. It matters more than any other setting: small art loses faces and text.
+
+### 2. Style
+
+Every card previews the style on your own image, zoomed on a detail. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
 
 ![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
 
 | Style                                                                    | Good for                                         |
 | ------------------------------------------------------------------------ | ------------------------------------------------ |
-| Flag / logo                                                              | flags, emblems, flat vector art                  |
-| Drawing, Anime                                                           | line art and characters with outlines            |
+| Anime, Drawing                                                           | line art and characters with outlines            |
+| Faithful                                                                 | when the other styles lose detail you care about |
 | Checkerboard                                                             | character art shaded with dotted colour mixes    |
 | Photo, Portrait                                                          | photographs; Portrait keeps skin softer          |
-| Faithful (no filters)                                                    | when the other styles lose detail you care about |
+| Flag / logo                                                              | flags, emblems, flat vector art                  |
 | Pop poster, Black and white, 2-tone stencil, Retro 8-bit, Dithered photo | a particular look                                |
 | Sticker                                                                  | removes the background and adds a border         |
 
-`Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas. Its only sliders are the colour adjustments and the border, plus **Strength** (how many dots).
+The first five are up front; **More styles** shows the rest.
 
-Save your own combination with **Save current**, and export or import your styles as a file.
+`Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas.
 
-### Finish
+A style stays selected when you change something, marked as **modified**, and **Reset** takes the changes back. Save your own combination with **Save current**, and export or import your styles as a file.
 
-- **Solid colours:** no dots at all.
-- **Artist shading:** dots only in shadows and where the palette lacks a colour.
-- **Dithering:** automatic dithering over the whole image.
+### 3. Shading
 
-`Drawing`, `Anime` and `Sticker` paint by zones, so artist shading adds very few dots there. For shaded gradients use `Photo` or `Portrait`, or select an area and press **Add dots**.
+- **None:** solid colours only, the easiest to paint.
+- **Soft dots:** dot patterns where one colour turns into another. Skin stays smooth in the styles that paint by zones.
+- **Dithering:** dots over the whole image.
 
-The **Dots** tab has more patterns (checker, hatching, flat bands, Bayer, Floyd-Steinberg, Atkinson), the strength, the dot colour, and a brush to **add or remove dots only where you paint**.
+With dots on you can choose the pattern, the strength and the dot colour. **Dots in some areas only** has a brush to add or remove dots just where you paint.
 
-### Adjust
+### Fine-tune
 
-The **Adjust** tab changes how the image is read before colours are chosen:
+Closed by default. It shows only the controls that change something with the current style:
 
-- **Cleaner:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Clean stroke_.
-- **More detail:** _Enhance details_, _Enhance outlines_, _Fine lines_.
-- **Light and colour:** _Brightness_, _Contrast_, _Saturation_, _Open shadows_, _Soft colours_ (skin), _Black and white_.
-- **Background:** remove it, make it a single colour, or add a sticker border.
+- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft colours_ (skin), _Open shadows_, _Black and white_.
+- **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_.
+- **Background and border:** remove the background, make it a single colour, or add a sticker border.
 
 For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Smooth textures_ and _Clean stray pixels_.
 

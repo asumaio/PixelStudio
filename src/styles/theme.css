@@ -137,7 +137,7 @@ svg {
   background: repeating-conic-gradient(#171526 0 25%, #1b1930 0 50%) 0 / 16px 16px;
 }
 #tabs {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 #tabs button {
   box-shadow: none;

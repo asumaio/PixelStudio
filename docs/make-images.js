@@ -229,7 +229,9 @@ const save = (name, dataUrl) =>
     await page.fill('#w', String(width));
     await page.press('#w', 'Tab');
     await done(page);
-    if (style) await click(`.card[data-id=${style}]`);
+    // some styles are folded under "More styles"
+    if (style) await page.$eval(`.card[data-id=${style}]`, (card) => card.click());
+    if (style) await done(page);
     if (finish) await click('#' + finish);
     for (const [setting, value] of Object.entries(adjust)) {
       await page.$eval(

@@ -109,10 +109,6 @@ export function initControls() {
   }
   showSliderValue('dsize')
   $('dsize').oninput = () => showSliderValue('dsize')
-  $('dith').oninput = () => {
-    state.settings.dither = +$('dith').checked
-    applyFinish()
-  }
   $('pattern').oninput = () => {
     state.settings.pattern = $('pattern').value
     applyFinish()
@@ -125,7 +121,7 @@ export function initControls() {
     state.settings.ditherColor = $('dcolor').value
     applyFinish()
   }
-  // the three quick finishes
+  // the three kinds of shading
   $('fSolid').onclick = () => {
     state.settings.dither = 0
     clearDotAreas()

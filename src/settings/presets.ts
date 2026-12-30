@@ -1,14 +1,21 @@
 /** Built-in styles and the "Adjust" sliders. */
-import type { Preset } from '../types'
+import type { ConversionPath, Preset } from '../types'
 import { withDefaults } from './settings'
 
 /** "auto" picks one of the others according to the image. */
 export const PRESETS: Preset[] = [
-  { id: 'auto', name: 'Automatic', icon: 'sparkle', settings: null },
-  { id: 'flat', name: 'Flag / logo', icon: 'flag', settings: withDefaults({ mode: 'flat' }) },
+  { id: 'auto', name: 'Automatic', hint: 'Picks for you', icon: 'sparkle', settings: null },
+  {
+    id: 'flat',
+    name: 'Flag / logo',
+    hint: 'Flat colours, thin outlines',
+    icon: 'flag',
+    settings: withDefaults({ mode: 'flat' }),
+  },
   {
     id: 'draw',
     name: 'Drawing',
+    hint: 'Zones painted like by hand',
     icon: 'pencil',
     settings: withDefaults({
       paintZones: 1,
@@ -25,6 +32,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'anime',
     name: 'Anime',
+    hint: 'Clean areas, sharp lines',
     icon: 'star',
     settings: withDefaults({
       paintZones: 1,
@@ -35,19 +43,20 @@ export const PRESETS: Preset[] = [
       softColors: 1,
       saturation: 112,
       flatBackground: 1,
-      dither: 1,
       pattern: 'artist',
     }),
   },
   {
     id: 'mosaic',
     name: 'Checkerboard',
+    hint: 'Mixed dots, outlines',
     icon: 'grid',
     settings: withDefaults({ mode: 'mosaic', dither: 1, pattern: 'artist' }),
   },
   {
     id: 'photo',
     name: 'Photo',
+    hint: 'Smooth gradients',
     icon: 'mountain',
     settings: withDefaults({
       fineLines: 5,
@@ -63,6 +72,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'portrait',
     name: 'Portrait',
+    hint: 'Gentle on skin',
     icon: 'face',
     settings: withDefaults({
       fineLines: 7,
@@ -78,6 +88,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'poster',
     name: 'Pop poster',
+    hint: 'Bold and saturated',
     icon: 'poster',
     settings: withDefaults({
       evenAreas: 8,
@@ -92,6 +103,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'mono',
     name: 'Black and white',
+    hint: 'Greys only',
     icon: 'moon',
     settings: withDefaults({
       fineLines: 7,
@@ -107,6 +119,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'stencil',
     name: '2-tone stencil',
+    hint: 'Black and white only',
     icon: 'ghost',
     settings: withDefaults({
       evenAreas: 6,
@@ -120,6 +133,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'sticker',
     name: 'Sticker',
+    hint: 'No background, with border',
     icon: 'sticker',
     settings: withDefaults({
       paintZones: 1,
@@ -136,12 +150,14 @@ export const PRESETS: Preset[] = [
   {
     id: 'dithphoto',
     name: 'Dithered photo',
+    hint: 'Dots everywhere',
     icon: 'grid',
     settings: withDefaults({ evenAreas: 0, cleanStray: 0, dither: 1 }),
   },
   {
     id: 'retro',
     name: 'Retro 8-bit',
+    hint: 'Old console look',
     icon: 'sparkle',
     settings: withDefaults({
       evenAreas: 1,
@@ -154,42 +170,43 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'crisp',
-    name: 'Faithful (no filters)',
+    name: 'Faithful',
+    hint: 'Closest to the original',
     icon: 'image',
     settings: withDefaults({ evenAreas: 0, smoothing: 0, cleanStray: 0, softColors: 1 }),
   },
 ]
 
-// the style "auto" stands for with the current image
-export // busy or dark drawing: don't paint by zones
+export const SLIDER_GROUPS = ['Colour', 'Detail', 'Background and border']
 
-// [setting, label, minimum, maximum]
-const SLIDERS = [
-  ['evenAreas', 'Even out areas', 0, 10],
-  ['smoothing', 'Smooth textures', 0, 3],
-  ['cleanStray', 'Clean stray pixels', 0, 4],
-  ['cleanStroke', 'Clean stroke', 0, 5],
-  ['fineLines', 'Fine lines', 0, 20],
-  ['detail', 'Enhance details', 0, 8],
-  ['outlines', 'Enhance outlines', 0, 5],
-  ['softColors', 'Soft colours (skin)', 0, 5],
-  ['saturation', 'Saturation', 0, 200],
-  ['contrast', 'Contrast', 50, 180],
-  ['brightness', 'Brightness', 50, 160],
-  ['openShadows', 'Open shadows', 0, 20],
-  ['grayscale', 'Black and white', 0, 100],
-  ['border', 'Border around (sticker)', 0, 12],
+// [setting, label, minimum, maximum, group, what it does]
+export const SLIDERS: [string, string, number, number, number, string][] = [
+  ['brightness', 'Brightness', 50, 160, 0, 'Makes the whole image lighter or darker.'],
+  ['saturation', 'Saturation', 0, 200, 0, 'How strong the colours are.'],
+  ['contrast', 'Contrast', 50, 180, 0, 'Difference between lights and shadows.'],
+  ['softColors', 'Soft colours (skin)', 0, 5, 0, 'Higher: fewer harsh oranges on skin.'],
+  ['openShadows', 'Open shadows', 0, 20, 0, 'Shows shapes hidden in dark areas.'],
+  ['grayscale', 'Black and white', 0, 100, 0, 'How much colour to remove.'],
+  ['evenAreas', 'Even out areas', 0, 10, 1, 'Higher: bigger flat areas, less noise.'],
+  ['smoothing', 'Smooth textures', 0, 3, 1, 'Removes grain and fabric texture.'],
+  ['cleanStray', 'Clean stray pixels', 0, 4, 1, 'Removes single pixels scattered around.'],
+  ['detail', 'Keep details', 0, 8, 1, 'Higher: keeps small things like eyes.'],
+  ['fineLines', 'Fine lines', 0, 20, 1, 'Draws thin lines again.'],
+  ['cleanStroke', 'Clean stroke', 0, 5, 1, 'Fixes broken or uneven outlines.'],
+  ['outlines', 'Enhance outlines', 0, 5, 1, 'Darkens the edges between shapes.'],
+  ['border', 'Border around (sticker)', 0, 12, 2, 'Width of the border, in pixels.'],
 ]
 
-// the only sliders the checkerboard style (mode 'mosaic') listens to
-export const MOSAIC_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'border']
+const COLOR_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'border']
 
-// these do nothing when painting by zones
-export const FILTER_ONLY = [
-  'cleanStroke',
-  'fineLines',
-  'outlines',
-  'softColors',
-  'openShadows',
-  'flatBackground',
-]
+// the sliders each conversion path reads; the general filter path reads them all
+export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
+  filter: SLIDERS.map(([key]) => key as string),
+  zones: ['evenAreas', 'smoothing', 'cleanStray', 'detail', ...COLOR_SLIDERS],
+  pixelArt: COLOR_SLIDERS,
+  flat: ['softColors', ...COLOR_SLIDERS],
+  mosaic: COLOR_SLIDERS,
+}
+
+/** The styles shown up front, in this order; the others are under "More styles". */
+export const MAIN_STYLES = ['auto', 'anime', 'crisp', 'mosaic', 'photo']

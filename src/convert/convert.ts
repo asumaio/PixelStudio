@@ -2,8 +2,10 @@
 
 import { applyDithering } from '../dither/apply'
 import { artLayer } from '../editor/canvas'
+import { renderToolOptions } from '../editor/toolbar'
 import { fit, paint } from '../editor/view'
 import type { ConvertResult } from '../engine/types'
+import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import { $ } from '../ui/dom'
 import { applyBackgroundAndBorder, conversionInfo, createJob, targetSize } from './job'
@@ -79,6 +81,8 @@ function showResult(result: ConvertResult, used, paletteIds: number[]) {
   $('export').disabled = $('saveP').disabled = false
   paint()
   if (resized) fit()
+  updateControlVisibility()
+  renderToolOptions()
   const pixelArt = state.sourceImage.pix
   if (pixelArt && state.settings.paintZones && state.artWidth === pixelArt.w) {
     $('info').textContent =

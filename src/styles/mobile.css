@@ -202,42 +202,25 @@
     border-top: 3px solid var(--line) !important;
   }
   .page {
-    height: 30dvh;
+    height: 38dvh;
   }
   body.sheet-closed .page {
     display: none;
   }
-  /* styles first, side by side: swipe through them */
-  body:not(.sheet-closed) #p-styles:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-  }
-  #p-styles > * {
-    flex: none;
-    order: 1;
-  }
-  #p-styles > #presets,
-  #p-styles > #mine {
-    order: 0;
+  /* style cards side by side: swipe through them */
+  #p-convert .cards {
     display: flex;
     overflow-x: auto;
     gap: 8px;
     padding-bottom: 6px;
-    margin-bottom: 6px;
   }
-  #p-styles > #mine:empty {
+  #mine:empty {
     display: none;
   }
-  .cards .card {
+  .cards .card,
+  #moreBtn {
     flex: none;
-    width: 108px;
-  }
-  .cards .card canvas {
-    height: 70px;
-  }
-  #p-styles > h2:nth-of-type(3),
-  #p-styles > h2:nth-of-type(4) {
-    display: none;
+    width: 112px;
   }
   .grid {
     grid-template-columns: repeat(9, 1fr);

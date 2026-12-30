@@ -4,8 +4,9 @@ import { applyBackgroundAndBorder, conversionInfo, createJob } from '../convert/
 import { runSelection } from '../convert/runner'
 import { applyDithering, redither } from '../dither/apply'
 import type { ConvertResult } from '../engine/types'
-import { PRESETS } from '../settings/presets'
+import { PRESETS, SLIDERS_BY_PATH } from '../settings/presets'
 import { styleSettings, withKeptChoices } from '../settings/style-cards'
+import { currentPath } from '../settings/visibility'
 import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'
@@ -134,7 +135,7 @@ function adjustSelection(key: string, amount: number) {
     evenAreas: 0,
   }
   state.selectionAdjust[key] += amount
-  const used = { ...state.settings, adjusted: 1 }
+  const used = { ...state.settings }
   for (const name in state.selectionAdjust) {
     used[name] = Math.max(0, used[name] + state.selectionAdjust[name])
   }
@@ -191,7 +192,9 @@ export function selectionOptions() {
     if (state.tool === 'wand') return 'Click an area to select it.'
     return state.tool === 'lasso' ? 'Draw around the area.' : 'Drag to select an area.'
   }
-  const buttons = SELECTION_BUTTONS.map(
+  // Simplify merges areas, which only some conversion paths do
+  const simplifies = SLIDERS_BY_PATH[currentPath()].includes('evenAreas')
+  const buttons = SELECTION_BUTTONS.filter(([id]) => id !== 'sSimp' || simplifies).map(
     ([id, text]) => `<button type="button" id="${id}">${text}</button>`,
   )
   const styles = PRESETS.filter((p) => p.settings).map(
@@ -204,7 +207,9 @@ export function selectionOptions() {
 }
 
 export function bindSelectionOptions() {
-  for (const [id, , action] of SELECTION_BUTTONS) $(id).onclick = action
+  for (const [id, , action] of SELECTION_BUTTONS) {
+    if ($(id)) $(id).onclick = action
+  }
   $('sStyle').onchange = (e) => {
     if ((e.target as HTMLInputElement).value)
       restyleSelection(withKeptChoices(styleSettings((e.target as HTMLInputElement).value)))

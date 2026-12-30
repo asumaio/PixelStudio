@@ -14,12 +14,19 @@ export function updateThumbnails() {
   const run = ++state.thumbnailRun
   if (!state.sourceImage || !state.ownedColors.size) return
   state.thumbnailTimer = window.setTimeout(() => {
-    const cards = all('.card')
-    const fitHeight = Math.round((100 * state.sourceImage.width) / state.sourceImage.height)
-    const width = Math.min(150, state.sourceImage.width, fitHeight) || 8
-    const height = Math.max(
-      1,
-      Math.round((width * state.sourceImage.height) / state.sourceImage.width),
+    const cards = all('.card').filter((card) => !card.closest('#more[hidden]'))
+    const { width: sourceWidth, height: sourceHeight } = state.sourceImage
+    const fitHeight = Math.round((420 * sourceWidth) / sourceHeight)
+    const width = Math.min(300, sourceWidth, fitHeight) || 8
+    const height = Math.max(1, Math.round((width * sourceHeight) / sourceWidth))
+    // the preview zooms on the upper middle, where faces usually are
+    const share = width < 100 ? 1 : width > height ? 0.75 : 0.55
+    const cropWidth = Math.round(Math.min(width * share, (height * 4) / 3))
+    const cropHeight = Math.round((cropWidth * 3) / 4)
+    const left = Math.round((width - cropWidth) / 2)
+    const top = Math.max(
+      0,
+      Math.min(height - cropHeight, Math.round(height * 0.3 - cropHeight / 2)),
     )
     const renderCard = (n: number) => {
       if (run !== state.thumbnailRun || n >= cards.length) return
@@ -30,12 +37,12 @@ export function updateThumbnails() {
       runThumbnail(request, (result: ConvertResult) => {
         if (run !== state.thumbnailRun) return
         const canvas = card.querySelector('canvas')
-        canvas.width = width
-        canvas.height = height
+        canvas.width = cropWidth
+        canvas.height = cropHeight
         const solid = applyBackgroundAndBorder(result.indices, width, height, used, paletteIds)
         const info = conversionInfo(result, solid, paletteIds)
         const dithered = applyDithering(solid, info, width, used)
-        canvas.getContext('2d').putImageData(toImage(dithered, width, height), 0, 0)
+        canvas.getContext('2d').putImageData(toImage(dithered, width, height), -left, -top)
         setTimeout(() => renderCard(n + 1), 10)
       })
     }

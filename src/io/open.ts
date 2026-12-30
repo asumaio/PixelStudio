@@ -4,7 +4,7 @@ import { refresh } from '../convert/convert'
 import { artLayer } from '../editor/canvas'
 import { setTool } from '../editor/toolbar'
 import { syncControls } from '../settings/controls'
-import { markStyle, styleSettings, withKeptChoices } from '../settings/style-cards'
+import { isModified, markStyle, styleSettings, withKeptChoices } from '../settings/style-cards'
 import { state } from '../state'
 import type { SourceImage } from '../types'
 import { $, showStep } from '../ui/dom'
@@ -62,6 +62,7 @@ function guessStyle(image) {
 
 // Starts converting `image`. `keepWidth` is used after a crop; `saved` are settings to restore.
 export function setImage(image: any, keepWidth?: boolean, saved?: any) {
+  const keepChanges = keepWidth && isModified()
   image.pix ??= detectPixelArt(image)
   state.selection = state.selectionAdjust = null
   state.sourceImage = image
@@ -81,7 +82,8 @@ export function setImage(image: any, keepWidth?: boolean, saved?: any) {
   state.autoStyleId = guessStyle(image)
   state.autoNeedsFilters = !image.pix && state.autoStyleId === 'draw' && tooBusy(image)
   if (saved) state.settings = saved
-  else if (state.styleId === 'auto') state.settings = withKeptChoices(styleSettings('auto'))
+  else if (state.styleId === 'auto' && !keepChanges)
+    state.settings = withKeptChoices(styleSettings('auto'))
   syncControls()
   setTool('pan')
   refresh()

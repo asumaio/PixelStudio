@@ -11,7 +11,7 @@ Pixel art that was enlarged is usually recognised, and converted at its true siz
 ## Choose the game and the size
 
 - **Game** (top bar) sets the palette: wplace, PixelPlanet (Earth or Moon), PixelCanvas, or your own list of colours.
-- **Size** (Styles tab) is the width in pixels. The height follows the image. **Original**, **½**, **¼** and the fixed numbers are shortcuts.
+- **Size** (Convert tab) is the width in pixels. The height follows the image. **Original**, **½**, **¼** and the fixed numbers are shortcuts.
 
 The size matters more than any other setting. Small art loses faces and text, large art takes longer to paint. If details disappear, raise the width before touching the sliders. Images are not enlarged beyond their own width, except in flat colour mode.
 
@@ -19,7 +19,7 @@ The size matters more than any other setting. Small art loses faces and text, la
 
 - **Left:** tools, undo, redo, current colour and the shortcut list.
 - **Middle:** your artwork. The buttons below it compare with the original, show the grid and zoom.
-- **Right:** five tabs: **Styles**, **Adjust**, **Dots**, **Colours**, **Plan**.
+- **Right:** three tabs: **Convert** (size, style, shading and fine-tuning), **Colours**, **Plan**.
 - **Top:** game, open image or project, save, export.
 - **Bottom:** size, pixel count, and the colour under the pointer.
 

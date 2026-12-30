@@ -4,13 +4,12 @@ import { schedule } from '../convert/convert'
 import { ARTIST_PATTERNS } from '../dither/patterns'
 import { state } from '../state'
 import { $, all, showSliderValue } from '../ui/dom'
-import { FILTER_ONLY, MOSAIC_SLIDERS } from './presets'
 import { markStyle } from './style-cards'
+import { updateControlVisibility } from './visibility'
 
 // show the current dithering settings in the interface
 export function syncDitherControls() {
   const artist = !!ARTIST_PATTERNS[state.settings.pattern]
-  $('dith').checked = !!state.settings.dither
   $('dcolor').value = String(state.settings.ditherColor)
   $('algo').value = String(state.settings.colorMatching)
   $('fSolid').classList.toggle('on', !state.settings.dither)
@@ -19,6 +18,18 @@ export function syncDitherControls() {
   $('pattern').value = String(state.settings.pattern)
   $('dstr').value = String(state.settings.ditherStrength)
   showSliderValue('dstr')
+  // each shading lists only its own patterns
+  for (const group of all<HTMLOptGroupElement>('#pattern optgroup')) {
+    group.hidden = group.disabled = (group.label === 'Soft dots') !== artist
+  }
+  $('dotOptions').hidden = !state.settings.dither
+  $('shadingHint').textContent = !state.settings.dither
+    ? 'Solid colours only. Cleanest, easiest to paint.'
+    : artist
+      ? 'Dot patterns where one colour turns into another.'
+      : 'Dots over the whole image. Good for photos.'
+  updateControlVisibility()
+  markStyle()
 }
 
 // show all current settings in the interface
@@ -33,24 +44,12 @@ export function syncControls() {
       input.previousElementSibling.textContent = value
     }
   })
-  const mosaic = state.settings.mode === 'mosaic'
-  const zones = !!state.settings.paintZones && state.settings.mode !== 'flat'
-  all<HTMLInputElement>('input[type="range"][data-setting]').forEach((input) => {
-    const key = input.dataset.setting
-    input.closest('label').hidden = mosaic
-      ? !MOSAIC_SLIDERS.includes(key)
-      : zones && FILTER_ONLY.includes(key)
-  })
-  const flatBackground = document.querySelector('[data-setting="flatBackground"]')
-  flatBackground.closest('label').hidden = mosaic || zones
-  $('algo').closest('label').hidden = mosaic
   $('bcolor').value = state.settings.borderColor
-  $('flatk').checked = state.settings.mode === 'flat'
 }
 
-// the person changed something by hand: no style is selected any more
+// the person changed something by hand: the style stays selected, marked as modified
 export function customized() {
-  state.styleId = ''
   markStyle()
+  updateControlVisibility()
   schedule()
 }

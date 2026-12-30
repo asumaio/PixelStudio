@@ -125,8 +125,52 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await page.click('[data-id=mosaic]')
   await done(page)
   assert(await inPage(() => pixelStudio.state.conversion.shading.level.some((v) => v)))
-  assert(!(await page.locator('[data-setting=evenAreas]').isVisible()))
+  assert(await inPage(`document.querySelector('[data-setting=evenAreas]').closest('label').hidden`))
   ok('checkerboard style')
+
+  // controls that would change nothing are hidden
+  const shown = (selector) =>
+    inPage(`!document.querySelector('${selector}').closest('label').hidden`)
+  await page.click('#moreBtn')
+  await page.click('[data-id=flat]')
+  await done(page)
+  assert(!(await shown('[data-setting=detail]')))
+  assert(await shown('[data-setting=saturation]'))
+  const flat = await art()
+  await page.$eval('[data-setting=saturation]', (input) => {
+    input.value = '0'
+    input.dispatchEvent(new Event('input'))
+  })
+  await done(page)
+  assert.notStrictEqual(await art(), flat, 'saturation did nothing in flat colour mode')
+  ok('no dead controls in flat colour mode')
+
+  // artist shading also works while painting by zones
+  await page.click('[data-id=anime]')
+  await done(page)
+  const shaded = await inPage(
+    'window.pixelStudio.state.conversion.shading.level.filter((v) => v).length',
+  )
+  const size = await inPage('window.pixelStudio.state.rendered.length')
+  assert(shaded > size / 100, `only ${shaded} of ${size} pixels are shaded`)
+  ok('artist shading with paint by zones')
+
+  // a change keeps the style selected, marked as modified, and can be taken back
+  const card = () => inPage(`document.querySelector('.card.on').className`)
+  const clean = await art()
+  assert(!(await card()).includes('modified'))
+  await page.$eval('[data-setting=brightness]', (input) => {
+    input.value = '130'
+    input.dispatchEvent(new Event('input'))
+  })
+  await done(page)
+  assert((await card()).includes('modified'))
+  assert.strictEqual(await inPage('window.pixelStudio.state.styleId'), 'anime')
+  await page.click('#resetStyle')
+  await done(page)
+  assert(!(await card()).includes('modified'))
+  assert.strictEqual(await art(), clean)
+  ok('modified styles can be reset')
   await page.click('[data-id=auto]')
   await done(page)
 
@@ -198,7 +242,7 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   const stageHeight = () =>
     small.evaluate(() => document.getElementById('stage').getBoundingClientRect().height)
   const openHeight = await stageHeight()
-  await small.tap('[data-p=styles]')
+  await small.tap('[data-p=convert]')
   assert((await stageHeight()) > openHeight, 'the panel did not fold away')
   await phone.close()
   ok('phone layout and gestures')

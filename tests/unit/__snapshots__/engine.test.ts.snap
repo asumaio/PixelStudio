@@ -94,7 +94,7 @@ exports[`convertImage > painted drawing 1`] = `
 {
   "blend": null,
   "indices": "bc4dcfaf0c7d",
-  "shading": "3591c70e5807 e929277b1538 634652cbf753",
+  "shading": "63617fae7fd9 bf665f696d52 1a1140e05ab4",
   "size": "72x72",
   "source": "f28347891823",
 }
@@ -104,7 +104,7 @@ exports[`convertImage > painted photo 1`] = `
 {
   "blend": null,
   "indices": "a95001a481c9",
-  "shading": "76d659efddab 757360747558 4758a6026c24",
+  "shading": "d0a2768bc619 99707178f146 5fb5c60fffbc",
   "size": "72x72",
   "source": "bb5e280858b4",
 }
