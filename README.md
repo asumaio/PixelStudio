@@ -1,115 +1,215 @@
-<p align="center"><img src="site/assets/logo.svg" width="96" alt="Pixel Studio logo"></p>
+<p align="center"><img src="public/logo.svg" width="96" alt="Pixel Studio logo"></p>
 <h1 align="center">Pixel Studio</h1>
 <p align="center">Turn images into ready-to-paint pixel art for <b>wplace</b>, <b>bplace</b>, <b>PixelCanvas</b> and <b>PixelPlanet</b>.<br>
 It runs entirely in your browser: your images are never uploaded.</p>
+
+<p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b></p>
+
+<p align="center">
+  <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
 ![The Pixel Studio interface](docs/img/studio.png)
 
 ## Why
 
-Most converters either snap every pixel to the nearest colour, which muddies outlines, or dither everything, which looks like noise.
-Pixel Studio aims for something closer to hand-made work: solid colours, clean outlines, and dots only where a shadow or a gradient needs them.
+Most converters either snap every pixel to the nearest colour, which muddies outlines, or dither everything, which looks like noise. Pixel Studio aims for something closer to hand-made work: solid colours, clean outlines, dots only where a shadow or a gradient needs them, and tools to fix by hand whatever is left.
 
-Same image, same size, same wplace palette:
+## Examples
 
-![Mascot: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/mascot.png)
+All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and finishes on each image, which is the way to use the app.
 
-![Sunset: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/sunset.png)
+### Character with a transparent background
+
+`Anime` style · 320 px wide · dress lightened twice with a [lasso selection](#edit-only-one-area). The dress has two navy blues that fall on the same palette colour; lightening only the dress brings its shadows back without washing out the apron.
+
+![Anime character: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/anime.png)
+
+### Flag
+
+`Flag / logo` style · 440 px wide. The thin black outlines survive.
 
 ![Flag of Portugal: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/flag.png)
 
-## Features
+### Woodblock print
 
-- **Styles with a live preview** of your image: automatic, flag/logo, drawing, anime, photo, portrait, pop poster, black and white, stencil, sticker and more. Save, export and import your own.
-- **Finish:** solid colours, artist shading (dots only in shadows) or classic dithering, over the whole image or painted into chosen areas.
-- **Palettes:** wplace (free or all colours), PixelPlanet (Earth and Moon), PixelCanvas, or your own hex list (use this for bplace).
-- **Pixel art aware:** detects upscaled pixel art and brings it back to its true size.
-- **Touch-up tools:** pencil, eraser, fill, wand, selection with filters, shapes, pixel text, crop, undo/redo.
-- **Export:** transparent PNG, painting guide with grid and numbers, colour list (CSV), project file.
-- **Planning:** pixel count and painting time, alone or as a team.
-- **Autosave**, so you can resume where you left off.
+`Drawing` style · 440 px wide · brightness 110. The sky stays clean and the foam stays white.
 
-## How to use
+![The Great Wave: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/wave.png)
 
-1. **Open** an image: drag it in, click the drop area or press Ctrl+V (PNG, JPG, WebP or SVG).
-2. **Choose a size** (width in pixels) and the **game** at the top.
-3. **Pick a style.** "Automatic" is a good start.
-4. **Touch up** if needed.
+### Poster
+
+`Anime` style · solid colours · 320 px wide · saturation 100, brightness 108. Flat background, one red for the banner.
+
+![Chat Noir poster: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/chat.png)
+
+### Landscape print
+
+`Portrait` style · artist shading · 440 px wide · smooth textures 3, even out areas 3. Regular dot patterns carry the gradient of the mountain and the mist.
+
+![Red Fuji: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/fuji.png)
+
+Diffusion dithering can look closer to the original from a distance, but it places almost every pixel differently from its neighbours. The solid patches and regular patterns of Pixel Studio are far easier to paint by hand.
+
+## Quick start
+
+1. **Open** an image: drag it in, click the drop area or press `Ctrl+V` (PNG, JPG, WebP or SVG).
+2. Choose the **game** at the top and the **width** in pixels.
+3. Pick a **style**, then a **finish**.
+4. **Touch up** what needs it.
 5. **Export** the PNG or the painting guide.
 
-For flags and logos, use an SVG or a large PNG: details that are not in the source cannot be recovered.
+## Guide
 
-| Key | Action | Key | Action |
-|---|---|---|---|
-| `H` | move | `V` / `Q` | rectangle / lasso select |
-| `B` / `E` | pencil / eraser | `L` `R` `C` | line, rectangle, ellipse |
-| `G` / `W` | fill / wand | `T` / `D` / `K` | text / dots / crop |
-| `I` | eyedropper | `O` (hold) | show the original |
-| `Ctrl+Z` / `Ctrl+Y` | undo / redo | `?` | all shortcuts |
+### Styles
 
-## Run locally
+Every card previews the style on your own image. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
 
-No build step and no dependencies. Serve the `site` folder with any static server:
+![One character in the Anime, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
 
-```sh
-python -m http.server 8080 -d site
-```
+| Style                                                                    | Good for                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------ |
+| Flag / logo                                                              | flags, emblems, flat vector art                  |
+| Drawing, Anime                                                           | line art and characters with outlines            |
+| Photo, Portrait                                                          | photographs; Portrait keeps skin softer          |
+| Faithful (no filters)                                                    | when the other styles lose detail you care about |
+| Pop poster, Black and white, 2-tone stencil, Retro 8-bit, Dithered photo | a particular look                                |
+| Sticker                                                                  | removes the background and adds a border         |
 
-Then open <http://localhost:8080>. Opening `site/index.html` directly also works, but the page freezes while converting.
+Save your own combination with **Save current**, and export or import your styles as a file.
 
-## Deploy to a VPS
+### Finish
 
-It is a static site. With Nginx on Debian or Ubuntu:
+- **Solid colours:** no dots at all.
+- **Artist shading:** dots only in shadows and where the palette lacks a colour.
+- **Dithering:** automatic dithering over the whole image.
 
-```sh
-sudo git clone <this-repository-url> /var/www/pixel-studio
-sudo cp /var/www/pixel-studio/deploy/nginx.conf /etc/nginx/sites-available/pixelstudio
-sudo nano /etc/nginx/sites-available/pixelstudio   # set your domain
-sudo ln -s /etc/nginx/sites-available/pixelstudio /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d example.com                # HTTPS
-```
+`Drawing`, `Anime` and `Sticker` paint by zones, so artist shading adds very few dots there. For shaded gradients use `Photo` or `Portrait`, or select an area and press **Add dots**.
 
-To update: `sudo git -C /var/www/pixel-studio pull`.
+The **Dots** tab has more patterns (checker, hatching, flat bands, Bayer, Floyd-Steinberg, Atkinson), the strength, the dot colour, and a brush to **add or remove dots only where you paint**.
 
-## Project layout
+### Adjust
 
-```
-site/                 the website (the only folder to publish)
-  index.html
-  css/  assets/
-  js/engine/          conversion, runs in a Web Worker
-  js/app/             interface
-    core/             conversion jobs and dithering
-    data/             palettes and styles
-    editor/           view, tools, selection, text
-    io/               open and export
-docs/                 README images and the script that builds them
-tests/                end-to-end test
-deploy/               Nginx config
-```
+The **Adjust** tab changes how the image is read before colours are chosen:
 
-The scripts are plain (not ES modules) and share one scope, so their order in `index.html` matters. The engine file list is also in `js/engine/worker.js`.
+- **Cleaner:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Clean stroke_.
+- **More detail:** _Enhance details_, _Enhance outlines_, _Fine lines_.
+- **Light and colour:** _Brightness_, _Contrast_, _Saturation_, _Open shadows_, _Soft colours_ (skin), _Black and white_.
+- **Background:** remove it, make it a single colour, or add a sticker border.
+
+For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Smooth textures_ and _Clean stray pixels_.
+
+### Edit only one area
+
+Select with the rectangle (`V`) or draw around something with the lasso (`Q`). A bar appears with actions that change **only the selection**:
+
+| Action                                             | What it does to the selected pixels                 |
+| -------------------------------------------------- | --------------------------------------------------- |
+| Lighten, Darken, + Colour, − Colour, Contrast, B/W | converts them again with that adjustment            |
+| Simplify                                           | fewer, larger patches of colour                     |
+| Smooth                                             | removes isolated pixels                             |
+| Add dots, Remove dots                              | turns the shading on or off there                   |
+| Apply style…                                       | converts just that area with another style          |
+| Paint, Erase                                       | fills with the current colour, or makes transparent |
+| Invert                                             | selects everything else                             |
+
+Here the lasso went around the cat, **Invert** selected everything else, and **B/W** turned only that to greys:
+
+![The cat outlined with the lasso, with the selection toolbar](docs/img/selection.png)
+
+![Before and after editing only the background](docs/img/area.png)
+
+### Draw on top
+
+Pencil, eraser, fill (optionally replacing a colour everywhere), wand, line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
+
+Press the compare button to slide between the original and the result, or hold `O` to see the original.
+
+![Original and result side by side](docs/img/compare.png)
+
+### Colours
+
+Click a colour to paint with it. Double or right click it to leave it out of the conversion, or use **Free** to keep only the free colours. Palettes: wplace, PixelPlanet (Earth and Moon), PixelCanvas, or your own hex list (use this for bplace). The list of **used colours** highlights where each one is.
+
+### Export and plan
+
+- **Transparent PNG** at true size or enlarged.
+- **Painting guide:** the grid with the number of each colour and a key.
+- **Colour list** (CSV) and **project file** to continue later. The work is also autosaved.
+- **Clean up lone pixels** before exporting.
+- The **Plan** tab counts the pixels and estimates the painting time, alone or as a team.
+
+![Detail of a painting guide: numbered pixels on a grid](docs/img/guide.png)
+
+### Shortcuts
+
+| Key                 | Action          | Key             | Action                   |
+| ------------------- | --------------- | --------------- | ------------------------ |
+| `H`                 | move            | `V` / `Q`       | rectangle / lasso select |
+| `B` / `E`           | pencil / eraser | `L` `R` `C`     | line, rectangle, ellipse |
+| `G` / `W`           | fill / wand     | `T` / `D` / `K` | text / dots / crop       |
+| `I`                 | eyedropper      | `O` (hold)      | show the original        |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo     | `?`             | all shortcuts            |
 
 ## Development
 
+TypeScript, built with [Vite](https://vite.dev). No framework and no runtime dependencies. Needs Node.js 22.19 or newer.
+
 ```sh
 npm install
-npx playwright install chromium
-npm test          # end-to-end test
-npm run images    # rebuild the README images
+npm run dev        # http://localhost:5173, reloads on every change
+npm run build      # type check and production build in dist/
 ```
+
+| Command            | What it does                                           |
+| ------------------ | ------------------------------------------------------ |
+| `npm run lint`     | [Biome](https://biomejs.dev): lint and format check    |
+| `npm run format`   | fix what Biome can fix                                 |
+| `npm test`         | unit tests (Vitest), including the exact engine output |
+| `npm run test:e2e` | builds and drives the app in Chromium                  |
+| `npm run images`   | rebuilds the README images                             |
+
+```
+src/
+  engine/    conversion: pixels in, palette indices out (runs in a Web Worker)
+  editor/    canvas, tools, selection, crop
+  convert/   turns the current image and settings into engine jobs
+  dither/    dot patterns applied on top of the result
+  palette/   the colours of each game
+  settings/  styles and the side panel
+  io/        opening and analysing images
+  export/    PNG, painting guide, projects
+  text/      the pixel text tool
+  ui/        buttons, keyboard, icons
+```
+
+## Deploy
+
+The build in `dist/` is a static site, so any web server can host it.
+
+The files in `deploy/` run it on an Ubuntu server with [Caddy](https://caddyserver.com): a small Node server on `127.0.0.1:4180` as a sandboxed systemd service, and a timer that rebuilds it within a couple of minutes of a push to `main`. Change the domain and repository at the top of `deploy/install.sh` and in `deploy/Caddyfile`, then on the server:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/asumaio/PixelStudio/main/deploy/install.sh
+sudo bash install.sh
+```
+
+Follow updates with `journalctl -u pixelstudio-update`.
 
 ## Limits
 
-- Real photos, especially small faces, may need a few touch-ups.
+- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups, and simple nearest-colour matching can look more faithful on them.
 - Very dark scenes lose detail, because the game palettes have few dark colours.
 - Very large images are slow to convert.
 - Blurred upscaled pixel art is not detected.
 
 ## Credits
 
-- [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 ([text](site/assets/fonts/OFL.txt)).
+- [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 ([text](public/fonts/OFL.txt)).
 - The flag example comes from [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Example images from Wikimedia Commons:
+  - [Wikipe-tan](https://commons.wikimedia.org/wiki/File:Wikipe-tan_full_length.png) by Kasuga, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Downscaled; the converted versions in `docs/img/` are shared under the same licence.
+  - [The Great Wave off Kanagawa](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) and [Fine Wind, Clear Morning](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) by Katsushika Hokusai, public domain.
+  - [Tournée du Chat Noir](https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile-Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_de_Rodolphe_Salis_(Tour_of_Rodolphe_Salis%27_Chat_Noir)_-_Google_Art_Project.jpg) by Théophile Steinlen, public domain. Margins cropped.
 
 Not affiliated with wplace, bplace, PixelCanvas or PixelPlanet.

@@ -1,0 +1,121 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`convertImage > faithful 1`] = `
+{
+  "blend": "2894aa24a891",
+  "indices": "de0dbea2dcde",
+  "shading": "ac5308bbf4ea 55cdce9135a4 96cb55296ad8",
+  "size": "72x72",
+  "source": "bb5e280858b4",
+}
+`;
+
+exports[`convertImage > filtered drawing 1`] = `
+{
+  "blend": "785f4d36eba6",
+  "indices": "d5e430531d32",
+  "shading": "4b9658149350 fe7fab994c3d 73b9e7643401",
+  "size": "72x72",
+  "source": "baed913d45ed",
+}
+`;
+
+exports[`convertImage > filtered photo 1`] = `
+{
+  "blend": "7a73926e94d1",
+  "indices": "98b2db766d25",
+  "shading": "893fc4ff23cb ebfbab7a5806 467ff1aa373a",
+  "size": "72x72",
+  "source": "74dd290a782f",
+}
+`;
+
+exports[`convertImage > flat drawing with strokes 1`] = `
+{
+  "blend": null,
+  "indices": "9875df9b0823",
+  "shading": "99dae32a637c 68fcabcae8b6 59d128f4184b",
+  "size": "96x96",
+  "source": "1d23fc3673f1",
+}
+`;
+
+exports[`convertImage > flat flag 1`] = `
+{
+  "blend": null,
+  "indices": "136e08e3b655",
+  "shading": "a9720076a1fc 19a155a9f3b5 89f51a47005e",
+  "size": "72x72",
+  "source": "d604bcbf2c4d",
+}
+`;
+
+exports[`convertImage > flat flag large 1`] = `
+{
+  "blend": null,
+  "indices": "68d14936dc11",
+  "shading": "8c65e15f2432 63326dd4d974 20e1b050d096",
+  "size": "120x120",
+  "source": "4920df9cd800",
+}
+`;
+
+exports[`convertImage > large single scale 1`] = `
+{
+  "blend": "ec049c111091",
+  "indices": "6bc279cf42ec",
+  "shading": false,
+  "size": "140x140",
+  "source": "b2e7e24be608",
+}
+`;
+
+exports[`convertImage > night scene 1`] = `
+{
+  "blend": "9e8a2de9147e",
+  "indices": "fbe7784cdc35",
+  "shading": "eda95b596600 dbd758a6cd3e f1ccbd143ad7",
+  "size": "72x72",
+  "source": "c31519331f61",
+}
+`;
+
+exports[`convertImage > painted drawing 1`] = `
+{
+  "blend": null,
+  "indices": "bc4dcfaf0c7d",
+  "shading": "3591c70e5807 e929277b1538 634652cbf753",
+  "size": "72x72",
+  "source": "f28347891823",
+}
+`;
+
+exports[`convertImage > painted photo 1`] = `
+{
+  "blend": null,
+  "indices": "a95001a481c9",
+  "shading": "76d659efddab 757360747558 4758a6026c24",
+  "size": "72x72",
+  "source": "bb5e280858b4",
+}
+`;
+
+exports[`convertImage > painted pixel art 1`] = `
+{
+  "blend": null,
+  "indices": "7eb83504f133",
+  "shading": "7eb83504f133 3da93b07d5bf bc4466467455",
+  "size": "96x96",
+  "source": "19c416ec96a0",
+}
+`;
+
+exports[`convertImage > small drawing auto stroke 1`] = `
+{
+  "blend": "1704c7524797",
+  "indices": "ca9e892a5176",
+  "shading": "455f7910f48a 35f475276a36 9301cb3d9e3c",
+  "size": "96x96",
+  "source": "0e48409a80fe",
+}
+`;

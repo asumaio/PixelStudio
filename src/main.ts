@@ -1,0 +1,22 @@
+/** Entry point: styles first, then each part of the interface, in this order. */
+import './styles/base.css'
+import './styles/fonts.css'
+import './styles/theme.css'
+import { initPointer } from './editor/pointer'
+import { artCanvas } from './export/download'
+import { initExportMenu } from './export/menu'
+import { initSettingsPanel } from './settings/panel'
+import { state } from './state'
+import { initControls } from './ui/controls'
+import { initToolbarIcons } from './ui/toolbar-icons'
+
+initToolbarIcons()
+initSettingsPanel()
+initPointer()
+initExportMenu()
+initControls()
+
+// `?test` exposes the state to the end-to-end test
+if (new URLSearchParams(location.search).has('test')) {
+  Object.assign(window, { pixelStudio: { state, artCanvas } })
+}

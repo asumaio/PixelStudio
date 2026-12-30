@@ -1,0 +1,21 @@
+[Unit]
+Description=Pixel Studio
+After=network.target
+
+[Service]
+User=pixelstudio
+Group=pixelstudio
+Environment=NODE_ENV=production PORT=4180
+ExecStart=/usr/bin/node /opt/pixelstudio/deploy/server.js
+Restart=on-failure
+RestartSec=3
+# the app only reads files and keeps no data, so nothing is writable
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

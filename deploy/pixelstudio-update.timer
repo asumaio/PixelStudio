@@ -1,0 +1,9 @@
+[Unit]
+Description=Check GitHub for a new version of Pixel Studio
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

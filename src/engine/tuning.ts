@@ -1,0 +1,89 @@
+/** Fixed values of the algorithms, found by trial and error on real images. */
+
+// Fixed values of the conversion engine, found by trial and error on real images.
+// They are not user settings (those are in ../settings/data/styles.js).
+// After changing one, run `npm run test:output` to see which results it affects.
+export const TUNING = {
+  // colour matching (color.js)
+  match: {
+    hueWeight: 7,
+    visibleChroma: 0.02, // above this a colour is clearly not grey...
+    warmVisibleChroma: 0.016, // ...and warm colours are noticed even sooner
+    greyChroma: 0.012, // a paint below this looks grey
+    greyingFactor: 5,
+    warmToGreenPenalty: 0.006,
+    oliveRedLimit: 0.002,
+    hueSwapPenalty: 0.012,
+    foliageChroma: 0.016,
+    foliagePenalty: 0.012,
+  },
+
+  // dark areas (tones.js)
+  shadows: {
+    deepDetailStrength: 1,
+    deepDetailColorBoost: 15,
+    deepDetailContrast: 17,
+  },
+
+  // zone painter (painter.js)
+  painter: {
+    textureThreshold: 0.035, // colour differences below this are texture and get smoothed
+    maxZoneColors: 96,
+    edgeSharpness: 200, // how little a neighbour counts when it looks different
+    hueDriftWeight: 12,
+    pairChromaWeight: 0.1, // keeping the colour contrast between neighbouring zones
+    pairFamilyWeight: 2, // keeping sibling tones in the same colour family
+    mergedZonesWeight: 1, // two different zones ending up with the same paint...
+    pixelArtMergedFactor: 20, // ...matters much more in pixel art
+    faithfulSlack: 0.001, // how far from the best paint a zone may go to keep contrast
+    pixelArtFaithfulSlack: 0.08,
+  },
+
+  // artist shading: regular two-colour dot patterns (shading.js)
+  shading: {
+    patternPenalty: 0.002,
+    darkPatternPenalty: 0.025, // dots on dark backgrounds shimmer
+    darkGradientFactor: 0.3, // ...less so inside a gradient
+    darkColorFactor: 40,
+    twoHuePenalty: 12,
+    chromaGapPenalty: 8,
+    lightnessGapPenalty: 0.12,
+    gradientThreshold: 0.002,
+    greyOnWarmPenalty: 0.006,
+    greyTingePenalty: 0.02,
+    flatSurfaceMergeLimit: 0.0006,
+    minPatternWidth: 6, // narrower zones stay solid
+  },
+
+  // per-pixel detail pass (detail.js)
+  detail: {
+    lightnessWeight: 1,
+    chromaWeight: 2,
+    localContrast: 3,
+    edgeSharpening: 3,
+    shadowContrastFloor: 0.006,
+    contrastDeadZone: 0.006,
+    shadowColorBoost: 0.5,
+    haloLimit: 0.25,
+    darkTextureBoost: 1,
+    textureThreshold: 0.03,
+    sameColorTolerance: 0.02,
+    iterations: 6,
+    neighborWeight: 0.009,
+    neighborSharpness: 150,
+    greyNeighborChroma: 0.03,
+    greyNeighborPenalty: 12,
+    averageErrorWeight: 1.5,
+    sharpen: 0.3,
+  },
+
+  // flags and logos (flat.js)
+  flat: {
+    speckBoost: 2,
+    speckRadius: 1.2,
+    speckContrast: 0.03,
+    distinctColors: 0.0012, // two touching flag colours must not end up with the same paint
+    replacementLimit: 0.06,
+    innerLineShare: 0.8,
+  },
+}

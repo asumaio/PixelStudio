@@ -1,0 +1,81 @@
+/** "Paint by zones": the way a person would do it. */
+
+import { createColorMatcher } from '../color/matcher'
+import { rgbToLab } from '../color/space'
+import { downscaleByBlocks } from '../image/downscale'
+import type { EngineOptions, Pixels, Rgb } from '../types'
+import { dotTransitions, plainShading, restorePixelGrid } from './finish'
+import { choosePaints } from './paints'
+import { sharpenTransitions, smoothTexture } from './smooth'
+import { absorbSmallZones, assignZones, findZoneColors, tidyZoneEdges } from './zones'
+
+export function paintByZones(
+  data: Pixels,
+  width: number,
+  height: number,
+  scale: number,
+  rgb: Rgb[],
+  options: EngineOptions,
+) {
+  const count = width * height
+  const lab = rgb.map((c) => rgbToLab(...c))
+  const match = createColorMatcher(options)
+  const { isPixelArt } = options
+  const source = scale > 1 ? downscaleByBlocks(data, width, height, scale) : data
+
+  let pixels: Float32Array = new Float32Array(count * 3)
+  const opaque = new Uint8Array(count)
+  for (let i = 0; i < count; i++) {
+    if (source[i * 4 + 3] >= 128) {
+      opaque[i] = 1
+      pixels.set(rgbToLab(source[i * 4], source[i * 4 + 1], source[i * 4 + 2]), i * 3)
+    }
+  }
+  // pixel art is already clean: don't touch its colours
+  if (!isPixelArt) {
+    const image = { width, height, opaque }
+    pixels = sharpenTransitions(pixels, image, scale > 1 ? 1 : 2)
+    const passes = options.smoothing ? 1 + 2 * options.smoothing : 0
+    pixels = smoothTexture(pixels, image, passes)
+  }
+
+  const zoneColors = findZoneColors(pixels, opaque, count, options)
+  const zones = assignZones(pixels, opaque, zoneColors)
+  const sizeFactor = Math.max(1, count / 6e4)
+  const minZone = 5 * options.cleanStray
+  if (!isPixelArt) {
+    tidyZoneEdges(zones, pixels, zoneColors, width, height, 0.0006 * options.evenAreas)
+    absorbSmallZones(
+      zones,
+      zoneColors,
+      width,
+      height,
+      Math.round(minZone * sizeFactor),
+      0.05 * Math.sqrt(sizeFactor),
+    )
+  }
+
+  const paints = choosePaints(zones, zoneColors, lab, match, width, height, isPixelArt)
+  const indices = new Int16Array(count).fill(-1)
+  for (let i = 0; i < count; i++) if (zones[i] >= 0) indices[i] = paints[zones[i]]
+  if (!isPixelArt) {
+    absorbSmallZones(
+      indices,
+      lab,
+      width,
+      height,
+      Math.round(minZone * 0.6 * sizeFactor),
+      0.05 * Math.sqrt(sizeFactor),
+    )
+  }
+
+  if (options.outputSize) {
+    return restorePixelGrid(indices, source, width, height, options)
+  }
+  let shading = null
+  if (options.shade) {
+    shading = plainShading(indices)
+    if (!isPixelArt) dotTransitions(shading, indices, lab, width, height)
+  }
+  return { indices, source, width, height, shading }
+}
