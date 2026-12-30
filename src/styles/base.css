@@ -334,27 +334,6 @@ label.chk {
 .card.modified mark {
   display: inline;
 }
-h2.step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--t);
-  margin-top: 20px;
-}
-h2.step:first-child {
-  margin-top: 0;
-}
-h2.step i {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--a2);
-  color: #06231a;
-  font-style: normal;
-  text-align: center;
-  line-height: 22px;
-}
 .hint,
 label small {
   display: block;
@@ -368,17 +347,6 @@ label small {
 .segments button {
   flex: 1;
 }
-#moreBtn {
-  flex-direction: column;
-  justify-content: center;
-}
-#moreBtn small {
-  color: var(--d);
-  font-size: 11px;
-}
-#more {
-  margin-top: 8px;
-}
 .fold {
   margin-top: 16px;
   padding-top: 10px;
@@ -391,12 +359,34 @@ label small {
 .fold summary small {
   color: var(--d);
 }
-.fold section h2 {
-  margin-top: 14px;
+.segments #preset {
+  flex: 1 0 100%;
+  min-width: 0;
 }
-#resetStyle {
-  width: 100%;
-  margin-top: 14px;
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0 8px;
+}
+.heading h2 {
+  margin: 0;
+}
+.fold mark {
+  margin-left: 6px;
+  padding: 0 5px;
+  background: #ffc46b;
+  color: #231600;
+  font-size: 11px;
+}
+.fold mark:empty {
+  display: none;
+}
+label.changed::before,
+h2.changed::after {
+  content: "●";
+  color: #ffc46b;
+  margin: 0 6px;
 }
 .card .del {
   position: absolute;
@@ -499,7 +489,14 @@ dialog button {
   padding-inline: 4px;
   white-space: nowrap;
 }
-#moreBtn {
-  border: 3px solid var(--line);
-  box-shadow: none;
+#p-convert > h2,
+#p-convert .heading h2 {
+  font-size: 14px;
+  color: var(--t);
+}
+#p-convert > h2:first-child {
+  margin-top: 0;
+}
+.segments.wrap {
+  flex-wrap: wrap;
 }

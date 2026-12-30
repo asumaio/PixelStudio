@@ -134,8 +134,8 @@
       </div>
 
       <div class="page" id="p-convert">
-        <h2 class="step"><i>1</i>Size</h2>
-        <div class="row" id="sizes">
+        <h2>Size</h2>
+        <div class="row segments" id="sizes">
           <button type="button" data-px="128">128</button
           ><button type="button" data-px="256">256</button
           ><button type="button" data-px="500">500</button
@@ -147,21 +147,29 @@
         </div>
         <p class="hint" id="sizeInfo"></p>
 
-        <h2 class="step"><i>2</i>Style</h2>
-        <div class="cards" id="presets"></div>
-        <div id="more" hidden>
-          <div class="cards" id="others"></div>
-          <h2>My styles</h2>
-          <div class="cards" id="mine"></div>
-          <div class="row" style="margin-top: 8px">
-            <button type="button" id="saveStyle" data-i="plus">Save current</button>
-            <button type="button" id="expStyle" data-i="download" title="Export my styles"></button>
-            <button type="button" id="impStyle" data-i="upload" title="Import styles"></button>
-            <input type="file" id="sfile" accept=".json" hidden />
-          </div>
+        <div class="heading">
+          <h2>Method</h2>
+          <button type="button" id="autoStyle" data-i="sparkle" title="Pick the method and preset from the image">
+            Automatic
+          </button>
+        </div>
+        <div class="cards" id="methods"></div>
+
+        <h2>Preset</h2>
+        <div class="row segments wrap">
+          <select id="preset" title="Preset"></select>
+          <button type="button" id="saveStyle" data-i="plus" title="Save current as a preset"></button>
+          <button type="button" id="delStyle" data-i="trash" title="Delete this preset" hidden></button>
+          <button type="button" id="expStyle" data-i="download" title="Export my presets"></button>
+          <button type="button" id="impStyle" data-i="upload" title="Import presets"></button>
+          <input type="file" id="sfile" accept=".json" hidden />
+        </div>
+        <div class="row segments wrap" id="presetActions" style="margin-top: 6px" hidden>
+          <button type="button" id="resetStyle"></button>
+          <button type="button" id="savePreset">Save as preset</button>
         </div>
 
-        <h2 class="step"><i>3</i>Shading</h2>
+        <h2 id="shadingTitle">Shading</h2>
         <div class="row segments">
           <button type="button" id="fSolid" class="on">None</button
           ><button type="button" id="fArt">Soft dots</button
@@ -201,6 +209,8 @@
           >
         </div>
 
+        <div id="fine"></div>
+
         <details class="fold">
           <summary>Dots in some areas only</summary>
           <p class="hint">Paint over the image. Works with any shading.</p>
@@ -214,12 +224,6 @@
           </div>
           <p class="hint">Pink: dotted area. Blue: area without dots.</p>
         </details>
-
-        <details class="fold">
-          <summary>Fine-tune <small>colour and detail</small></summary>
-          <div id="fine"></div>
-        </details>
-        <button type="button" id="resetStyle" hidden></button>
       </div>
 
       <div class="page" id="p-colors" hidden>

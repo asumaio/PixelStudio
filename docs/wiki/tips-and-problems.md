@@ -6,7 +6,7 @@
 
 1. Pick the game and disable the colours you do not have.
 2. Set the width.
-3. Try several styles.
+3. Try the methods, then their presets.
 4. Choose the shading.
 5. Fine-tune one or two sliders.
 6. Fix areas with the selection tools.

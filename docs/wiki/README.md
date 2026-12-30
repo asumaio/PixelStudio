@@ -5,7 +5,7 @@ How to get the most out of [Pixel Studio](https://studio.asuma.site).
 | Page                                           | Read it to                                            |
 | ---------------------------------------------- | ----------------------------------------------------- |
 | [Getting started](getting-started.md)          | open an image, pick a size and a game, find your way  |
-| [Styles and shading](styles-and-finishes.md)   | choose how the image is converted and where dots go   |
+| [Methods and presets](styles-and-finishes.md)  | choose how the image is converted and where dots go   |
 | [Fine-tune](adjust.md)                         | understand every slider and checkbox                  |
 | [Dots](dots.md)                                | control dithering and paint dots by hand              |
 | [Editing](editing.md)                          | select areas, draw, add text, crop, undo              |

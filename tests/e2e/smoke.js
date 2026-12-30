@@ -122,18 +122,25 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(await art(), before)
   ok('crop and undo')
 
-  await page.click('[data-id=mosaic]')
-  await done(page)
+  const method = async (name) => {
+    await page.click(`#methods [data-method=${name}]`)
+    await done(page)
+  }
+  const preset = async (id) => {
+    await page.selectOption('#preset', id)
+    await done(page)
+  }
+  const styleId = () => inPage('window.pixelStudio.state.styleId')
+
+  await method('mosaic')
   assert(await inPage(() => pixelStudio.state.conversion.shading.level.some((v) => v)))
   assert(await inPage(`document.querySelector('[data-setting=evenAreas]').closest('label').hidden`))
-  ok('checkerboard style')
+  ok('checkerboard method')
 
   // controls that would change nothing are hidden
   const shown = (selector) =>
     inPage(`!document.querySelector('${selector}').closest('label').hidden`)
-  await page.click('#moreBtn')
-  await page.click('[data-id=flat]')
-  await done(page)
+  await method('flat')
   assert(!(await shown('[data-setting=detail]')))
   assert(await shown('[data-setting=saturation]'))
   const flat = await art()
@@ -145,8 +152,17 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.notStrictEqual(await art(), flat, 'saturation did nothing in flat colour mode')
   ok('no dead controls in flat colour mode')
 
+  // a method starts from its first preset and lists only its own
+  await method('painted')
+  assert.strictEqual(await styleId(), 'anime')
+  assert.deepStrictEqual(
+    await page.locator('#preset option').evaluateAll((all) => all.map((o) => o.value)),
+    ['anime', 'draw', 'sticker'],
+  )
+  ok('presets follow the method')
+
   // artist shading also works while painting by zones
-  await page.click('[data-id=anime]')
+  await page.click('#fArt')
   await done(page)
   const shaded = await inPage(
     'window.pixelStudio.state.conversion.shading.level.filter((v) => v).length',
@@ -155,24 +171,29 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert(shaded > size / 100, `only ${shaded} of ${size} pixels are shaded`)
   ok('artist shading with paint by zones')
 
-  // a change keeps the style selected, marked as modified, and can be taken back
-  const card = () => inPage(`document.querySelector('.card.on').className`)
+  // changed values are marked, the preset reads "custom" and a reset takes them back
+  await preset('draw')
+  await preset('anime')
   const clean = await art()
-  assert(!(await card()).includes('modified'))
+  const chosen = () => inPage(`document.querySelector('#preset').value`)
+  assert.strictEqual(await chosen(), 'anime')
   await page.$eval('[data-setting=brightness]', (input) => {
     input.value = '130'
     input.dispatchEvent(new Event('input'))
   })
   await done(page)
-  assert((await card()).includes('modified'))
-  assert.strictEqual(await inPage('window.pixelStudio.state.styleId'), 'anime')
+  assert.strictEqual(await chosen(), 'custom')
+  assert.strictEqual(await styleId(), 'anime')
+  assert.strictEqual(await page.locator('#fine label.changed').count(), 1)
   await page.click('#resetStyle')
   await done(page)
-  assert(!(await card()).includes('modified'))
+  assert.strictEqual(await chosen(), 'anime')
   assert.strictEqual(await art(), clean)
-  ok('modified styles can be reset')
-  await page.click('[data-id=auto]')
+  ok('modified presets can be reset')
+
+  await page.click('#autoStyle')
   await done(page)
+  assert.strictEqual(await styleId(), 'auto')
 
   await page.click('#export')
   for (const id of ['xPng', 'xGuide', 'xCsv']) {
@@ -186,7 +207,8 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(projectDownload.suggestedFilename(), 'pixelstudio-project.json')
   await projectDownload.saveAs(temporary('project.json'))
   await page.click('#saveStyle')
-  assert.deepStrictEqual(await page.locator('#mine em').allTextContents(), ['test'])
+  const mine = page.locator('#preset optgroup[label="My presets"] option')
+  assert.deepStrictEqual(await mine.allTextContents(), ['test'])
   for (const g of ['ppEarth', 'ppMoon', 'pixelcanvas', 'wplace']) {
     await page.selectOption('#game', g)
     await done(page)

@@ -2,9 +2,9 @@
 
 [Wiki home](README.md)
 
-**Fine-tune**, at the bottom of the Convert tab, changes how the image is read before colours are chosen. Each control says what it does. Move one at a time and watch the result; the style stays selected, marked as **modified**, and **Reset** takes the changes back.
+The fine-tuning groups (**Colour**, **Detail**, **Background and border**), at the bottom of the Convert tab, change how the image is read before colours are chosen. Each control says what it does. Move one at a time and watch the result: the preset reads **Custom**, the changed control gets a dot, and **Reset** takes the changes back.
 
-Controls that would change nothing with the current style and image are hidden. For example, the border sliders appear once something is transparent.
+Controls that would change nothing with the current method and image are hidden. For example, the border sliders appear once something is transparent.
 
 ## Simplify
 

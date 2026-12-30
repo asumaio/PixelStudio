@@ -37,8 +37,6 @@ export interface Preset {
   id: string
   name: string
   icon: string
-  /** a few words under the name */
-  hint: string
   /** null for "auto", which picks another preset */
   settings: Settings | null
 }
@@ -84,3 +82,6 @@ export interface Snapshot {
 
 /** How an image is converted, see conversionPath() in convert/job.ts. */
 export type ConversionPath = 'filter' | 'zones' | 'pixelArt' | 'flat' | 'mosaic'
+
+/** A way of converting an image, shown as a card. */
+export type Method = 'painted' | 'smooth' | 'mosaic' | 'flat'

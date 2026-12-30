@@ -1,34 +1,34 @@
-# Styles and shading
+# Methods, presets and shading
 
 [Wiki home](README.md)
 
-The **Convert** tab goes in order: size, then style, then shading.
+The **Convert** tab goes from the big choice to the small ones: size, method, preset, shading, fine-tuning.
 
-- A **style** decides **how the image is converted**: which colours are chosen, how much areas are simplified, how outlines look.
+- The **method** decides **how the image is converted**. You change it with the four cards.
+- A **preset** is **a set of values** for shading and fine-tuning. It only holds presets of the chosen method.
 - **Shading** decides **whether dots are added** on top.
 
-Picking a style sets everything, shading included. If you then change something, the style stays selected and says **modified**; the **Reset** button at the bottom takes your changes back.
+Picking a preset sets all the values below it. If you then change one, the preset reads **Custom**, the changed value gets a dot, and **Reset** takes your changes back.
 
-## Styles
+## Methods and presets
 
-Each card previews the style on your own image, zoomed on a detail. Five are up front and **More styles** shows the rest.
+Each method card previews your own image, zoomed on a detail. **Automatic** picks a method and a preset from the look of the image.
 
-| Style                  | What it does                                                          | Use it for                                   |
-| ---------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
-| Automatic              | picks Drawing, Photo or Flag from the look of the image               | a first try                                  |
-| Flag / logo            | few flat colours, keeps thin outlines, no filters                     | flags, emblems, logos                        |
-| Drawing                | paints whole zones with one colour each, like by hand                 | line art, cartoons                           |
-| Anime                  | like Drawing, with more colours and a little more saturation          | anime characters                             |
-| Checkerboard           | mixes two colours in dot patterns, outlines in a darker shade         | anime and cartoons with soft shading         |
-| Photo                  | smooths texture, keeps gradients, shades with dots                    | photographs, paintings                       |
-| Portrait               | like Photo, gentler on skin, a little more contrast                   | faces                                        |
-| Pop poster             | very saturated, strong outlines, large areas                          | bold posters                                 |
-| Black and white        | greys only, with shading                                              | manga, pencil drawings                       |
-| 2-tone stencil         | black and white only                                                  | stencils, silhouettes                        |
-| Sticker                | removes the background and adds a border                              | a single character or object                 |
-| Dithered photo         | no cleaning, dots over the whole image                                | a grainy look                                |
-| Retro 8-bit            | strong regular dots and saturated colours                             | an old console look                          |
-| Faithful               | the closest colours with nothing simplified                           | when other styles lose a detail you need     |
+| Method       | Preset          | What it does                                               | Use it for                               |
+| ------------ | --------------- | ---------------------------------------------------------- | ---------------------------------------- |
+| Painted      | Anime           | whole zones in one colour, a little more saturation        | anime characters                         |
+| Painted      | Drawing         | like Anime with soft dots and fewer colours                | line art, cartoons                       |
+| Painted      | Sticker         | removes the background and adds a border                   | a single character or object             |
+| Smooth       | Photo           | smooths texture, keeps gradients, shades with dots         | photographs, paintings                   |
+| Smooth       | Portrait        | like Photo, gentler on skin, a little more contrast        | faces                                    |
+| Smooth       | Faithful        | the closest colours with nothing simplified                | when others lose a detail you need       |
+| Smooth       | Pop poster      | very saturated, strong outlines, large areas               | bold posters                             |
+| Smooth       | Black and white | greys only, with shading                                   | manga, pencil drawings                   |
+| Smooth       | 2-tone stencil  | black and white only                                       | stencils, silhouettes                    |
+| Smooth       | Dithered photo  | no cleaning, dots over the whole image                     | a grainy look                            |
+| Smooth       | Retro 8-bit     | strong regular dots and saturated colours                  | an old console look                      |
+| Checkerboard | Checkerboard    | mixes two colours in dot patterns, darker outlines         | anime and cartoons with soft shading     |
+| Flat         | Flag / logo     | few flat colours, keeps thin outlines, no filters          | flags, emblems, logos                    |
 
 ### About Checkerboard
 
@@ -42,8 +42,8 @@ Game palettes have few colours. Checkerboard places two of them in alternating p
 | Soft dots | dots in regular patterns, only where they help                  |
 | Dithering | automatic dots over the whole image                             |
 
-Anime starts with no shading. In the styles that paint by zones, Soft dots leaves light skin tones smooth.
+Anime starts with no shading. With the Painted method, Soft dots leaves light skin tones smooth.
 
-## Your own styles
+## Your own presets
 
-**Save current** (under **More styles**) stores the current settings in this browser under a name. The buttons next to it export your styles to a file and import them again.
+**+** next to the preset list (or **Save as preset**) stores the current values under a name, listed with its method. The other buttons delete the preset in use and export or import your presets.

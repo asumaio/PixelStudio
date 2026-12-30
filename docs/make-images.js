@@ -221,6 +221,16 @@ const save = (name, dataUrl) =>
     }
     await page.mouse.up();
   };
+  // a preset is listed only once its method is chosen
+  const METHOD_OF = {
+    anime: 'painted', sticker: 'painted', flat: 'flat', mosaic: 'mosaic',
+    portrait: 'smooth', poster: 'smooth', mono: 'smooth', stencil: 'smooth', retro: 'smooth',
+  };
+  const usePreset = async (id) => {
+    await click(`#methods [data-method=${METHOD_OF[id]}]`);
+    await page.selectOption('#preset', id);
+    await done(page);
+  };
   const convert = async ({ file, width, style, finish, adjust = {} }) => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -229,9 +239,7 @@ const save = (name, dataUrl) =>
     await page.fill('#w', String(width));
     await page.press('#w', 'Tab');
     await done(page);
-    // some styles are folded under "More styles"
-    if (style) await page.$eval(`.card[data-id=${style}]`, (card) => card.click());
-    if (style) await done(page);
+    if (style) await usePreset(style);
     if (finish) await click('#' + finish);
     for (const [setting, value] of Object.entries(adjust)) {
       await page.$eval(

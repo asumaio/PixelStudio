@@ -1,21 +1,19 @@
 /** Built-in styles and the "Adjust" sliders. */
-import type { ConversionPath, Preset } from '../types'
+import type { ConversionPath, Method, Preset } from '../types'
 import { withDefaults } from './settings'
 
 /** "auto" picks one of the others according to the image. */
 export const PRESETS: Preset[] = [
-  { id: 'auto', name: 'Automatic', hint: 'Picks for you', icon: 'sparkle', settings: null },
+  { id: 'auto', name: 'Automatic', icon: 'sparkle', settings: null },
   {
     id: 'flat',
     name: 'Flag / logo',
-    hint: 'Flat colours, thin outlines',
     icon: 'flag',
     settings: withDefaults({ mode: 'flat' }),
   },
   {
     id: 'draw',
     name: 'Drawing',
-    hint: 'Zones painted like by hand',
     icon: 'pencil',
     settings: withDefaults({
       paintZones: 1,
@@ -32,7 +30,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'anime',
     name: 'Anime',
-    hint: 'Clean areas, sharp lines',
     icon: 'star',
     settings: withDefaults({
       paintZones: 1,
@@ -49,14 +46,12 @@ export const PRESETS: Preset[] = [
   {
     id: 'mosaic',
     name: 'Checkerboard',
-    hint: 'Mixed dots, outlines',
     icon: 'grid',
     settings: withDefaults({ mode: 'mosaic', dither: 1, pattern: 'artist' }),
   },
   {
     id: 'photo',
     name: 'Photo',
-    hint: 'Smooth gradients',
     icon: 'mountain',
     settings: withDefaults({
       fineLines: 5,
@@ -72,7 +67,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'portrait',
     name: 'Portrait',
-    hint: 'Gentle on skin',
     icon: 'face',
     settings: withDefaults({
       fineLines: 7,
@@ -88,7 +82,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'poster',
     name: 'Pop poster',
-    hint: 'Bold and saturated',
     icon: 'poster',
     settings: withDefaults({
       evenAreas: 8,
@@ -103,7 +96,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'mono',
     name: 'Black and white',
-    hint: 'Greys only',
     icon: 'moon',
     settings: withDefaults({
       fineLines: 7,
@@ -119,7 +111,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'stencil',
     name: '2-tone stencil',
-    hint: 'Black and white only',
     icon: 'ghost',
     settings: withDefaults({
       evenAreas: 6,
@@ -133,7 +124,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'sticker',
     name: 'Sticker',
-    hint: 'No background, with border',
     icon: 'sticker',
     settings: withDefaults({
       paintZones: 1,
@@ -150,14 +140,12 @@ export const PRESETS: Preset[] = [
   {
     id: 'dithphoto',
     name: 'Dithered photo',
-    hint: 'Dots everywhere',
     icon: 'grid',
     settings: withDefaults({ evenAreas: 0, cleanStray: 0, dither: 1 }),
   },
   {
     id: 'retro',
     name: 'Retro 8-bit',
-    hint: 'Old console look',
     icon: 'sparkle',
     settings: withDefaults({
       evenAreas: 1,
@@ -171,7 +159,6 @@ export const PRESETS: Preset[] = [
   {
     id: 'crisp',
     name: 'Faithful',
-    hint: 'Closest to the original',
     icon: 'image',
     settings: withDefaults({ evenAreas: 0, smoothing: 0, cleanStray: 0, softColors: 1 }),
   },
@@ -208,5 +195,18 @@ export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
   mosaic: COLOR_SLIDERS,
 }
 
-/** The styles shown up front, in this order; the others are under "More styles". */
-export const MAIN_STYLES = ['auto', 'anime', 'crisp', 'mosaic', 'photo']
+/** The ways an image can be converted, each with its presets (the first is its default). */
+export const METHODS: Record<Method, { name: string; hint: string; presets: string[] }> = {
+  painted: {
+    name: 'Painted',
+    hint: 'Flat areas, like by hand',
+    presets: ['anime', 'draw', 'sticker'],
+  },
+  smooth: {
+    name: 'Smooth',
+    hint: 'Keeps gradients',
+    presets: ['photo', 'portrait', 'crisp', 'poster', 'mono', 'stencil', 'dithphoto', 'retro'],
+  },
+  mosaic: { name: 'Checkerboard', hint: 'Mixes two colours', presets: ['mosaic'] },
+  flat: { name: 'Flat', hint: 'Flags and logos', presets: ['flat'] },
+}

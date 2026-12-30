@@ -1,14 +1,24 @@
-/** Built-in and personal styles. */
+/**
+ * The conversion method (four cards) and, inside it, the preset: a named set of values.
+ * "Automatic" picks both from the image. Personal presets are saved as styles.
+ */
 
 import { schedule } from '../convert/convert'
 import { updateThumbnails } from '../convert/thumbnails'
+import type { Settings } from '../engine/types'
 import { state } from '../state'
 import { store } from '../storage/local-store'
+import type { Method } from '../types'
 import { $, all } from '../ui/dom'
-import { icon } from '../ui/icons'
 import { syncControls } from './controls'
-import { MAIN_STYLES, PRESETS } from './presets'
+import { METHODS, PRESETS } from './presets'
 import { readSettings, withDefaults } from './settings'
+
+export function methodOf(settings: Settings): Method {
+  if (settings.mode === 'flat') return 'flat'
+  if (settings.mode === 'mosaic') return 'mosaic'
+  return settings.paintZones ? 'painted' : 'smooth'
+}
 
 export function styleSettings(id: string) {
   if (id === 'auto') {
@@ -18,6 +28,9 @@ export function styleSettings(id: string) {
   return PRESETS.find((p) => p.id === id)?.settings || state.myStyles.find((m) => m.id === id)?.s
 }
 
+const styleName = (id: string) =>
+  PRESETS.find((p) => p.id === id)?.name || state.myStyles.find((m) => m.id === id)?.name || ''
+
 // a style's settings, keeping what belongs to the person and not to the style
 export function withKeptChoices(style) {
   const result = withDefaults(style)
@@ -26,70 +39,133 @@ export function withKeptChoices(style) {
   return result
 }
 
+// the values the current style started with, or null when there is nothing to compare to
+function originalSettings() {
+  const style = state.sourceImage && state.styleId && styleSettings(state.styleId)
+  return style ? withKeptChoices(style) : null
+}
+
 // was anything changed by hand since the style was picked?
 export function isModified() {
-  const style = state.sourceImage && state.styleId && styleSettings(state.styleId)
-  if (!style) return false
-  const original = withKeptChoices(style)
-  return Object.keys(original).some((key) => original[key] !== state.settings[key])
+  const original = originalSettings()
+  return !!original && Object.keys(original).some((key) => original[key] !== state.settings[key])
 }
 
 export function useStyle(id: string) {
   state.styleId = id
   state.settings = withKeptChoices(styleSettings(id))
   syncControls()
-  markStyle()
   updateThumbnails()
   schedule()
 }
 
-// highlights the style in use and offers to undo the changes made to it
-export function markStyle() {
-  const modified = isModified()
-  all('.card').forEach((card) => {
-    const on = card.dataset.id === state.styleId
-    card.classList.toggle('on', on)
-    card.classList.toggle('modified', on && modified)
+// switching method starts from its first preset
+export function useMethod(method: Method) {
+  if (method !== methodOf(state.settings)) useStyle(METHODS[method].presets[0])
+}
+
+// the style a method card previews: the one in use, or the method's first
+export function previewStyle(method: Method) {
+  const inUse = method === methodOf(state.settings) && styleSettings(state.styleId)
+  return inUse ? state.styleId : METHODS[method].presets[0]
+}
+
+function option(value: string, text: string) {
+  const element = document.createElement('option')
+  element.value = value
+  element.textContent = text // names can come from imported files: never as HTML
+  return element
+}
+
+function group(label: string, options: HTMLOptionElement[]) {
+  const element = document.createElement('optgroup')
+  element.label = label
+  element.append(...options)
+  return element
+}
+
+// the list holds the presets of the current method, and says what is in use
+function renderPresetList(method: Method, modified: boolean) {
+  const builtIn = METHODS[method].presets.map((id) => option(id, styleName(id)))
+  const mine = state.myStyles
+    .filter((m) => methodOf(withDefaults(m.s)) === method)
+    .map((m) => option(m.id, m.name))
+  const items: HTMLElement[] = [group(METHODS[method].name, builtIn)]
+  if (mine.length) items.push(group('My presets', mine))
+
+  let current = state.styleId
+  const basedOn = current === 'auto' ? styleName(state.autoStyleId) : styleName(current)
+  if (modified || !current) {
+    current = 'custom'
+    items.unshift(option(current, modified ? `Custom (based on ${basedOn})` : 'Custom'))
+  } else if (current === 'auto') {
+    items.unshift(option(current, `${basedOn} (automatic)`))
+  }
+  const list = $<HTMLSelectElement>('preset')
+  list.replaceChildren(...items)
+  list.value = current
+  $('resetStyle').textContent = `Reset to ${basedOn}`
+}
+
+// marks every value that differs from the preset
+function markChanges() {
+  const original = originalSettings()
+  const changed = (key: string) => !!original && original[key] !== state.settings[key]
+  all<HTMLInputElement>('#fine [data-setting]').forEach((input) => {
+    input.closest('label').classList.toggle('changed', changed(input.dataset.setting))
   })
-  const current = document.querySelector('.card.on em')
-  $('resetStyle').hidden = !modified || !current
-  $('resetStyle').textContent = `Reset to ${current?.textContent}`
-  if (current?.closest('#more')) $('more').hidden = false
+  $('bcolor').closest('label').classList.toggle('changed', changed('borderColor'))
+  $('shadingTitle').classList.toggle(
+    'changed',
+    ['dither', 'pattern', 'ditherStrength'].some(changed),
+  )
+  for (const fold of all('#fine details')) {
+    const count = fold.querySelectorAll('label.changed').length
+    fold.querySelector('mark').textContent = count ? `${count} changed` : ''
+  }
+}
+
+// shows the method and preset in use, and what was changed
+export function markStyle() {
+  const method = methodOf(state.settings)
+  const modified = isModified()
+  all('#methods .card').forEach((card) =>
+    card.classList.toggle('on', card.dataset.method === method),
+  )
+  $('autoStyle').classList.toggle('on', state.styleId === 'auto' && !modified)
+  renderPresetList(method, modified)
+  $('presetActions').hidden = !modified
+  $('delStyle').hidden = !state.myStyles.some((m) => m.id === state.styleId)
+  markChanges()
 }
 
 export function renderStyleCards() {
-  const card = (id: string, deletable?: boolean) =>
-    `<div class="card" data-id="${id}"><canvas width="150" height="112"></canvas><span><em></em><mark>modified</mark></span><small></small>${deletable ? `<button type="button" class="del" title="Delete">${icon('trash')}</button>` : ''}</div>`
-  const main = MAIN_STYLES.map((id) => PRESETS.find((p) => p.id === id))
-  const others = PRESETS.filter((p) => !MAIN_STYLES.includes(p.id))
-  $('presets').innerHTML =
-    `${main.map((p) => card(p.id)).join('')}<button type="button" id="moreBtn">More styles<small>Flag, poster, sticker…</small></button>`
-  $('others').innerHTML = others.map((p) => card(p.id)).join('')
-  $('mine').innerHTML = state.myStyles.map((m) => card(m.id, true)).join('')
-  // names are set as text, never as HTML: they can come from imported files
-  const fill = (selector: string, styles: { name: string; hint?: string }[]) =>
-    all(selector).forEach((c, i) => {
-      c.querySelector('em').textContent = styles[i].name
-      c.querySelector('small').textContent = styles[i].hint || ''
-    })
-  fill('#presets .card', main)
-  fill('#others .card', others)
-  fill('#mine .card', state.myStyles)
+  $('methods').innerHTML = Object.entries(METHODS)
+    .map(
+      ([id, method]) =>
+        `<div class="card" data-method="${id}"><canvas width="150" height="112"></canvas><span>${method.name}</span><small>${method.hint}</small></div>`,
+    )
+    .join('')
   markStyle()
 }
 
-// styles are saved as { id, name, s: settings }
+// styles are saved as { id, name, s: settings }; returns the id of the last one added
 export function addStyles(list: any[]) {
+  let id = ''
   for (const style of list) {
     if (style && typeof style.name === 'string' && style.s) {
-      state.myStyles.push({
-        id: `m${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
-        name: style.name.slice(0, 30),
-        s: readSettings(style.s),
-      })
+      id = `m${Date.now()}${Math.random().toString(36).slice(2, 6)}`
+      state.myStyles.push({ id, name: style.name.slice(0, 30), s: readSettings(style.s) })
     }
   }
   store.set('styles', state.myStyles)
-  renderStyleCards()
-  updateThumbnails()
+  markStyle()
+  return id
+}
+
+export function deleteStyle(id: string) {
+  state.myStyles = state.myStyles.filter((m) => m.id !== id)
+  store.set('styles', state.myStyles)
+  if (state.styleId === id) state.styleId = ''
+  markStyle()
 }

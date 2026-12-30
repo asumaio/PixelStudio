@@ -55,7 +55,7 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 1. **Open** an image: drag it in, click the drop area or press `Ctrl+V` (PNG, JPG, WebP or SVG).
 2. Choose the **game** at the top and the **width** in pixels.
-3. Pick a **style**, then the **shading**.
+3. Pick a **method** and a **preset**, then the **shading**.
 4. **Touch up** what needs it.
 5. **Export** the PNG or the painting guide.
 
@@ -63,45 +63,42 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
 
-The **Convert** tab has three steps.
+The **Convert** tab goes from the big choice to the small ones.
 
 ### 1. Size
 
 The width in pixels. It matters more than any other setting: small art loses faces and text.
 
-### 2. Style
+### 2. Method and preset
 
-Every card previews the style on your own image, zoomed on a detail. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
+The **method** is how the image is converted. Each card previews it on your own image. **Automatic** picks a method and a preset from what the image looks like, but it is only a starting point: try them.
 
-![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
+| Method       | What it does                                    | Presets                                                                                             |
+| ------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Painted      | fills whole areas with one colour, like by hand | Anime, Drawing, Sticker                                                                             |
+| Smooth       | keeps gradients and texture                     | Photo, Portrait, Faithful, Pop poster, Black and white, 2-tone stencil, Dithered photo, Retro 8-bit |
+| Checkerboard | mixes two colours in dot patterns               | Checkerboard                                                                                        |
+| Flat         | few flat colours and thin outlines              | Flag / logo                                                                                         |
 
-| Style                                                                    | Good for                                         |
-| ------------------------------------------------------------------------ | ------------------------------------------------ |
-| Anime, Drawing                                                           | line art and characters with outlines            |
-| Faithful                                                                 | when the other styles lose detail you care about |
-| Checkerboard                                                             | character art shaded with dotted colour mixes    |
-| Photo, Portrait                                                          | photographs; Portrait keeps skin softer          |
-| Flag / logo                                                              | flags, emblems, flat vector art                  |
-| Pop poster, Black and white, 2-tone stencil, Retro 8-bit, Dithered photo | a particular look                                |
-| Sticker                                                                  | removes the background and adds a border         |
+A **preset** is a set of values for the shading and the fine-tuning below it.
 
-The first five are up front; **More styles** shows the rest.
+![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit presets](docs/img/styles.png)
 
 `Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas.
 
-A style stays selected when you change something, marked as **modified**, and **Reset** takes the changes back. Save your own combination with **Save current**, and export or import your styles as a file.
+When you change a value the preset reads **Custom**, the changed values get a dot, and **Reset** takes them back. **Save as preset** keeps your own, under its method; presets can be exported and imported as a file.
 
 ### 3. Shading
 
 - **None:** solid colours only, the easiest to paint.
-- **Soft dots:** dot patterns where one colour turns into another. Skin stays smooth in the styles that paint by zones.
+- **Soft dots:** dot patterns where one colour turns into another. Skin stays smooth with the Painted method.
 - **Dithering:** dots over the whole image.
 
 With dots on you can choose the pattern, the strength and the dot colour. **Dots in some areas only** has a brush to add or remove dots just where you paint.
 
 ### Fine-tune
 
-Closed by default. It shows only the controls that change something with the current style:
+Three groups, closed by default. They show only the controls that change something with the current method:
 
 - **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft colours_ (skin), _Open shadows_, _Black and white_.
 - **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_.

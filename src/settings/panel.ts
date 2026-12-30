@@ -1,14 +1,13 @@
-/** The fine-tune controls and the style cards. */
+/** The method, preset and fine-tune controls. */
 
-import { updateThumbnails } from '../convert/thumbnails'
 import { saveBlob } from '../export/download'
 import { state } from '../state'
-import { store } from '../storage/local-store'
+import type { Method } from '../types'
 import { $, all } from '../ui/dom'
 import { customized } from './controls'
 import { SLIDER_GROUPS, SLIDERS } from './presets'
 import { readSettings } from './settings'
-import { addStyles, renderStyleCards, useStyle } from './style-cards'
+import { addStyles, deleteStyle, markStyle, useMethod, useStyle } from './style-cards'
 
 const slider = ([key, text, min, max, , hint]: (typeof SLIDERS)[number]) =>
   `<label>${text} <b></b><input type="range" data-setting="${key}" min="${min}" max="${max}"><small>${hint}</small></label>`
@@ -26,9 +25,11 @@ export function initSettingsPanel() {
   ]
   $('fine').innerHTML = SLIDER_GROUPS.map(
     (title, group) =>
-      `<section><h2>${title}</h2>${SLIDERS.filter((s) => s[4] === group)
+      `<details class="fold"><summary>${title} <mark></mark></summary>${SLIDERS.filter(
+        (s) => s[4] === group,
+      )
         .map(slider)
-        .join('')}${extras[group]}</section>`,
+        .join('')}${extras[group]}</details>`,
   ).join('')
   all<HTMLInputElement>('[data-setting]').forEach((input) => {
     input.oninput = () => {
@@ -43,32 +44,22 @@ export function initSettingsPanel() {
     state.settings.borderColor = (e.target as HTMLInputElement).value
     customized()
   }
-  $('presets').onclick =
-    $('others').onclick =
-    $('mine').onclick =
-      (e) => {
-        if ((e.target as HTMLInputElement).closest('#moreBtn')) {
-          $('more').hidden = !$('more').hidden
-          updateThumbnails()
-          return
-        }
-        const card = (e.target as HTMLInputElement).closest<HTMLElement>('.card')
-        if (!card) return
-        if ((e.target as HTMLInputElement).closest('.del')) {
-          state.myStyles = state.myStyles.filter((m) => m.id !== card.dataset.id)
-          store.set('styles', state.myStyles)
-          renderStyleCards()
-          updateThumbnails()
-          return
-        }
-        useStyle(card.dataset.id)
-      }
+  $('methods').onclick = (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('.card')
+    if (card) useMethod(card.dataset.method as Method)
+  }
+  $('autoStyle').onclick = () => useStyle('auto')
+  $<HTMLSelectElement>('preset').onchange = (e) => useStyle((e.target as HTMLSelectElement).value)
   $('resetStyle').onclick = () => useStyle(state.styleId)
+  $('delStyle').onclick = () => deleteStyle(state.styleId)
   // styles saved in this browser by an older version
   state.myStyles = state.myStyles.map((m) => ({ ...m, s: readSettings(m.s) }))
-  $('saveStyle').onclick = () => {
-    const name = prompt('Style name:', `My style ${state.myStyles.length + 1}`)
-    if (name) addStyles([{ name, s: state.settings }])
+  // the saved preset becomes the one in use
+  $('saveStyle').onclick = $('savePreset').onclick = () => {
+    const name = prompt('Preset name:', `My preset ${state.myStyles.length + 1}`)
+    if (!name) return
+    state.styleId = addStyles([{ name, s: state.settings }])
+    markStyle()
   }
   $('expStyle').onclick = () =>
     saveBlob(

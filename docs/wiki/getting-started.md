@@ -19,7 +19,7 @@ The size matters more than any other setting. Small art loses faces and text, la
 
 - **Left:** tools, undo, redo, current colour and the shortcut list.
 - **Middle:** your artwork. The buttons below it compare with the original, show the grid and zoom.
-- **Right:** three tabs: **Convert** (size, style, shading and fine-tuning), **Colours**, **Plan**.
+- **Right:** three tabs: **Convert** (size, method, preset, shading and fine-tuning), **Colours**, **Plan**.
 - **Top:** game, open image or project, save, export.
 - **Bottom:** size, pixel count, and the colour under the pointer.
 
@@ -35,6 +35,6 @@ The size matters more than any other setting. Small art loses faces and text, la
 
 - The top bar has the game, open image, open project, coffee, save and export.
 - The tools are a row under the artwork. Swipe it to see them all. Undo and redo float at the top right.
-- The panel is at the bottom. Swipe the style cards sideways. Tap the open tab again to fold the panel and get a bigger canvas.
+- The panel is at the bottom. Swipe the method cards sideways. Tap the open tab again to fold the panel and get a bigger canvas.
 - **Pinch** to zoom and move with two fingers. Two fingers never paint.
 - Turn the phone on its side to get the tools on the left and the panel on the right.
