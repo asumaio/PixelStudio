@@ -26,9 +26,6 @@
           <button type="button" id="open" data-i="image">Open image</button>
           <button type="button" id="openP" data-i="folder">Open project</button>
           <button type="button" id="saveP" data-i="disk" disabled>Save project</button>
-          <a id="voteLink" href="vote/" title="Help tune the converter: pick the better picture"
-            >Community vote</a
-          >
         </div>
       </details>
       <span class="sp"></span>
@@ -129,6 +126,35 @@
         <p style="color: var(--d)">Drag on the image to move it.</p>
         <button type="button" id="tApply" class="go" data-i="check">Apply text</button>
       </div>
+      <aside id="voteInvite" aria-labelledby="voteTitle" hidden>
+        <svg viewBox="0 0 24 18" aria-hidden="true">
+          <rect x="1" y="3" width="9" height="10" fill="#f4f0ff" />
+          <rect x="2" y="4" width="7" height="8" fill="#161426" />
+          <rect x="2" y="4" width="7" height="4" fill="#5b8cff" />
+          <rect x="6" y="5" width="2" height="2" fill="#f9dd3b" />
+          <rect x="2" y="8" width="7" height="4" fill="#0eb968" />
+          <rect x="3" y="9" width="3" height="1" fill="#13e67b" />
+          <rect x="14" y="3" width="9" height="10" fill="#f4f0ff" />
+          <rect x="15" y="4" width="7" height="8" fill="#161426" />
+          <rect x="15" y="4" width="7" height="4" fill="#ff7f27" />
+          <rect x="17" y="5" width="3" height="2" fill="#f9dd3b" />
+          <rect x="15" y="8" width="7" height="4" fill="#780c99" />
+          <rect x="17" y="9" width="4" height="1" fill="#aa38b9" />
+          <rect x="9" y="11" width="2" height="1" fill="#ff5d8f" />
+          <rect x="13" y="11" width="2" height="1" fill="#ff5d8f" />
+          <rect x="8" y="12" width="8" height="2" fill="#ff5d8f" />
+          <rect x="9" y="14" width="6" height="1" fill="#ff5d8f" />
+          <rect x="10" y="15" width="4" height="1" fill="#ff5d8f" />
+          <rect x="11" y="16" width="2" height="1" fill="#ff5d8f" />
+          <rect x="9" y="12" width="1" height="1" fill="#ffb3c9" />
+        </svg>
+        <h2 id="voteTitle">Help train the engine!</h2>
+        <p>Pick the better of two pictures. Every vote tunes the converter for everyone.</p>
+        <div class="row">
+          <a id="voteNow" href="vote/" target="_blank" rel="noopener">Vote now</a>
+          <button type="button" id="voteLater">Later</button>
+        </div>
+      </aside>
       <div id="busy" hidden><canvas id="preview" hidden></canvas>Converting…</div>
       <div class="float" id="zoombar" hidden>
         <button type="button" id="cmp" data-i="split" title="Compare with the original (O)"></button>

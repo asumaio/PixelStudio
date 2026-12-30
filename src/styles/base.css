@@ -551,8 +551,7 @@ dialog button {
   border: 3px solid var(--line);
   box-shadow: 4px 4px 0 #0009;
 }
-.menu-list button,
-.menu-list a {
+.menu-list button {
   justify-content: flex-start;
   margin: 0;
 }

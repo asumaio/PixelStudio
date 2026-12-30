@@ -33,7 +33,7 @@ The size matters more than any other setting. Small art loses faces and text, la
 
 ## On a phone
 
-- The top bar has the File menu (open, save, community vote), the game, coffee and export.
+- The top bar has the File menu (open, save), the game, coffee and export.
 - The tools are a row under the artwork. Swipe it to see them all. Undo and redo float at the top right.
 - The panel is at the bottom. Swipe the method cards sideways. Tap the open tab again to fold the panel and get a bigger canvas.
 - **Pinch** to zoom and move with two fingers. Two fingers never paint.

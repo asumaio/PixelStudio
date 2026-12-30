@@ -47,6 +47,10 @@ export const serve = () =>
 // opens the studio; page errors are added to `errors` and dialogs are accepted
 export async function open(browser, url, errors) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 860 } })
+  // the vote pop-up would cover the page in the middle of a long test
+  await page.addInitScript(() => {
+    localStorage.ps_voteInvite = String(Number.MAX_SAFE_INTEGER)
+  })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'test' : undefined))
