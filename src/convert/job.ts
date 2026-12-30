@@ -154,6 +154,7 @@ export function conversionInfo(result: ConvertResult, indices: Indices, paletteI
   return {
     paletteIds,
     source,
+    hasBlend: !!blendColor,
     shading: shading && {
       primary: Int16Array.from(shading.primary, toPalette),
       secondary: Int16Array.from(shading.secondary, toPalette),

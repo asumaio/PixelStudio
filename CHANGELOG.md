@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Controls that would change nothing with the current image and settings are now hidden.
+- Dithering now changes the image with every method; it did nothing with Painted, Flat and Faithful.
+- The shading buttons are named after where the dots go: **Transitions** and **Whole image**.
 - Comparing with the original: it now shows sharp, one pixel for each pixel of the art, instead of blurred.
 
 ### Added

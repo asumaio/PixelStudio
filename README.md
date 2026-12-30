@@ -97,8 +97,8 @@ When you change a value the preset reads **Custom**, the changed values get a do
 ### 3. Shading
 
 - **None:** solid colours only, the easiest to paint.
-- **Soft dots:** dot patterns where one colour turns into another. Skin stays smooth with the Painted method.
-- **Dithering:** dots over the whole image.
+- **Transitions:** dot patterns only where one colour turns into another. Skin stays smooth with the Painted method.
+- **Whole image:** dots wherever a mix of two colours gets closer to the original.
 
 With dots on you can choose the pattern, the strength and the dot colour. **Dots in some areas only** has a brush to add or remove dots just where you paint.
 

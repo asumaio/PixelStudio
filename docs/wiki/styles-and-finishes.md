@@ -17,7 +17,7 @@ Each method card previews your own image, zoomed on a detail. **Automatic** pick
 | Method       | Preset          | What it does                                               | Use it for                               |
 | ------------ | --------------- | ---------------------------------------------------------- | ---------------------------------------- |
 | Painted      | Anime           | whole zones in one colour, a little more saturation        | anime characters                         |
-| Painted      | Drawing         | like Anime with soft dots and fewer colours                | line art, cartoons                       |
+| Painted      | Drawing         | like Anime with transition dots and fewer colours                | line art, cartoons                       |
 | Painted      | Sticker         | removes the background and adds a border                   | a single character or object             |
 | Smooth       | Photo           | smooths texture and mixes colours in dots, true to tone    | photographs, paintings                   |
 | Smooth       | Portrait        | like Photo, gentler on skin, a little more contrast        | faces                                    |
@@ -39,10 +39,10 @@ Game palettes have few colours. Checkerboard places two of them in alternating p
 | Shading   | Result                                                          |
 | --------- | --------------------------------------------------------------- |
 | None      | no dots. Fastest to paint. It also clears dot areas you painted |
-| Soft dots | dots in regular patterns, only where they help                  |
-| Dithering | automatic dots over the whole image                             |
+| Transitions | dots in regular patterns, only where one colour turns into another |
+| Whole image | dots wherever a mix of two colours gets closer to the original |
 
-Anime starts with no shading. With the Painted method, Soft dots leaves light skin tones smooth.
+Anime starts with no shading. With the Painted method, Transitions leaves light skin tones smooth.
 
 ## Your own presets
 
