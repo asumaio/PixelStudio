@@ -3,6 +3,7 @@
 import { refresh, schedule } from '../convert/convert'
 import { redither } from '../dither/apply'
 import { ARTIST_PATTERNS } from '../dither/patterns'
+import { imageSettings } from '../editor/area'
 import { view } from '../editor/canvas'
 import { history } from '../editor/crop'
 import { beginStroke, commitStroke, setDots, setPixel } from '../editor/history'
@@ -29,7 +30,9 @@ import { TOOLS } from './icons'
 function clearDotAreas() {
   if (!state.ditherMask) return
   beginStroke()
-  state.ditherMask.forEach((_, i) => setDots(i, 0))
+  state.ditherMask.forEach((_, i) => {
+    if (!state.selection || state.selection[i]) setDots(i, 0)
+  })
   commitStroke()
 }
 
@@ -90,6 +93,7 @@ export function initControls() {
     }
   }
   $('w').onchange = schedule
+  $('areaDone').onclick = () => setSelection(null)
   $('sizes').onclick = (e) => {
     const b = (e.target as HTMLInputElement).closest('button')
     if (!b || !state.sourceImage) return
@@ -142,7 +146,9 @@ export function initControls() {
     applyFinish()
   }
   $('algo').onchange = (e) => {
-    state.settings.colorMatching = (e.target as HTMLInputElement).value
+    // the algorithm belongs to the person: the same for the image and a selected area
+    const algorithm = (e.target as HTMLInputElement).value
+    state.settings.colorMatching = imageSettings().colorMatching = algorithm
     refresh()
   }
   $('undo').onclick = () => history(true)

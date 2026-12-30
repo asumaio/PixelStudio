@@ -504,11 +504,12 @@ dialog button {
   white-space: nowrap;
 }
 #p-convert > h2,
+#p-convert #sizeSection h2,
 #p-convert .heading h2 {
   font-size: 14px;
   color: var(--t);
 }
-#p-convert > h2:first-child {
+#p-convert #sizeSection h2 {
   margin-top: 0;
 }
 .segments.wrap {
@@ -577,4 +578,29 @@ dialog button {
 body:not(.has-image) #p-convert > :not(#noImage),
 body.has-image #noImage {
   display: none;
+}
+
+/* shown while the Convert panel works on a selected area */
+#areaBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border: 2px dashed currentColor;
+  /* stays in sight while the panel scrolls */
+  position: sticky;
+  top: -12px;
+  z-index: 5;
+  background: var(--p);
+}
+#areaBar[hidden] {
+  display: none;
+}
+#areaBar p {
+  margin: 0;
+}
+#areaBar b {
+  display: block;
 }

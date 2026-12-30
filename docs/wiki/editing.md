@@ -14,22 +14,21 @@ Hand edits stay when you change style or sliders, as long as the size stays the 
 
 `Ctrl+A` selects everything, `Ctrl+D` or `Esc` clears the selection.
 
-A bar appears with actions that change **only the selection**:
+With any of the three, hold `Shift` to add to the selection or `Ctrl` (`Cmd` on a Mac) to remove from it. The panel keeps its settings for the area while you do.
 
-| Action                                             | Effect                                    |
-| -------------------------------------------------- | ----------------------------------------- |
-| Lighten, Darken, + Colour, − Colour, Contrast, B/W | converts the area again with that change. Press again for more |
-| Simplify                                           | fewer, larger patches                     |
-| Smooth                                             | removes isolated pixels                   |
-| Add dots, Remove dots                              | turns shading on or off there             |
-| Apply style…                                       | converts just that area with another style |
-| Paint                                              | fills with the current colour             |
-| Erase                                              | makes it transparent                      |
-| Invert                                             | selects everything else                   |
+While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
+
+A bar over the image has the direct actions:
+
+| Action       | What it does to the selected pixels                 |
+| ------------ | --------------------------------------------------- |
+| Smooth       | removes isolated pixels                             |
+| Paint, Erase | fills with the current colour, or makes transparent |
+| Invert       | selects everything else                             |
 
 While something is selected, the drawing tools only paint inside it. The dots brush is not limited by the selection.
 
-**Example:** to change only the background, lasso the character, press **Invert**, then **Darken** or **Apply style…**.
+**Example:** to change only the background, lasso the character, press **Invert**, then lower the brightness or pick another preset in the **Convert** tab.
 
 ## Draw
 

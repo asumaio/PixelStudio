@@ -6,6 +6,7 @@ import { markStyle } from '../settings/style-cards'
 import { state } from '../state'
 import type { Cell, SourceImage } from '../types'
 import { $ } from '../ui/dom'
+import { imageSettings } from './area'
 import { applyHistory } from './history'
 import { paint } from './view'
 
@@ -16,8 +17,8 @@ const snapshot = () => ({
   ditherMask: state.ditherMask?.slice(),
   undoStack: [...state.undoStack],
   redoStack: [...state.redoStack],
-  settings: { ...state.settings },
-  styleId: state.styleId,
+  settings: { ...imageSettings() },
+  styleId: state.imageKept?.styleId ?? state.styleId,
 })
 
 function restoreSnapshot(saved) {

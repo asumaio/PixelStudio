@@ -34,7 +34,7 @@
 | Noisy, scattered pixels           | raise Clean stray pixels and Smooth textures                              |
 | Outlines are missing or broken    | Drawing or Anime, raise Fine lines, or increase the width                 |
 | Text is unreadable                | increase the width, crop to the text area, or retype it with the Text tool |
-| Two shades became one colour      | select one of them and press Lighten or Darken                            |
+| Two shades became one colour      | select one of them and change its brightness                            |
 | Background is patchy              | Single-colour background, or select it with the wand and Paint            |
 | Dots form large false squares     | zoom to exactly 100% or 200%. Shrunk previews distort checkerboards       |
 | Conversion is slow                | reduce the width                                                          |

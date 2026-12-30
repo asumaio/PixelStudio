@@ -2,26 +2,46 @@
 
 import { applyBackgroundAndBorder, conversionInfo, createJob } from '../convert/job'
 import { runSelection } from '../convert/runner'
-import { applyDithering, redither } from '../dither/apply'
+import { applyDithering } from '../dither/apply'
 import type { ConvertResult } from '../engine/types'
-import { PRESETS, SLIDERS_BY_PATH } from '../settings/presets'
-import { styleSettings, withKeptChoices } from '../settings/style-cards'
-import { currentPath } from '../settings/visibility'
 import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'
+import { closeArea, imageSettings, openArea } from './area'
 import { selectionLayer } from './canvas'
-import { beginStroke, commitStroke, inside, setDots, setPixel } from './history'
+import { beginStroke, commitStroke, inside, setPixel } from './history'
 import { sameColorPixels } from './shapes'
 import { renderToolOptions } from './toolbar'
 import { colorAt, draw, paint } from './view'
 
-export function setSelection(mask: Uint8Array) {
-  state.selection = mask?.some((v: number) => v) ? mask : null
-  state.selectionAdjust = null
-  if (state.selection) drawSelectionLayer()
+// with `keepSettings`, the same selection grew or shrank: the panel stays as it is
+export function setSelection(mask: Uint8Array, keepSettings = false) {
+  const selected = mask?.some((v: number) => v) ? mask : null
+  if (!selected || !keepSettings) closeArea()
+  state.selection = selected
+  if (selected) {
+    if (!state.imageKept) openArea()
+    drawSelectionLayer()
+  }
   renderToolOptions()
   draw()
+}
+
+export type Combine = 'replace' | 'add' | 'remove'
+
+// Shift adds to the selection, Ctrl (Cmd on a Mac) takes away from it
+export function combineMode(e: MouseEvent): Combine {
+  if (e.shiftKey) return 'add'
+  return e.ctrlKey || e.metaKey ? 'remove' : 'replace'
+}
+
+// what a selection tool picked; `area` is null after a click that picked nothing
+export function selectArea(area: Uint8Array | null, mode: Combine) {
+  if (mode === 'replace') return setSelection(area)
+  if (!area) return draw()
+  const current = state.selection ?? new Uint8Array(area.length)
+  const combined = current.map((v, i) => (area[i] ? +(mode === 'add') : v))
+  setSelection(combined, true)
 }
 
 // dashed outline around the selection and a shade outside it
@@ -94,12 +114,15 @@ function editSelection(action) {
   paint()
 }
 
-// convert again with other settings and keep only the selected pixels
-function restyleSelection(used) {
+// convert again with the panel's settings and keep only the selected pixels
+function restyleSelection() {
   if (!state.selection) return
   const width = state.artWidth
   const height = state.artHeight
   const area = state.selection
+  const used = { ...state.settings }
+  // background removal and border stay as they are in the rest of the image
+  const { removeBackground, border, borderColor } = imageSettings()
   const { paletteIds, request } = createJob(width, height, used)
   $('busy').hidden = false
   runSelection(
@@ -112,7 +135,7 @@ function restyleSelection(used) {
         result.indices,
         width,
         height,
-        { ...used, removeBackground: 0, border: 0 },
+        { ...used, removeBackground, border, borderColor },
         paletteIds,
       )
       const info = conversionInfo(result, solid, paletteIds)
@@ -125,23 +148,9 @@ function restyleSelection(used) {
   )
 }
 
-// add `amount` to one setting, for the selected area only
-function adjustSelection(key: string, amount: number) {
-  state.selectionAdjust ??= {
-    brightness: 0,
-    contrast: 0,
-    saturation: 0,
-    grayscale: 0,
-    evenAreas: 0,
-  }
-  state.selectionAdjust[key] += amount
-  const used = { ...state.settings }
-  for (const name in state.selectionAdjust) {
-    used[name] = Math.max(0, used[name] + state.selectionAdjust[name])
-  }
-  used.grayscale = Math.min(100, used.grayscale)
-  used.evenAreas = Math.min(10, used.evenAreas)
-  restyleSelection(used)
+export function scheduleArea() {
+  clearTimeout(state.areaTimer)
+  state.areaTimer = window.setTimeout(restyleSelection, 200)
 }
 
 // each pixel takes the colour most of its 3x3 neighbourhood has
@@ -162,25 +171,9 @@ function smoothSelection() {
   })
 }
 
-function setSelectionDots(value: number) {
-  beginStroke()
-  forEachSelected((i: number) => setDots(i, value))
-  commitStroke()
-  redither()
-}
-
-// [button id, label, action]
+// [button id, label, action]; colours, method and shading are in the Convert panel
 const SELECTION_BUTTONS: [string, string, () => void][] = [
-  ['sBri', 'Lighten', () => adjustSelection('brightness', 15)],
-  ['sDark', 'Darken', () => adjustSelection('brightness', -15)],
-  ['sSat', '+ Colour', () => adjustSelection('saturation', 30)],
-  ['sDes', '− Colour', () => adjustSelection('saturation', -30)],
-  ['sCon', 'Contrast', () => adjustSelection('contrast', 20)],
-  ['sGray', 'B/W', () => adjustSelection('grayscale', 100)],
-  ['sSimp', 'Simplify', () => adjustSelection('evenAreas', 3)],
   ['sSmooth', 'Smooth', smoothSelection],
-  ['sDot', 'Add dots', () => setSelectionDots(1)],
-  ['sNoDot', 'Remove dots', () => setSelectionDots(2)],
   ['sFill', 'Paint', () => editSelection((i: number) => setPixel(i, state.currentColor))],
   ['sDel', 'Erase', () => editSelection((i: number) => setPixel(i, -1))],
   ['sInv', 'Invert', () => setSelection(state.selection.map((v) => 1 - v))],
@@ -189,30 +182,16 @@ const SELECTION_BUTTONS: [string, string, () => void][] = [
 
 export function selectionOptions() {
   if (!state.selection) {
-    if (state.tool === 'wand') return 'Click an area to select it.'
-    return state.tool === 'lasso' ? 'Draw around the area.' : 'Drag to select an area.'
+    const how = { wand: 'Click an area to select it.', lasso: 'Draw around the area.' }
+    return `${how[state.tool] ?? 'Drag to select an area.'} Shift adds, Ctrl removes.`
   }
-  // Simplify merges areas, which only some conversion paths do
-  const simplifies = SLIDERS_BY_PATH[currentPath()].includes('evenAreas')
-  const buttons = SELECTION_BUTTONS.filter(([id]) => id !== 'sSimp' || simplifies).map(
+  return SELECTION_BUTTONS.map(
     ([id, text]) => `<button type="button" id="${id}">${text}</button>`,
-  )
-  const styles = PRESETS.filter((p) => p.settings).map(
-    (p) => `<option value="${p.id}">${p.name}</option>`,
-  )
-  return (
-    buttons.join('') +
-    `<select id="sStyle"><option value="">Apply style…</option>${styles.join('')}</select>`
-  )
+  ).join('')
 }
 
 export function bindSelectionOptions() {
   for (const [id, , action] of SELECTION_BUTTONS) {
     if ($(id)) $(id).onclick = action
-  }
-  $('sStyle').onchange = (e) => {
-    if ((e.target as HTMLInputElement).value)
-      restyleSelection(withKeptChoices(styleSettings((e.target as HTMLInputElement).value)))
-    ;(e.target as HTMLInputElement).value = ''
   }
 }

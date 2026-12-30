@@ -288,7 +288,12 @@ const save = (name, dataUrl) =>
   await lasso(CAT_OUTLINE, RECIPES.chat.width / 1108);
   await click('#sInv');
   await screenshot('selection');
-  await click('#sGray');
+  await page.evaluate(() => {
+    const input = document.querySelector('[data-setting=grayscale]');
+    input.value = 100;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitForTimeout(400);
   await click('#sNone');
   save('area', await page.evaluate(sideBySide, [['Before', before], ['Only the background edited', await artwork()]]));
   console.log('area');

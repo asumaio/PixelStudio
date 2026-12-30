@@ -11,6 +11,7 @@
 
 ### Added
 
+- Select, Lasso and Wand build up a selection: Shift adds to it, Ctrl (Cmd) removes from it.
 - MIT licence.
 - Dithering patterns: Sierra, Sierra Lite, blue noise and a 16×16 ordered one.
 - **Where** option for dithering: keep the dots to smooth areas, so that edges stay clean.
@@ -19,6 +20,7 @@
 
 ### Changed
 
+- With an area selected, the Convert tab now works on that area only, with the same methods, presets, shading and sliders. It replaces the separate Lighten, Darken, Colour, Contrast, B/W, Simplify, dots and style buttons.
 - Discord button in the header, next to a new Ko-fi button, both as pixel icons in the style of the other buttons.
 - Simpler top bar: opening and saving are in a **File** menu.
 - The community vote is offered by a small pop-up after a while, in place of the header link.

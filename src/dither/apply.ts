@@ -1,5 +1,6 @@
 /** Dithering on top of the solid colours, so that changing it is instant. */
 
+import { imageSettings } from '../editor/area'
 import { paint } from '../editor/view'
 import type { Indices, Settings } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
@@ -234,7 +235,7 @@ export function redither() {
       state.converted,
       state.conversion,
       state.artWidth,
-      state.settings,
+      imageSettings(),
       state.ditherMask,
     )
     paint()

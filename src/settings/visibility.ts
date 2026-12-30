@@ -47,6 +47,18 @@ export function updateControlVisibility() {
     document.querySelector('[data-setting="flatBackground"]'),
     path === 'filter' && (!!state.settings.flatBackground || hasFlatBackground()),
   )
+  // background removal and border are chosen for the whole image
+  const area = !!state.imageKept
+  show(document.querySelector('[data-setting="removeBackground"]'), !area)
+  if (area) {
+    for (const element of [
+      '[data-setting="border"]',
+      '#bcolor',
+      '[data-setting="flatBackground"]',
+    ]) {
+      show(document.querySelector(element), false)
+    }
+  }
   // these two paths choose colours by their own rule
   show($('algo'), path !== 'mosaic' && path !== 'faithful')
   // artist patterns are drawn during the conversion, and true-size pixel art has none to adjust

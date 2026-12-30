@@ -340,6 +340,47 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert(await page.locator('#dcolor').isHidden(), 'dot colour shown with nothing to colour')
   ok('shading works in every method')
 
+  // with an area selected, the panel changes only that area and then gives the image back
+  const pixels = () =>
+    page.evaluate(() => {
+      const { state } = pixelStudio
+      return state.rendered.reduce((all, color, i) => all.concat(state.edits.get(i) ?? color), [])
+    })
+  const whole = await page.evaluate(() => JSON.stringify(pixelStudio.state.settings))
+  const untouched = await pixels()
+  await page.keyboard.press('Control+a')
+  await page.click('#fDots')
+  await page.waitForTimeout(400)
+  await done(page)
+  assert(await page.locator('#w').isHidden(), 'size is shown for an area')
+  await page.keyboard.press('Control+d')
+  assert.strictEqual(await page.evaluate(() => JSON.stringify(pixelStudio.state.settings)), whole)
+  assert.notDeepStrictEqual(await pixels(), untouched, 'the area was not converted')
+  ok('the panel edits the selected area')
+
+  // shift adds to a selection and ctrl takes away from it
+  const selected = () =>
+    page.evaluate(() => pixelStudio.state.selection?.reduce((sum, v) => sum + v, 0) ?? 0)
+  await page.click('[data-t=select]')
+  const view = await page.locator('#view').boundingBox()
+  const dragSelect = async (from, to, key) => {
+    if (key) await page.keyboard.down(key)
+    await page.mouse.move(view.x + view.width * from, view.y + view.height / 2 - 40)
+    await page.mouse.down()
+    await page.mouse.move(view.x + view.width * to, view.y + view.height / 2 + 40)
+    await page.mouse.up()
+    if (key) await page.keyboard.up(key)
+  }
+  await dragSelect(0.4, 0.45)
+  const one = await selected()
+  await dragSelect(0.55, 0.6, 'Shift')
+  const two = await selected()
+  assert(one > 0 && two > one, `shift did not add (${one} to ${two})`)
+  await dragSelect(0.55, 0.6, 'Control')
+  assert.strictEqual(await selected(), one, 'ctrl did not remove')
+  await page.keyboard.press('Control+d')
+  ok('selections add up')
+
   // the vote pop-up appears after a while and stays away once answered
   const fresh = await browser.newPage()
   fresh.on('pageerror', (e) => errors.push(e.message))

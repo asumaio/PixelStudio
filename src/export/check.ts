@@ -1,6 +1,7 @@
 /** Final check for lone pixels before exporting. */
 
 import { ARTIST_PATTERNS } from '../dither/patterns'
+import { imageSettings } from '../editor/area'
 import { inside } from '../editor/history'
 import { colorAt } from '../editor/view'
 import { state } from '../state'
@@ -14,9 +15,9 @@ export function findLonePixels() {
     const x = i % state.artWidth
     const y = (i / state.artWidth) | 0
     const dotted =
-      state.settings.dither &&
+      imageSettings().dither &&
       state.ditherMask[i] !== 2 &&
-      (!ARTIST_PATTERNS[state.settings.pattern] || state.conversion.shading?.level[i])
+      (!ARTIST_PATTERNS[imageSettings().pattern] || state.conversion.shading?.level[i])
     if (color < 0 || state.ditherMask[i] === 1 || dotted) continue
     const around = {}
     let hasTwin = false

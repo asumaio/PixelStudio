@@ -80,7 +80,9 @@ export const state = {
   preview: null as Set<number> | null,
   selection: null as Uint8Array | null,
   /** adjustments applied so far to the selected area */
-  selectionAdjust: null as Record<string, number> | null,
+  // the whole image's settings and style, while the panel works on a selected area
+  imageKept: null as { settings: Settings; styleId: string } | null,
+  areaTimer: 0,
   textX: 0,
   textY: 0,
 
