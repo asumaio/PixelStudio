@@ -117,6 +117,10 @@ export function initControls() {
     state.settings.ditherStrength = +$('dstr').value
     applyFinish(true)
   }
+  $('dplace').oninput = () => {
+    state.settings.ditherPlacement = $('dplace').value
+    applyFinish()
+  }
   $('dcolor').oninput = () => {
     state.settings.ditherColor = $('dcolor').value
     applyFinish()
@@ -183,6 +187,7 @@ export function initControls() {
   $('export').onclick = () => {
     showStep(4)
     showCheckup()
+    $('wplaceExport').hidden = $('game').value !== 'wplace'
     $<HTMLDialogElement>('exports').showModal()
   }
   window.addEventListener('dragover', (e: DragEvent) => e.preventDefault())

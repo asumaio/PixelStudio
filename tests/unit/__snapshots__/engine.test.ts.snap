@@ -20,6 +20,16 @@ exports[`convertImage > faithful 1`] = `
 }
 `;
 
+exports[`convertImage > faithful drawing 1`] = `
+{
+  "blend": null,
+  "indices": "58a6c52f1069",
+  "shading": null,
+  "size": "72x72",
+  "source": "76a658fb98aa",
+}
+`;
+
 exports[`convertImage > filtered drawing 1`] = `
 {
   "blend": "785f4d36eba6",

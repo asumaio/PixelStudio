@@ -57,6 +57,7 @@ const make = (name: string, scene: Scene, changes: object, scale = 3, size = 72)
 export const CASES: Case[] = [
   make('flat flag', 'flag', { mode: 'flat', isFlat: true }),
   make('flat flag large', 'flag', { mode: 'flat', isFlat: true }, 2, 120),
+  make('faithful drawing', 'drawing', { mode: 'faithful' }),
   make('flat drawing with strokes', 'drawing', { mode: 'flat', isFlat: true }, 4, 96),
   make('painted drawing', 'drawing', { paintZones: 1, smoothing: 1, detail: 3, cleanStray: 2 }),
   make('painted photo', 'photo', { paintZones: 1, detail: 4, cleanStray: 2 }),

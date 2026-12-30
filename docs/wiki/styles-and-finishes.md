@@ -21,7 +21,7 @@ Each method card previews your own image, zoomed on a detail. **Automatic** pick
 | Painted      | Sticker         | removes the background and adds a border                   | a single character or object             |
 | Smooth       | Photo           | smooths texture and mixes colours in dots, true to tone    | photographs, paintings                   |
 | Smooth       | Portrait        | like Photo, gentler on skin, a little more contrast        | faces                                    |
-| Smooth       | Faithful        | the closest colours with nothing simplified                | when others lose a detail you need       |
+| Smooth       | Faithful        | the original, with Floyd-Steinberg dithering and no clean-up | photos and paintings you want true to the source |
 | Smooth       | Pop poster      | very saturated, strong outlines, large areas               | bold posters                             |
 | Smooth       | Black and white | greys only, with shading                                   | manga, pencil drawings                   |
 | Smooth       | 2-tone stencil  | black and white only                                       | stencils, silhouettes                    |

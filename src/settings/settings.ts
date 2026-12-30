@@ -2,7 +2,7 @@
 
 // Settings, built-in styles and the "Adjust" sliders.
 const DEFAULT_SETTINGS = {
-  mode: 'filter', // 'filter' or 'flat' (flags and logos)
+  mode: 'filter', // 'filter', 'flat' (flags and logos), 'mosaic' or 'faithful'
   paintZones: 0, // 1 = paint by zones, like by hand
   evenAreas: 3,
   smoothing: 1,
@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS = {
   pattern: 'bayer4',
   ditherStrength: 100,
   ditherColor: 'auto',
+  ditherPlacement: 'all', // 'all' or 'smooth': where classic patterns go
   colorMatching: 'balanced',
 }
 

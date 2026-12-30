@@ -39,6 +39,7 @@ export interface Settings {
   pattern: string
   ditherStrength: number
   ditherColor: string
+  ditherPlacement: string
   colorMatching: string
 }
 

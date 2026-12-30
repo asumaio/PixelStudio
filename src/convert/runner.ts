@@ -46,3 +46,5 @@ export const runConversion = createRunner()
 export const runThumbnail = createRunner()
 
 export const runSelection = createRunner()
+
+export const runPreview = createRunner()

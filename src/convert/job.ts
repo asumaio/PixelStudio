@@ -19,6 +19,7 @@ function pixelArtSource(width: number, settings: Settings) {
 // the part of the engine that will convert with these settings: they do not all read the same ones
 export function conversionPath(width: number, settings: Settings): ConversionPath {
   if (settings.mode === 'mosaic') return 'mosaic'
+  if (settings.mode === 'faithful') return 'faithful'
   if (pixelArtSource(width, settings)) return 'pixelArt'
   if (settings.paintZones) return 'zones'
   return settings.mode === 'flat' ? 'flat' : 'filter'
@@ -36,11 +37,12 @@ export function createJob(width: number, height: number, settings: Settings) {
 
   // the engine gets the image `scale` times larger than the result
   const isFlat = settings.mode === 'flat'
-  const scale = pixelArt
-    ? 1
-    : isFlat
-      ? Math.max(1, Math.min(8, Math.floor(Math.sqrt(4e6 / (width * height)))))
-      : Math.max(1, Math.min(4, Math.floor(state.sourceImage.width / width)))
+  const scale =
+    pixelArt || settings.mode === 'faithful'
+      ? 1
+      : isFlat
+        ? Math.max(1, Math.min(8, Math.floor(Math.sqrt(4e6 / (width * height)))))
+        : Math.max(1, Math.min(4, Math.floor(state.sourceImage.width / width)))
 
   const canvas = document.createElement('canvas')
   canvas.width = width * scale

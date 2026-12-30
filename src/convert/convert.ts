@@ -9,6 +9,7 @@ import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import { $ } from '../ui/dom'
 import { applyBackgroundAndBorder, conversionInfo, createJob, targetSize } from './job'
+import { hidePreview, showPreview } from './preview'
 import { runConversion } from './runner'
 import { updateThumbnails } from './thumbnails'
 
@@ -34,10 +35,12 @@ function convert() {
   const { paletteIds, request } = createJob(width, height, used)
   $('busy').hidden = false
   $('export').disabled = $('saveP').disabled = true
+  showPreview(width, height, used)
   runConversion(
     request,
     (result: ConvertResult) => showResult(result, used, paletteIds),
     () => {
+      hidePreview()
       $('busy').hidden = true
       $('info').textContent = 'Conversion failed. Try a smaller size.'
     },
@@ -77,6 +80,7 @@ function showResult(result: ConvertResult, used, paletteIds: number[]) {
     state.undoStack = []
     state.redoStack = []
   }
+  hidePreview()
   $('busy').hidden = true
   $('export').disabled = $('saveP').disabled = false
   paint()

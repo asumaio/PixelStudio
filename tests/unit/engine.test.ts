@@ -41,6 +41,26 @@ describe('convertImage', () => {
   })
 })
 
+describe('faithful', () => {
+  it('keeps every pixel as it is, choosing only the closest colour', async () => {
+    const pixels = new Uint8ClampedArray([250, 10, 10, 255, 0, 0, 0, 255, 9, 9, 9, 0])
+    const palette: Rgb[] = [
+      [0, 0, 0],
+      [255, 0, 0],
+    ]
+    const result = await convertImage({
+      pixels,
+      width: 3,
+      height: 1,
+      scale: 1,
+      palette,
+      options: { mode: 'faithful' } as never,
+    })
+    expect([...result.indices]).toEqual([1, 0, -1])
+    expect(result.source).toBe(pixels)
+  })
+})
+
 describe('true colour mix', () => {
   const black: Rgb = [0, 0, 0]
   const white: Rgb = [255, 255, 255]

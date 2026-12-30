@@ -13,6 +13,11 @@
 | Transparent PNG                    | the art. ×1 is for templates and overlays, ×4 and ×8 for sharing |
 | Painting guide (grid and numbers)  | a large image with coordinates and a colour key               |
 | Colour list (CSV)                  | number, hex code and pixel count of every colour              |
+| Download .wplace (wplace only)     | a template that wplace places on the map                      |
+
+The PNG stores the palette colours themselves (an indexed PNG), so they stay exact and the file is small.
+
+For a `.wplace` template, say where the top-left corner of the art goes: paste a wplace link (the one with `lat` and `lng`), or type the four numbers `tile x, tile y, pixel x, pixel y`.
 
 The guide marks every 10th line. Numbers appear inside pixels only when the art is small enough for them to be readable. Very large art cannot produce a guide: crop it or reduce the width.
 
