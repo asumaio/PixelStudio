@@ -375,7 +375,6 @@ label small {
   color: var(--d);
 }
 .segments #preset {
-  flex: 1 0 100%;
   min-width: 0;
 }
 .heading {
@@ -514,4 +513,68 @@ dialog button {
 }
 .segments.wrap {
   flex-wrap: wrap;
+}
+
+/* drop-down menus */
+.menu {
+  position: relative;
+}
+.menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--p2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+.menu > summary:hover,
+.menu[open] > summary {
+  border-color: var(--a);
+}
+.menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  padding: 6px;
+  background: var(--p);
+  border: 3px solid var(--line);
+  box-shadow: 4px 4px 0 #0009;
+}
+.menu-list button {
+  justify-content: flex-start;
+  margin: 0;
+}
+.menu-list [hidden] {
+  display: none;
+}
+#fileMenu .menu-list {
+  right: auto;
+  left: 0;
+}
+#presetMenu {
+  flex: none;
+}
+/* near the bottom of the panel: opens upwards */
+#presetMenu .menu-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.segments #preset {
+  flex: 1;
+}
+/* without an image there is nothing to choose yet */
+body:not(.has-image) #p-convert > :not(#noImage),
+body.has-image #noImage {
+  display: none;
 }

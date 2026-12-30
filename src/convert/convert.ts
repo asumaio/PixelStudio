@@ -8,6 +8,7 @@ import type { ConvertResult } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import { $ } from '../ui/dom'
+import { scheduleVoteInvite } from '../ui/vote-invite'
 import { applyBackgroundAndBorder, conversionInfo, createJob, targetSize } from './job'
 import { hidePreview, showPreview } from './preview'
 import { runConversion } from './runner'
@@ -33,6 +34,7 @@ function convert() {
     return
   }
   const { paletteIds, request } = createJob(width, height, used)
+  document.body.classList.add('has-image')
   $('busy').hidden = false
   $('export').disabled = $('saveP').disabled = true
   showPreview(width, height, used)
@@ -93,6 +95,7 @@ function showResult(result: ConvertResult, used, paletteIds: number[]) {
       `Pixel art: true size ${state.artWidth}×${state.artHeight}` +
       (pixelArt.g > 1 ? `, each square became 1 pixel` : '')
   }
+  scheduleVoteInvite()
   state.onConverted?.()
   state.onConverted = null
 }

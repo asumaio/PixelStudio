@@ -11,9 +11,13 @@ import { initSettingsPanel } from './settings/panel'
 import { PRESETS } from './settings/presets'
 import { state } from './state'
 import { initControls } from './ui/controls'
+import { initMenus } from './ui/menus'
 import { initToolbarIcons } from './ui/toolbar-icons'
+import { initVoteInvite } from './ui/vote-invite'
 
 initToolbarIcons()
+initMenus()
+initVoteInvite()
 initSettingsPanel()
 initPointer()
 initExportMenu()

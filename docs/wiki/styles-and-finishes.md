@@ -46,4 +46,4 @@ Anime starts with no shading. With the Painted method, Soft dots leaves light sk
 
 ## Your own presets
 
-**+** next to the preset list (or **Save as preset**) stores the current values under a name, listed with its method. The other buttons delete the preset in use and export or import your presets.
+**⋯ → Save as my preset**, next to the preset list (or **Save as preset**), stores the current values under a name, listed with its method. The same menu deletes the preset in use and exports or imports your presets.

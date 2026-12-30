@@ -23,7 +23,7 @@ The guide marks every 10th line. Numbers appear inside pixels only when the art 
 
 ## Save your work
 
-- **Save** downloads a project file with the image, the settings, your edits, the dot areas and the colours you enabled. Open it with **Project**, or drag it onto the page.
+- **File → Save project** downloads a project file with the image, the settings, your edits, the dot areas and the colours you enabled. Open it with **File → Open project**, or drag it onto the page.
 - The last work is also saved automatically in this browser. Press **Resume last work** on the start screen. Clearing browser data removes it, so save a project file for anything important.
 
 ## Plan

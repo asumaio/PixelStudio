@@ -12,6 +12,10 @@
 
 ### Changed
 
+- Simpler top bar: opening and saving are in a **File** menu.
+- The community vote is offered by a small pop-up after a while, in place of the header link.
+- The tools are grouped, and the preset actions are behind a **⋯** button.
+- The side panel stays empty until an image is open.
 - The `Faithful` preset now keeps the original: no clean-up, with Floyd-Steinberg dithering.
 - PNG files are indexed: they store the exact palette colours and are much smaller.
 - Large images convert much faster with the `Anime` and `Drawing` presets, with the same result.
