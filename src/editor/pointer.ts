@@ -5,10 +5,11 @@ import type { Cell } from '../types'
 import { $ } from '../ui/dom'
 import { view } from './canvas'
 import { crop } from './crop'
-import { commitStroke, inside, setPixel } from './history'
-import { polygonSelection, rectSelection, setSelection } from './selection'
+import { beginStroke, commitStroke, inside, setPixel } from './history'
+import { colorSelection, polygonSelection, rectSelection, setSelection } from './selection'
 import { brushDots, brushLine, floodFill, shapePixels } from './shapes'
 import { setColor, setTool } from './toolbar'
+import { fingerDown, fingerMove, fingerUp } from './touch'
 import { colorAt, draw, paint, zoomAt } from './view'
 
 // pointer position on the canvas, in screen pixels
@@ -38,12 +39,45 @@ function showPosition(x: number, y: number) {
   $('pos').textContent = `x ${x} · y ${y}${hex}`
 }
 
+// tools that act once, where the pointer is
+const TAP_TOOLS = ['fill', 'wand', 'pick']
+
+function useTapTool([x, y]: Cell) {
+  if (!inside(x, y)) return
+  const i = y * state.artWidth + x
+  if (state.tool === 'pick') {
+    if (colorAt(i) >= 0) {
+      setColor(colorAt(i))
+      setTool('pen')
+    }
+    return
+  }
+  if (state.tool === 'wand') {
+    setSelection(colorSelection(i))
+    return
+  }
+  beginStroke()
+  floodFill(i, state.currentColor)
+  commitStroke()
+  paint()
+}
+
 export function initPointer() {
+  // on a touch screen a tap tool waits for the finger to lift: a second one may be coming
+  let waitingTap: Cell | null = null
+
   view.onpointerdown = (e) => {
     if (!state.rendered) return
     view.setPointerCapture(e.pointerId)
+    if (fingerDown(e)) {
+      waitingTap = null
+      return
+    }
     const [screenX] = pointerPosition(e)
-    if (state.showSplit && Math.abs(screenX - view.clientWidth * state.splitAt) < 14) {
+    if (
+      state.showSplit &&
+      Math.abs(screenX - view.clientWidth * state.splitAt) < (e.pointerType === 'touch' ? 28 : 14)
+    ) {
       state.draggingSplit = true
       return
     }
@@ -76,32 +110,23 @@ export function initPointer() {
         return
       case 'pen':
       case 'erase':
-        state.currentStroke = new Map()
+        beginStroke()
         state.lastCell = cell
         brushLine(cell, cell)
         paint()
         return
       case 'dither':
+        beginStroke()
         state.lastDab = cell
         brushDots(cell, cell)
         return
     }
-    if (!inside(x, y)) return
-    const i = y * state.artWidth + x
-    if (state.tool === 'pick') {
-      if (colorAt(i) >= 0) {
-        setColor(colorAt(i))
-        setTool('pen')
-      }
-      return
-    }
-    state.currentStroke = new Map()
-    floodFill(i, state.tool === 'wand' ? -1 : state.currentColor)
-    commitStroke()
-    paint()
+    if (!TAP_TOOLS.includes(state.tool)) return
+    if (e.pointerType === 'touch') waitingTap = cell
+    else useTapTool(cell)
   }
   view.onpointermove = (e) => {
-    if (!state.rendered) return
+    if (!state.rendered || fingerMove(e)) return
     const cell = pointerCell(e)
     const [x, y] = cell
     showPosition(x, y)
@@ -138,7 +163,10 @@ export function initPointer() {
       paint()
     }
   }
-  view.onpointerup = view.onpointercancel = () => {
+  view.onpointerup = view.onpointercancel = (e) => {
+    if (fingerUp(e)) return
+    if (waitingTap && e.type === 'pointerup') useTapTool(waitingTap)
+    waitingTap = null
     if (state.lassoPoints) {
       const points = state.lassoPoints
       state.lassoPoints = null
@@ -150,7 +178,7 @@ export function initPointer() {
     } else if (state.dragStart && state.tool === 'crop' && state.cropBox) {
       crop(...state.cropBox)
     } else if (state.dragStart && state.preview) {
-      state.currentStroke = new Map()
+      beginStroke()
       for (const i of state.preview) setPixel(i, state.currentColor)
       commitStroke()
       state.preview = null
@@ -162,6 +190,10 @@ export function initPointer() {
     commitStroke()
     if (wasPainting) paint()
     else draw()
+  }
+  // the browser must not read a fast stroke as a page swipe: it would swallow the next tap
+  for (const type of ['touchstart', 'touchmove', 'touchend']) {
+    view.addEventListener(type, (e) => e.preventDefault(), { passive: false })
   }
   view.oncontextmenu = (e) => e.preventDefault()
   view.addEventListener(

@@ -1,0 +1,71 @@
+name: Community vote
+
+# Weekly, and when the engine changes: draws the vote pictures again where needed. New generations
+# of variants are committed directly, as they only change what is voted on. Preset changes are only
+# proposed, as a pull request.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/engine/**
+      - src/dither/**
+      - src/convert/**
+      - src/settings/presets.ts
+      - src/settings/tuned.json
+      - vote/images.json
+      - vote/space.js
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: vote
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # without votes (or with the site down) the pictures are still brought up to date
+      - run: node vote/evolve.js
+        if: github.event_name != 'push'
+        continue-on-error: true
+      - name: Set the proposed preset change aside
+        run: |
+          if [ -f vote-proposal.md ]; then
+            cp src/settings/tuned.json "$RUNNER_TEMP/tuned.json"
+            git checkout src/settings/tuned.json
+          fi
+      - run: npm run vote:render
+      - name: Commit new pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vote/pool.json public/vote
+          git diff --cached --quiet || { git commit -m "Update the community vote pictures" && git push; }
+      - name: Propose the preset change
+        run: |
+          [ -f vote-proposal.md ] || exit 0
+          git switch -C vote/preset-proposal
+          cp "$RUNNER_TEMP/tuned.json" src/settings/tuned.json
+          git add src/settings/tuned.json
+          git commit -m "Tune presets from the community vote"
+          git push --force origin vote/preset-proposal
+          gh pr view vote/preset-proposal --json state --jq .state | grep -q OPEN ||
+            gh pr create --head vote/preset-proposal --base main \
+              --title "Tune presets from the community vote" --body-file vote-proposal.md

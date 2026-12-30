@@ -4,13 +4,15 @@ import { applyBackgroundAndBorder, conversionInfo, createJob } from '../convert/
 import { runSelection } from '../convert/runner'
 import { applyDithering, redither } from '../dither/apply'
 import type { ConvertResult } from '../engine/types'
-import { PRESETS } from '../settings/presets'
+import { PRESETS, SLIDERS_BY_PATH } from '../settings/presets'
 import { styleSettings, withKeptChoices } from '../settings/style-cards'
+import { currentPath } from '../settings/visibility'
 import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'
 import { selectionLayer } from './canvas'
-import { commitStroke, inside, setPixel } from './history'
+import { beginStroke, commitStroke, inside, setDots, setPixel } from './history'
+import { sameColorPixels } from './shapes'
 import { renderToolOptions } from './toolbar'
 import { colorAt, draw, paint } from './view'
 
@@ -47,6 +49,13 @@ function drawSelectionLayer() {
   selectionLayer.getContext('2d').putImageData(image, 0, 0)
 }
 
+// the wand: selects an area of one colour
+export function colorSelection(start: number) {
+  const mask = new Uint8Array(state.artWidth * state.artHeight)
+  for (const i of sameColorPixels(start)) mask[i] = 1
+  return mask
+}
+
 export function rectSelection(a: Cell, b: Cell) {
   const mask = new Uint8Array(state.artWidth * state.artHeight)
   const yEnd = Math.min(state.artHeight - 1, Math.max(a[1], b[1]))
@@ -79,7 +88,7 @@ const forEachSelected = (action) => {
 
 // paint the selected pixels as one undo step
 function editSelection(action) {
-  state.currentStroke = new Map()
+  beginStroke()
   forEachSelected(action)
   commitStroke()
   paint()
@@ -126,7 +135,7 @@ function adjustSelection(key: string, amount: number) {
     evenAreas: 0,
   }
   state.selectionAdjust[key] += amount
-  const used = { ...state.settings, adjusted: 1 }
+  const used = { ...state.settings }
   for (const name in state.selectionAdjust) {
     used[name] = Math.max(0, used[name] + state.selectionAdjust[name])
   }
@@ -154,7 +163,9 @@ function smoothSelection() {
 }
 
 function setSelectionDots(value: number) {
-  forEachSelected((i: number) => (state.ditherMask[i] = value))
+  beginStroke()
+  forEachSelected((i: number) => setDots(i, value))
+  commitStroke()
   redither()
 }
 
@@ -178,9 +189,12 @@ const SELECTION_BUTTONS: [string, string, () => void][] = [
 
 export function selectionOptions() {
   if (!state.selection) {
+    if (state.tool === 'wand') return 'Click an area to select it.'
     return state.tool === 'lasso' ? 'Draw around the area.' : 'Drag to select an area.'
   }
-  const buttons = SELECTION_BUTTONS.map(
+  // Simplify merges areas, which only some conversion paths do
+  const simplifies = SLIDERS_BY_PATH[currentPath()].includes('evenAreas')
+  const buttons = SELECTION_BUTTONS.filter(([id]) => id !== 'sSimp' || simplifies).map(
     ([id, text]) => `<button type="button" id="${id}">${text}</button>`,
   )
   const styles = PRESETS.filter((p) => p.settings).map(
@@ -193,7 +207,9 @@ export function selectionOptions() {
 }
 
 export function bindSelectionOptions() {
-  for (const [id, , action] of SELECTION_BUTTONS) $(id).onclick = action
+  for (const [id, , action] of SELECTION_BUTTONS) {
+    if ($(id)) $(id).onclick = action
+  }
   $('sStyle').onchange = (e) => {
     if ((e.target as HTMLInputElement).value)
       restyleSelection(withKeptChoices(styleSettings((e.target as HTMLInputElement).value)))

@@ -121,10 +121,18 @@ export function tidyZoneEdges(
       if (zones[i] < 0) continue
       const x = i % width
       const y = (i / width) | 0
+      // most pixels are inside a zone: skip them before doing any weighing
+      const inside = neighbors.every(([dx, dy]) => {
+        const nx = x + dx
+        const ny = y + dy
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) return true
+        const zone = zones[ny * width + nx]
+        return zone < 0 || zone === zones[i]
+      })
+      if (inside) continue
       const nearby = [] // zones around, with the total weight of each
       const weights = []
       let total = 0
-      let onBorder = false
       for (const [dx, dy, closeness] of neighbors) {
         const nx = x + dx
         const ny = y + dy
@@ -134,7 +142,6 @@ export function tidyZoneEdges(
         const weight = closeness / (1 + pixelGap(pixels, i, p) * TUNING.painter.edgeSharpness)
         const slot = nearby.indexOf(zones[p])
         total += weight
-        if (zones[p] !== zones[i]) onBorder = true
         if (slot < 0) {
           nearby.push(zones[p])
           weights.push(weight)
@@ -142,16 +149,15 @@ export function tidyZoneEdges(
           weights[slot] += weight
         }
       }
-      if (!onBorder) continue
       if (!nearby.includes(zones[i])) {
         nearby.push(zones[i])
         weights.push(0)
       }
       let best = zones[i]
       let bestCost = 99
+      const own = labAt(pixels, i)
       nearby.forEach((zone, slot) => {
-        const cost =
-          zoneDistance(labAt(pixels, i), zoneColors[zone]) + borderCost * (total - weights[slot])
+        const cost = zoneDistance(own, zoneColors[zone]) + borderCost * (total - weights[slot])
         if (cost < bestCost) {
           bestCost = cost
           best = zone

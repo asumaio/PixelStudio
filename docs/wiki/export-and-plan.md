@@ -1,0 +1,26 @@
+# Export and plan
+
+[Wiki home](README.md)
+
+## Final check
+
+**Export** first counts lone pixels, those with no neighbour of the same colour. **Clean up lone pixels** fixes them. Some are eye highlights or other details, so look at the result, and undo if needed.
+
+## Files
+
+| Button                             | What you get                                                  |
+| ---------------------------------- | ------------------------------------------------------------- |
+| Transparent PNG                    | the art. ×1 is for templates and overlays, ×4 and ×8 for sharing |
+| Painting guide (grid and numbers)  | a large image with coordinates and a colour key               |
+| Colour list (CSV)                  | number, hex code and pixel count of every colour              |
+
+The guide marks every 10th line. Numbers appear inside pixels only when the art is small enough for them to be readable. Very large art cannot produce a guide: crop it or reduce the width.
+
+## Save your work
+
+- **Save** downloads a project file with the image, the settings, your edits, the dot areas and the colours you enabled. Open it with **Project**, or drag it onto the page.
+- The last work is also saved automatically in this browser. Press **Resume last work** on the start screen. Clearing browser data removes it, so save a project file for anything important.
+
+## Plan
+
+The **Plan** tab shows how many pixels you have to place and how long it takes. Set the **seconds per pixel** of your game and the number of **people helping**.

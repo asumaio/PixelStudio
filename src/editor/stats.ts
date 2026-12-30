@@ -33,6 +33,7 @@ export function showStats() {
         return `<div class="used${k === state.highlightedColor ? ' on' : ''}" data-k="${k}"><i style="background:#${hex}"></i>#${hex}${paid}<span>${n.toLocaleString('en')}</span></div>`
       })
       .join('') || '–'
+  $('sizeInfo').textContent = `${total.toLocaleString('en')} pixels to paint`
   $('sPx').textContent = String(total.toLocaleString('en'))
   $('sTime').textContent = String(formatDuration((total * +$('cool').value) / +$('team').value))
   $('info').textContent =

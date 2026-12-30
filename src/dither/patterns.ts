@@ -45,17 +45,21 @@ export const noise = (x: number, y: number) => {
   return v - Math.floor(v)
 }
 
+const checkerboard = (x: number, y: number, level: number) => {
+  if (level === 1) return x % 4 === y % 4 && x % 2 === 0
+  if (level === 2) return !(x % 2 || y % 2)
+  if (level === 4) return !((x + y) % 2)
+  if (level === 6) return !(x % 2 && !(y % 2))
+  return !((x % 4 === 1 && y % 4 === 0) || (x % 4 === 3 && y % 4 === 2))
+}
+
 // Patterns artists draw by hand. (x, y, level) -> is this pixel a dot of the darker colour?
 // level = eighths of the darker colour.
 export const ARTIST_PATTERNS = {
   bands: (_x: number, _y: number, level: number) => level > 4,
-  artist: (x: number, y: number, level: number) => {
-    if (level === 1) return x % 4 === y % 4 && x % 2 === 0
-    if (level === 2) return !(x % 2 || y % 2)
-    if (level === 4) return !((x + y) % 2)
-    if (level === 6) return !(x % 2 && !(y % 2))
-    return !((x % 4 === 1 && y % 4 === 0) || (x % 4 === 3 && y % 4 === 2))
-  },
+  artist: checkerboard,
+  // the same dots; what differs is how the engine picks the two colours (engine/shading/mix.ts)
+  mix: checkerboard,
   hatch: (x: number, y: number, level: number) => {
     if (level === 1) return (x + y) % 8 === 0
     if (level === 2) return (x + y) % 4 === 0

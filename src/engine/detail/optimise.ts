@@ -23,6 +23,17 @@ export function optimise(
   const scaled = lab.map((l) => [l[0] * lightScale, l[1] * colorScale, l[2] * colorScale])
   const paintChroma = lab.map((color) => chroma(color))
 
+  // what a neighbour of another colour costs, worked out once for every pair of palette colours
+  const size = lab.length
+  const lightStep = new Float64Array(size * size)
+  const hueStep = new Float64Array(size * size)
+  for (let k = 0; k < size; k++) {
+    for (let other = 0; other < size; other++) {
+      lightStep[k * size + other] = 0.6 + 2 * Math.min(0.4, Math.abs(lab[k][0] - lab[other][0]))
+      hueStep[k * size + other] = Math.hypot(lab[k][1] - lab[other][1], lab[k][2] - lab[other][2])
+    }
+  }
+
   // 5x5 bell window used to average what the eye sees
   const bell = [1, 4, 6, 4, 1].map((v) => v / 16)
   const window = []
@@ -112,11 +123,8 @@ export function optimise(
         for (let n = 0; n < colors.length; n++) {
           const other = colors[n]
           if (other !== k) {
-            total +=
-              weights[n] *
-              (0.6 +
-                2 * Math.min(0.4, Math.abs(lab[k][0] - lab[other][0])) +
-                huePenalty * Math.hypot(lab[k][1] - lab[other][1], lab[k][2] - lab[other][2]))
+            const pair = k * size + other
+            total += weights[n] * (lightStep[pair] + huePenalty * hueStep[pair])
           }
         }
         return total

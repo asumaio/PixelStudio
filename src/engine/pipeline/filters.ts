@@ -4,13 +4,13 @@ import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { refineDetail } from '../detail/refine'
 import { mergeSmallIslands, removeBlendedPixels } from '../image/cleanup'
-import { kuwaharaFilter, medianFilter } from '../image/denoise'
-import { downscaleByBlocks } from '../image/downscale'
 import { mergeSimilarRegions } from '../image/regions'
 import { sharpen } from '../image/sharpen'
 import { findFineLines } from '../lines/fine-lines'
 import { liftStrokes } from '../lines/lift-strokes'
 import { shrinkStrokeMask } from '../lines/shrink-strokes'
+import { filterImage } from '../parallel/pool'
+import { shadeWithMixes } from '../shading/mix'
 import { shadeWithPatterns } from '../shading/shade'
 import { flattenBackground } from '../tone/background'
 import { enhanceDeepShadows } from '../tone/deep-shadows'
@@ -22,7 +22,7 @@ import { chooseColors } from './choose-colors'
 import { averageStrokeColors, drawFineLines, enhanceOutlines, paintStroke } from './lines'
 
 // The general path for photos and drawings: clean the image, choose the colours, clean the result.
-export function convertWithFilters(
+export async function convertWithFilters(
   pixels: Pixels,
   width: number,
   height: number,
@@ -31,15 +31,16 @@ export function convertWithFilters(
   options: EngineOptions,
 ) {
   const count = width * height
+  const large = { width: width * scale, height: height * scale }
   const toFinalSize = (data: Pixels) =>
-    scale > 1 ? downscaleByBlocks(data, width, height, scale) : data
+    filterImage<Pixels>({ filter: 'downscale', data, width, height, scale })
 
   // 1. tone corrections on the large image
   let data = pixels
   if (options.flatBackground) flattenBackground(data, width * scale, height * scale)
   enhanceDeepShadows(data, width * scale, height * scale)
   // detail at final size, kept for the last step: deep shadows already opened, nothing else touched
-  const detailSource = scale > 1 ? toFinalSize(data) : data.slice()
+  const detailSource = scale > 1 ? await toFinalSize(data) : data.slice()
   if (options.openShadows) {
     liftShadows(data, width * scale, height * scale, options.openShadows / 10)
   }
@@ -61,13 +62,13 @@ export function convertWithFilters(
 
   // 3. smooth, shrink, sharpen and even out
   if (options.smoothing > 0 && (scale > 1 || count > 3e5)) {
-    data = medianFilter(data, width * scale, height * scale)
+    data = await filterImage({ filter: 'median', data, ...large })
   }
   if (options.smoothing > 1) {
     const radius = Math.round(scale * (options.smoothing === 2 ? 0.5 : 1.25))
-    if (radius) data = kuwaharaFilter(data, width * scale, height * scale, radius)
+    if (radius) data = await filterImage({ filter: 'kuwahara', data, ...large, radius })
   }
-  if (scale > 1) data = toFinalSize(data)
+  if (scale > 1) data = await toFinalSize(data)
   const smooth = data
   if (options.detail) data = sharpen(data, width, height, options.detail * 0.3)
   const source = data // colours before merging, so dithering keeps the gradients
@@ -98,10 +99,11 @@ export function convertWithFilters(
 
   // 6. extras for dithering and artist shading
   const { blendColor, blendAmount } = findBlendColors(indices, stroke, source, lab, chosen)
-  let shading: any =
-    options.shade &&
-    shadeWithPatterns(smooth, indices, protect, lab, palette, options, width, height)
-  if (shading) {
+  let shading: any = null
+  if (options.shade && options.pattern === 'mix') {
+    shading = shadeWithMixes(source, indices, protect, palette, options)
+  } else if (options.shade) {
+    shading = shadeWithPatterns(smooth, indices, protect, lab, palette, options, width, height)
     const sharpened = sharpen(detailSource, width, height, TUNING.detail.sharpen)
     shading = refineDetail(sharpened, detailSource, shading, protect, lab, options, width, height)
   }

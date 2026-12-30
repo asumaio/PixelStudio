@@ -5,7 +5,7 @@ import { redither } from '../dither/apply'
 import { ARTIST_PATTERNS } from '../dither/patterns'
 import { view } from '../editor/canvas'
 import { history } from '../editor/crop'
-import { commitStroke, setPixel } from '../editor/history'
+import { beginStroke, commitStroke, setDots, setPixel } from '../editor/history'
 import { setSelection } from '../editor/selection'
 import { showStats } from '../editor/stats'
 import { renderToolOptions, setColor, setTool, useDotsBrush } from '../editor/toolbar'
@@ -24,6 +24,14 @@ import { store } from '../storage/local-store'
 import { applyText, textChanged } from '../text/text'
 import { $, all, showSliderValue, showStep } from './dom'
 import { TOOLS } from './icons'
+
+// forgets the hand painted dot areas, as one undo step
+function clearDotAreas() {
+  if (!state.ditherMask) return
+  beginStroke()
+  state.ditherMask.forEach((_, i) => setDots(i, 0))
+  commitStroke()
+}
 
 export function initControls() {
   $('pal').onclick = (e) => {
@@ -63,6 +71,12 @@ export function initControls() {
   all('#tabs button').forEach(
     (b) =>
       (b.onclick = () => {
+        // on phones, tapping the open tab again folds the panel away
+        const again = b.classList.contains('on')
+        document.body.classList.toggle(
+          'sheet-closed',
+          again && !document.body.classList.contains('sheet-closed'),
+        )
         all('#tabs button').forEach((x) => x.classList.toggle('on', x === b))
         all('.page').forEach((p) => (p.hidden = p.id !== `p-${b.dataset.p}`))
       }),
@@ -90,15 +104,11 @@ export function initControls() {
   $('dAdd').onclick = () => useDotsBrush(true)
   $('dDel').onclick = () => useDotsBrush(false)
   $('dClear').onclick = () => {
-    state.ditherMask?.fill(0)
+    clearDotAreas()
     redither()
   }
   showSliderValue('dsize')
   $('dsize').oninput = () => showSliderValue('dsize')
-  $('dith').oninput = () => {
-    state.settings.dither = +$('dith').checked
-    applyFinish()
-  }
   $('pattern').oninput = () => {
     state.settings.pattern = $('pattern').value
     applyFinish()
@@ -111,10 +121,10 @@ export function initControls() {
     state.settings.ditherColor = $('dcolor').value
     applyFinish()
   }
-  // the three quick finishes
+  // the three kinds of shading
   $('fSolid').onclick = () => {
     state.settings.dither = 0
-    state.ditherMask?.fill(0)
+    clearDotAreas()
     applyFinish()
   }
   $('fArt').onclick = () => {
@@ -164,7 +174,7 @@ export function initControls() {
     ;(e.target as HTMLInputElement).value = ''
   }
   $('polish').onclick = () => {
-    state.currentStroke = new Map()
+    beginStroke()
     for (const [i, color] of findLonePixels()) setPixel(i, color)
     commitStroke()
     paint()

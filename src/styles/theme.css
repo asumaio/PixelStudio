@@ -57,6 +57,75 @@ button.on {
   color: #1b0710;
   border-color: var(--line);
 }
+#voteLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  margin-right: 8px;
+  color: var(--a2);
+  border: 2px solid var(--a2);
+  text-decoration: none;
+}
+#voteLink:hover,
+#voteLink:focus-visible {
+  background: var(--a2);
+  color: #06231a;
+}
+#coffee {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  color: #3b2415;
+  background: #d9a566;
+  border: 3px solid #3b2415;
+  box-shadow: inset 0 0 0 2px #f3cd92;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#coffee:hover,
+#coffee:focus-visible {
+  background: #ffe08a;
+}
+#coffee svg {
+  width: 24px;
+  height: 24px;
+  stroke: none;
+  /* the steam sits above the mug: lift the drawing so the mug itself is centred */
+  transform: translateY(-3px);
+}
+/* stepped, so that the smoke moves a pixel at a time like the rest of the drawing */
+#coffee .steam {
+  animation: steam 1.8s steps(4, end) infinite;
+}
+#coffee .steam.late {
+  animation-delay: -0.9s;
+}
+@keyframes steam {
+  from {
+    opacity: 0;
+    transform: translate(0, 1px);
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+  to {
+    opacity: 0;
+    transform: translate(0, -3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #coffee .steam {
+    animation: none;
+  }
+}
 button.go {
   background: var(--a2);
   color: #06231a;
@@ -113,7 +182,7 @@ svg {
   background: repeating-conic-gradient(#171526 0 25%, #1b1930 0 50%) 0 / 16px 16px;
 }
 #tabs {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 #tabs button {
   box-shadow: none;
@@ -128,8 +197,10 @@ svg {
 }
 #steps {
   display: flex;
+  flex: none;
   gap: 6px;
   margin-left: 8px;
+  white-space: nowrap;
 }
 #steps span {
   padding: 3px 9px;
@@ -141,7 +212,17 @@ svg {
   background: var(--a2);
   color: #06231a;
 }
-@media (max-width: 1100px) {
+/* narrower windows: the game list gives way first, then the coffee button keeps only its mug */
+header #game {
+  flex: 0 1 235px;
+  min-width: 70px;
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  #coffee span {
+    display: none;
+  }
+}
+@media (max-width: 1320px) {
   #steps {
     display: none;
   }
@@ -190,15 +271,6 @@ kbd {
 }
 #keys td {
   padding: 2px 12px 2px 0;
-}
-@media (max-width: 820px) {
-  #rail {
-    display: flex;
-    overflow-x: auto;
-  }
-  #rail button {
-    min-width: 56px;
-  }
 }
 #opts button {
   padding: 3px 8px;

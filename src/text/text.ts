@@ -1,6 +1,6 @@
 /** The text tool: straight or around a circle. */
 
-import { commitStroke, inside, setPixel } from '../editor/history'
+import { beginStroke, commitStroke, inside, setPixel } from '../editor/history'
 import { setTool } from '../editor/toolbar'
 import { draw, paint } from '../editor/view'
 import { state } from '../state'
@@ -147,7 +147,7 @@ export function openText() {
 }
 
 export function applyText() {
-  state.currentStroke = new Map()
+  beginStroke()
   for (const i of textPixels()) setPixel(i, state.currentColor)
   commitStroke()
   setTool('pan')

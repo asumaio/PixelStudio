@@ -12,6 +12,11 @@ import type { Cell, Conversion, SavedStyle, Snapshot, SourceImage } from './type
 
 /** pixel -> colour (undefined = no edit), one undo step */
 export type Changes = Map<number, number | undefined>
+/** One undo step: the previous value of every pixel and dot area it changed. */
+export interface Step {
+  pixels: Changes
+  dots: Map<number, number>
+}
 
 export const state = {
   // palette
@@ -29,7 +34,6 @@ export const state = {
   autoNeedsFilters: false,
   myStyles: (store.get('styles') || []) as SavedStyle[],
   /** dithering chosen by the person; without a choice the style's applies */
-  chosenFinish: null as Pick<Settings, 'dither' | 'pattern' | 'ditherStrength'> | null,
 
   // images
   originalImage: null as SourceImage | null,
@@ -55,9 +59,9 @@ export const state = {
   // hand editing
   /** colour painted by hand, on top of `rendered` */
   edits: new Map<number, number>(),
-  undoStack: [] as Changes[],
-  redoStack: [] as Changes[],
-  currentStroke: null as Changes | null,
+  undoStack: [] as Step[],
+  redoStack: [] as Step[],
+  currentStroke: null as Step | null,
   /** per pixel: 0 follows the switch, 1 always dotted, 2 never dotted */
   ditherMask: null as Uint8Array | null,
   cropPast: [] as Snapshot[],

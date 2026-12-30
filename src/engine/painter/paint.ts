@@ -2,14 +2,16 @@
 
 import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
-import { downscaleByBlocks } from '../image/downscale'
-import type { EngineOptions, Pixels, Rgb } from '../types'
+import { filterImage } from '../parallel/pool'
+import { shadeWithMixes } from '../shading/mix'
+import { shadeWithPatterns } from '../shading/shade'
+import type { EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
 import { dotTransitions, plainShading, restorePixelGrid } from './finish'
 import { choosePaints } from './paints'
-import { sharpenTransitions, smoothTexture } from './smooth'
+import { sharpenTransitions } from './smooth'
 import { absorbSmallZones, assignZones, findZoneColors, tidyZoneEdges } from './zones'
 
-export function paintByZones(
+export async function paintByZones(
   data: Pixels,
   width: number,
   height: number,
@@ -21,7 +23,10 @@ export function paintByZones(
   const lab = rgb.map((c) => rgbToLab(...c))
   const match = createColorMatcher(options)
   const { isPixelArt } = options
-  const source = scale > 1 ? downscaleByBlocks(data, width, height, scale) : data
+  const source =
+    scale > 1
+      ? await filterImage<Pixels>({ filter: 'downscale', data, width, height, scale })
+      : data
 
   let pixels: Float32Array = new Float32Array(count * 3)
   const opaque = new Uint8Array(count)
@@ -36,7 +41,9 @@ export function paintByZones(
     const image = { width, height, opaque }
     pixels = sharpenTransitions(pixels, image, scale > 1 ? 1 : 2)
     const passes = options.smoothing ? 1 + 2 * options.smoothing : 0
-    pixels = smoothTexture(pixels, image, passes)
+    for (let pass = 0; pass < passes; pass++) {
+      pixels = await filterImage({ filter: 'smooth', data: pixels, opaque, width, height })
+    }
   }
 
   const zoneColors = findZoneColors(pixels, opaque, count, options)
@@ -75,7 +82,43 @@ export function paintByZones(
   let shading = null
   if (options.shade) {
     shading = plainShading(indices)
-    if (!isPixelArt) dotTransitions(shading, indices, lab, width, height)
+    if (!isPixelArt) {
+      addShadingDots(shading, source, indices, lab, rgb, options, width, height)
+      dotTransitions(shading, indices, lab, width, height)
+    }
   }
   return { indices, source, width, height, shading }
+}
+
+// Artist shading on top of the zones: dots where the picture is between the zone's colour and
+// another one. Mixes without the zone's colour are left out, so that flat areas stay clean.
+function addShadingDots(
+  shading: Shading,
+  source: Pixels,
+  indices: Indices,
+  lab: Lab[],
+  rgb: Rgb[],
+  options: EngineOptions,
+  width: number,
+  height: number,
+) {
+  const full =
+    options.pattern === 'mix'
+      ? shadeWithMixes(source, indices, new Uint8Array(indices.length), rgb, options)
+      : shadeWithPatterns(source, indices, null, lab, rgb, options, width, height)
+  for (let i = 0; i < indices.length; i++) {
+    const own = indices[i]
+    const mixesOwn = full.primary[i] === own || full.secondary[i] === own
+    if (own < 0 || !full.level[i] || !mixesOwn || looksLikeSkin(lab[own])) continue
+    shading.primary[i] = full.primary[i]
+    shading.secondary[i] = full.secondary[i]
+    shading.level[i] = full.level[i]
+  }
+}
+
+// light warm colours: dots on a face look like a rash
+function looksLikeSkin([lightness, a, b]: Lab) {
+  const chroma = Math.hypot(a, b)
+  const hue = (Math.atan2(b, a) * 180) / Math.PI
+  return lightness > 0.72 && chroma > 0.02 && chroma < 0.13 && hue > 20 && hue < 85
 }

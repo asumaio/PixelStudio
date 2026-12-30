@@ -200,7 +200,10 @@ export function fit() {
   const size = view.getBoundingClientRect()
   state.zoom = Math.max(
     0.02,
-    Math.min((size.width - 40) / state.artWidth, (size.height - 120) / state.artHeight),
+    Math.min(
+      (size.width - 40) / state.artWidth,
+      (size.height - Math.min(120, size.height * 0.25)) / state.artHeight,
+    ),
   )
   state.panX = (size.width - state.artWidth * state.zoom) / 2
   state.panY = (size.height - state.artHeight * state.zoom) / 2

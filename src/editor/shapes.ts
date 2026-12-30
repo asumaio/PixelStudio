@@ -4,7 +4,7 @@ import { redither } from '../dither/apply'
 import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'
-import { inside, setPixel } from './history'
+import { inside, setDots, setPixel } from './history'
 import { colorAt } from './view'
 
 // adds the pixels of a square brush centred on x, y
@@ -62,25 +62,34 @@ export function shapePixels(a: Cell, b: Cell) {
   return pixels
 }
 
-// bucket fill from pixel `start`
-export function floodFill(start: number, color: number) {
+// The pixels with the colour of `start`: the connected area, or every one when "whole image" is on.
+export function sameColorPixels(start: number) {
   const from = colorAt(start)
-  if (from === color) return
+  const count = state.artWidth * state.artHeight
+  const found: number[] = []
   if (state.wholeImage) {
-    for (let i = 0; i < state.artWidth * state.artHeight; i++)
-      if (colorAt(i) === from) setPixel(i, color)
-    return
+    for (let i = 0; i < count; i++) if (colorAt(i) === from) found.push(i)
+    return found
   }
+  const seen = new Uint8Array(count)
   const stack = [start]
   while (stack.length) {
     const i = stack.pop()
-    if (colorAt(i) !== from) continue
-    setPixel(i, color)
+    if (seen[i] || colorAt(i) !== from) continue
+    seen[i] = 1
+    found.push(i)
     if (i % state.artWidth) stack.push(i - 1)
     if (i % state.artWidth < state.artWidth - 1) stack.push(i + 1)
     if (i >= state.artWidth) stack.push(i - state.artWidth)
-    if (i < state.artWidth * (state.artHeight - 1)) stack.push(i + state.artWidth)
+    if (i < count - state.artWidth) stack.push(i + state.artWidth)
   }
+  return found
+}
+
+// bucket fill from pixel `start`
+export function floodFill(start: number, color: number) {
+  if (colorAt(start) === color) return
+  for (const i of sameColorPixels(start)) setPixel(i, color)
 }
 
 // pencil or eraser from a to b
@@ -109,7 +118,7 @@ export function brushDots(a: Cell, b: Cell) {
     for (let y = Math.max(0, Math.floor(cy - radius)); y <= yEnd; y++) {
       for (let x = Math.max(0, Math.floor(cx - radius)); x <= xEnd; x++) {
         if ((x - cx) ** 2 + (y - cy) ** 2 <= radius * radius) {
-          state.ditherMask[y * state.artWidth + x] = state.brushAddsDots ? 1 : 2
+          setDots(y * state.artWidth + x, state.brushAddsDots ? 1 : 2)
         }
       }
     }

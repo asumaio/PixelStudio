@@ -3,6 +3,8 @@
 // Fixed values of the conversion engine, found by trial and error on real images.
 // They are not user settings (those are in ../settings/data/styles.js).
 // After changing one, run `npm run test:output` to see which results it affects.
+import tuned from '../settings/tuned.json'
+
 export const TUNING = {
   // colour matching (color.js)
   match: {
@@ -11,6 +13,7 @@ export const TUNING = {
     warmVisibleChroma: 0.016, // ...and warm colours are noticed even sooner
     greyChroma: 0.012, // a paint below this looks grey
     greyingFactor: 5,
+    coldShadowPenalty: 0.006,
     warmToGreenPenalty: 0.006,
     oliveRedLimit: 0.002,
     hueSwapPenalty: 0.012,
@@ -55,6 +58,14 @@ export const TUNING = {
     minPatternWidth: 6, // narrower zones stay solid
   },
 
+  // true colour mix (shading/mix.ts)
+  mix: {
+    maxContrast: 0.07, // two colours further apart than this never share a pattern
+    contrastPenalty: 0.25, // the more they differ, the more the dots show
+    patternPenalty: 0.0001, // a solid colour wins when it is about as close
+    hueContrast: 3,
+  },
+
   // per-pixel detail pass (detail.js)
   detail: {
     lightnessWeight: 1,
@@ -86,4 +97,10 @@ export const TUNING = {
     replacementLimit: 0.06,
     innerLineShare: 0.8,
   },
+}
+
+// engine constants the community vote chose over the ones above (see vote/evolve.js)
+for (const [key, value] of Object.entries(tuned.tuning)) {
+  const [section, name] = key.split('.')
+  ;(TUNING as any)[section][name] = value
 }

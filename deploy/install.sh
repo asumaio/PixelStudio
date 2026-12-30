@@ -24,6 +24,7 @@ systemctl daemon-reload
 
 /usr/local/sbin/pixelstudio-update
 systemctl enable --now pixelstudio.service pixelstudio-update.timer
+systemctl restart pixelstudio.service # a service already running keeps its old settings
 
 install -m 644 "$APP/deploy/Caddyfile" "/etc/caddy/sites/$DOMAIN.caddy"
 caddy validate --config /etc/caddy/Caddyfile

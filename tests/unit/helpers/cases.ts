@@ -66,5 +66,7 @@ export const CASES: Case[] = [
   make('small drawing auto stroke', 'drawing', { autoStroke: 1, cleanStray: 2 }, 4, 96),
   make('night scene', 'night', { openShadows: 8, smoothing: 3, flatBackground: 1 }),
   make('large single scale', 'photo', { evenAreas: 8, shade: false }, 1, 140),
+  make('checkerboard drawing', 'drawing', { mode: 'mosaic' }, 4, 96),
+  make('painted with colour mix', 'drawing', { paintZones: 1, pattern: 'mix' }),
   make('faithful', 'photo', { evenAreas: 0, smoothing: 0, cleanStray: 0, softColors: 1 }),
 ]

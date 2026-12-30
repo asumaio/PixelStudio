@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { convertImage } from '../../src/engine/convert'
+import { shadeWithMixes } from '../../src/engine/shading/mix'
+import type { Rgb } from '../../src/engine/types'
 import { CASES, PALETTE } from './helpers/cases'
 import { makeImage } from './helpers/images'
 
@@ -17,9 +19,9 @@ const hash = (data: ArrayBufferView | undefined | null) =>
  * converted: if that was intended, check the result and run `npm test -- -u`.
  */
 describe('convertImage', () => {
-  it.each(CASES)('$name', ({ scene, width, height, scale, options }) => {
+  it.each(CASES)('$name', async ({ scene, width, height, scale, options }) => {
     const pixels = makeImage(scene, width * scale, height * scale)
-    const result = convertImage({
+    const result = await convertImage({
       pixels,
       width,
       height,
@@ -36,5 +38,31 @@ describe('convertImage', () => {
       source: hash(result.source),
     }
     expect(actual).toMatchSnapshot()
+  })
+})
+
+describe('true colour mix', () => {
+  const black: Rgb = [0, 0, 0]
+  const white: Rgb = [255, 255, 255]
+  const grey: Rgb = [100, 100, 100]
+  const lightGrey: Rgb = [160, 160, 160]
+  const shade = (colour: Rgb, palette: Rgb[]) => {
+    const source = new Uint8ClampedArray([...colour, 255])
+    const options = { lightnessWeight: 0.7, chromaWeight: 2, softColors: 0, shadeStrength: 1 }
+    return shadeWithMixes(source, new Int16Array([0]), new Uint8Array(1), palette, options as never)
+  }
+
+  it('uses a solid colour when the palette has it', () => {
+    expect(shade(grey, [grey, lightGrey]).level[0]).toBe(0)
+  })
+
+  it('mixes two close colours to get the one in between', () => {
+    const shading = shade([132, 132, 132], [grey, lightGrey])
+    expect(shading.level[0]).toBeGreaterThan(0)
+    expect([shading.primary[0], shading.secondary[0]].sort()).toEqual([0, 1])
+  })
+
+  it('never dots black into white', () => {
+    expect(shade([180, 180, 180], [black, white]).level[0]).toBe(0)
   })
 })

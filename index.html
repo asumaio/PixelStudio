@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Pixel Studio</title>
     <meta
       name="description"
@@ -26,11 +26,46 @@
       </div>
       <span class="sp"></span>
       <select id="game" title="Game / palette"></select>
-      <button type="button" id="open" data-i="image">Image</button>
+      <button type="button" id="open" data-i="image" title="Open an image">Image</button>
       <button type="button" id="openP" data-i="folder" title="Open a saved project">Project</button>
       <span class="sp"></span>
-      <button type="button" id="saveP" data-i="disk" disabled>Save</button>
-      <button type="button" id="export" class="go" data-i="download" disabled>Export</button>
+      <a id="voteLink" href="vote/" title="Help tune the converter: pick the better picture">Vote</a>
+      <a
+        id="coffee"
+        href="https://ko-fi.com/asumaio"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Support me on Ko-fi"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <!-- steam: two wisps, each drifting up on its own beat -->
+          <g class="steam">
+            <rect x="5" y="2" width="1" height="2" fill="#7a4f2c" />
+            <rect x="6" y="4" width="1" height="1" fill="#7a4f2c" />
+          </g>
+          <g class="steam late">
+            <rect x="9" y="3" width="1" height="2" fill="#7a4f2c" />
+          </g>
+          <rect x="1" y="5" width="12" height="10" fill="#1b1230" />
+          <rect x="12" y="6" width="4" height="7" fill="#1b1230" />
+          <rect x="13" y="8" width="1" height="3" fill="#8d5f3a" />
+          <rect x="2" y="6" width="10" height="8" fill="#f4f6fb" />
+          <rect x="2" y="6" width="1" height="8" fill="#ffffff" />
+          <rect x="10" y="6" width="2" height="8" fill="#c3c9da" />
+          <rect x="12" y="7" width="3" height="1" fill="#f4f6fb" />
+          <rect x="14" y="8" width="1" height="3" fill="#f4f6fb" />
+          <rect x="12" y="11" width="3" height="1" fill="#c3c9da" />
+          <rect x="4" y="8" width="2" height="1" fill="#ff5d73" />
+          <rect x="8" y="8" width="2" height="1" fill="#ff5d73" />
+          <rect x="4" y="9" width="6" height="1" fill="#ff5d73" />
+          <rect x="5" y="10" width="4" height="1" fill="#d8232a" />
+          <rect x="6" y="11" width="2" height="1" fill="#d8232a" />
+          <rect x="4" y="8" width="1" height="1" fill="#ff9ecb" />
+        </svg>
+        <span>buy me a coffee</span>
+      </a>
+      <button type="button" id="saveP" data-i="disk" title="Save project" disabled>Save</button>
+      <button type="button" id="export" class="go" data-i="download" title="Export" disabled>Export</button>
       <input type="file" id="file" accept="image/*,.svg" hidden />
       <input type="file" id="pfile" accept=".json" hidden />
     </header>
@@ -40,7 +75,7 @@
       <button type="button" data-t="pen" title="Pencil"></button>
       <button type="button" data-t="erase" title="Eraser"></button>
       <button type="button" data-t="fill" title="Fill"></button>
-      <button type="button" data-t="wand" title="Wand: erase an area of one colour"></button>
+      <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
       <button type="button" data-t="pick" title="Eyedropper"></button>
       <button type="button" data-t="select" title="Rectangle select"></button>
       <button type="button" data-t="lasso" title="Freehand select"></button>
@@ -59,10 +94,11 @@
     <main id="stage">
       <canvas id="view"></canvas>
       <div id="drop">
-        <span data-i="upload"></span><b>Drop an image here</b>
+        <span data-i="upload"></span><b class="mouse-only">Drop an image here</b><b class="touch-only">Open an image</b>
         <div id="dropmsg">
-          or click to choose · Ctrl+V to paste<br />PNG, JPG, WebP, SVG · nothing leaves your
-          computer
+          <span class="mouse-only">or click to choose · Ctrl+V to paste</span
+          ><span class="touch-only">tap to choose a picture</span><br />PNG, JPG, WebP, SVG · nothing leaves your
+          <span class="mouse-only">computer</span><span class="touch-only">phone</span>
         </div>
         <button type="button" id="resume" hidden>Resume last work</button>
       </div>
@@ -98,83 +134,103 @@
 
     <aside id="panel">
       <div id="tabs">
-        <button type="button" data-p="styles" data-i="sparkle" class="on">Styles</button>
-        <button type="button" data-p="tune" data-i="sliders">Adjust</button>
-        <button type="button" data-p="dith" data-i="grid">Dots</button>
+        <button type="button" data-p="convert" data-i="sparkle" class="on">Convert</button>
         <button type="button" data-p="colors" data-i="palette">Colours</button>
         <button type="button" data-p="plan" data-i="clock">Plan</button>
       </div>
 
-      <div class="page" id="p-styles">
+      <div class="page" id="p-convert">
         <h2>Size</h2>
-        <div class="row">
+        <div class="row segments" id="sizes">
+          <button type="button" data-px="128">128</button
+          ><button type="button" data-px="256">256</button
+          ><button type="button" data-px="500">500</button
+          ><button type="button" data-f="1">Original</button>
+        </div>
+        <div class="row" style="margin-top: 6px">
           <input type="number" id="w" min="8" max="4000" value="256" style="width: 84px" />×
           <b id="hh">–</b> px
         </div>
-        <div class="row" style="margin-top: 6px" id="sizes">
-          <button type="button" data-f="1">Original</button><button type="button" data-f="2">½</button
-          ><button type="button" data-f="4">¼</button><button type="button" data-px="64">64</button
-          ><button type="button" data-px="128">128</button><button type="button" data-px="256">256</button
-          ><button type="button" data-px="512">512</button>
+        <p class="hint" id="sizeInfo"></p>
+
+        <div class="heading">
+          <h2>Method</h2>
+          <button type="button" id="autoStyle" data-i="sparkle" title="Pick the method and preset from the image">
+            Automatic
+          </button>
         </div>
-        <h2>Finish</h2>
-        <div class="row">
-          <button type="button" id="fSolid" class="on">Solid colours</button
-          ><button type="button" id="fArt" title="Dots only in shadows and where the palette lacks the colour">
-            Artist shading</button
-          ><button type="button" id="fDots" title="Automatic dithering over the whole image">Dithering</button>
-        </div>
-        <h2>Styles (with your image)</h2>
-        <div class="cards" id="presets"></div>
-        <h2>My styles</h2>
-        <div class="cards" id="mine"></div>
-        <div class="row" style="margin-top: 8px">
-          <button type="button" id="saveStyle" data-i="plus">Save current</button>
-          <button type="button" id="expStyle" data-i="download" title="Export my styles"></button>
-          <button type="button" id="impStyle" data-i="upload" title="Import styles"></button>
+        <div class="cards" id="methods"></div>
+
+        <h2>Preset</h2>
+        <div class="row segments wrap">
+          <select id="preset" title="Preset"></select>
+          <button type="button" id="saveStyle" data-i="plus" title="Save current as a preset"></button>
+          <button type="button" id="delStyle" data-i="trash" title="Delete this preset" hidden></button>
+          <button type="button" id="expStyle" data-i="download" title="Export my presets"></button>
+          <button type="button" id="impStyle" data-i="upload" title="Import presets"></button>
           <input type="file" id="sfile" accept=".json" hidden />
         </div>
-      </div>
-
-      <div class="page" id="p-tune" hidden></div>
-
-      <div class="page" id="p-dith" hidden>
-        <label class="chk"><input type="checkbox" id="dith" /> Dither the whole image</label>
-        <label
-          >Pattern<select id="pattern" style="width: 100%">
-            <option value="artist">Artist: checker in shadows</option>
-            <option value="bands">Artist: flat bands, dots only on transitions</option>
-            <option value="hatch">Artist: diagonal hatching</option>
-            <option value="bayer4">Soft (4×4)</option>
-            <option value="bayer2">Retro (2×2)</option>
-            <option value="bayer8">Very soft (8×8)</option>
-            <option value="checker">Checker</option>
-            <option value="lines">Lines</option>
-            <option value="noise">Random grain</option>
-            <option value="floyd">Floyd-Steinberg diffusion</option>
-            <option value="atkinson">Atkinson diffusion</option>
-          </select></label
-        >
-        <label
-          >Dot colour<select id="dcolor" style="width: 100%">
-            <option value="auto">Automatic</option>
-            <option value="sel">The colour I have selected</option>
-          </select></label
-        >
-        <label
-          >Strength <b></b><input type="range" id="dstr" min="20" max="200" value="100"
-        /></label>
-        <h2>Only in some areas</h2>
-        <p style="color: var(--d)">Paint over the image. Works even with the switch off.</p>
-        <div class="row">
-          <button type="button" id="dAdd" data-i="plus">Add dots</button
-          ><button type="button" id="dDel" data-i="eraser">Remove dots</button>
+        <div class="row segments wrap" id="presetActions" style="margin-top: 6px" hidden>
+          <button type="button" id="resetStyle"></button>
+          <button type="button" id="savePreset">Save as preset</button>
         </div>
-        <label>Brush <b></b><input type="range" id="dsize" min="2" max="80" value="16" /></label>
-        <div class="row" style="margin-top: 8px">
-          <button type="button" id="dClear" data-i="trash">Clear areas</button>
+
+        <h2 id="shadingTitle">Shading</h2>
+        <div class="row segments">
+          <button type="button" id="fSolid" class="on">None</button
+          ><button type="button" id="fArt">Soft dots</button
+          ><button type="button" id="fDots">Dithering</button>
         </div>
-        <p style="color: var(--d)">Pink: dotted area. Blue: area without dots.</p>
+        <p class="hint" id="shadingHint"></p>
+        <div id="dotOptions">
+          <label
+            >Pattern<select id="pattern" style="width: 100%">
+              <optgroup label="Soft dots">
+                <option value="artist">Checker in shadows</option>
+                <option value="mix">True colour mix</option>
+                <option value="bands">Flat bands, dots only on transitions</option>
+                <option value="hatch">Diagonal hatching</option>
+              </optgroup>
+              <optgroup label="Dithering">
+                <option value="bayer4">Soft (4×4)</option>
+                <option value="bayer2">Retro (2×2)</option>
+                <option value="bayer8">Very soft (8×8)</option>
+                <option value="checker">Checker</option>
+                <option value="lines">Lines</option>
+                <option value="noise">Random grain</option>
+                <option value="floyd">Floyd-Steinberg diffusion</option>
+                <option value="atkinson">Atkinson diffusion</option>
+              </optgroup>
+            </select></label
+          >
+          <label
+            >Strength <b></b><input type="range" id="dstr" min="20" max="200" value="100" /><small
+              >How many dots appear.</small
+            ></label
+          >
+          <label
+            ><span id="dcolorName">Dot colour</span><select id="dcolor" style="width: 100%">
+              <option value="auto">Automatic</option>
+              <option value="sel">The colour I have selected</option>
+            </select></label
+          >
+        </div>
+
+        <div id="fine"></div>
+
+        <details class="fold">
+          <summary>Dots in some areas only</summary>
+          <p class="hint">Paint over the image. Works with any shading.</p>
+          <div class="row">
+            <button type="button" id="dAdd" data-i="plus">Add dots</button
+            ><button type="button" id="dDel" data-i="eraser">Remove dots</button>
+          </div>
+          <label>Brush <b></b><input type="range" id="dsize" min="2" max="80" value="16" /></label>
+          <div class="row" style="margin-top: 8px">
+            <button type="button" id="dClear" data-i="trash">Clear areas</button>
+          </div>
+          <p class="hint">Pink: dotted area. Blue: area without dots.</p>
+        </details>
       </div>
 
       <div class="page" id="p-colors" hidden>
@@ -231,7 +287,7 @@
     <dialog id="keys">
       <h2>Shortcuts</h2>
       <table id="keyTable"></table>
-      <form method="dialog"><button type="button">Close</button></form>
+      <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
     <dialog id="exports">
@@ -249,7 +305,7 @@
       <button type="button" id="xPng" data-i="image">Transparent PNG</button>
       <button type="button" id="xGuide" data-i="grid">Painting guide (grid and numbers)</button>
       <button type="button" id="xCsv" data-i="palette">Colour list (CSV)</button>
-      <form method="dialog"><button type="button">Close</button></form>
+      <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
     <script type="module" src="/src/main.ts"></script>

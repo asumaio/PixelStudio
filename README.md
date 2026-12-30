@@ -3,10 +3,10 @@
 <p align="center">Turn images into ready-to-paint pixel art for <b>wplace</b>, <b>bplace</b>, <b>PixelCanvas</b> and <b>PixelPlanet</b>.<br>
 It runs entirely in your browser: your images are never uploaded.</p>
 
-<p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b></p>
+<p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b> · <a href="https://ko-fi.com/asumaio">Buy me a coffee</a></p>
 
 <p align="center">
-  <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="docs/wiki/README.md">Wiki</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 ![The Pixel Studio interface](docs/img/studio.png)
@@ -15,13 +15,19 @@ It runs entirely in your browser: your images are never uploaded.</p>
 
 Most converters either snap every pixel to the nearest colour, which muddies outlines, or dither everything, which looks like noise. Pixel Studio aims for something closer to hand-made work: solid colours, clean outlines, dots only where a shadow or a gradient needs them, and tools to fix by hand whatever is left.
 
+## Community vote
+
+[studio.asuma.site/vote](https://studio.asuma.site/vote/) shows two conversions of the same picture
+and asks which is better. The votes show which settings people prefer, and the presets are tuned
+from them. How it works and how to add pictures: [Community vote](docs/wiki/vote.md).
+
 ## Examples
 
-All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and finishes on each image, which is the way to use the app.
+All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and shading on each image, which is the way to use the app.
 
 ### Character with a transparent background
 
-`Anime` style · 320 px wide · dress lightened twice with a [lasso selection](#edit-only-one-area). The dress has two navy blues that fall on the same palette colour; lightening only the dress brings its shadows back without washing out the apron.
+`Checkerboard` style · 320 px wide · saturation 110, brightness 106. Pairs of palette colours in dot patterns give the hair and skin tones that no single colour has.
 
 ![Anime character: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/anime.png)
 
@@ -33,7 +39,7 @@ All with the wplace palette. The two alternatives get the same size and the same
 
 ### Woodblock print
 
-`Drawing` style · 440 px wide · brightness 110. The sky stays clean and the foam stays white.
+`Checkerboard` style · 440 px wide · saturation 110, brightness 106. Dot patterns give the soft cream of the sky.
 
 ![The Great Wave: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/wave.png)
 
@@ -55,47 +61,54 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 1. **Open** an image: drag it in, click the drop area or press `Ctrl+V` (PNG, JPG, WebP or SVG).
 2. Choose the **game** at the top and the **width** in pixels.
-3. Pick a **style**, then a **finish**.
+3. Pick a **method** and a **preset**, then the **shading**.
 4. **Touch up** what needs it.
 5. **Export** the PNG or the painting guide.
 
 ## Guide
 
-### Styles
+The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
 
-Every card previews the style on your own image. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
+The **Convert** tab goes from the big choice to the small ones.
 
-![One character in the Anime, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
+### 1. Size
 
-| Style                                                                    | Good for                                         |
-| ------------------------------------------------------------------------ | ------------------------------------------------ |
-| Flag / logo                                                              | flags, emblems, flat vector art                  |
-| Drawing, Anime                                                           | line art and characters with outlines            |
-| Photo, Portrait                                                          | photographs; Portrait keeps skin softer          |
-| Faithful (no filters)                                                    | when the other styles lose detail you care about |
-| Pop poster, Black and white, 2-tone stencil, Retro 8-bit, Dithered photo | a particular look                                |
-| Sticker                                                                  | removes the background and adds a border         |
+The width in pixels. It matters more than any other setting: small art loses faces and text.
 
-Save your own combination with **Save current**, and export or import your styles as a file.
+### 2. Method and preset
 
-### Finish
+The **method** is how the image is converted. Each card previews it on your own image. **Automatic** picks a method and a preset from what the image looks like, but it is only a starting point: try them.
 
-- **Solid colours:** no dots at all.
-- **Artist shading:** dots only in shadows and where the palette lacks a colour.
-- **Dithering:** automatic dithering over the whole image.
+| Method       | What it does                                    | Presets                                                                                             |
+| ------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Painted      | fills whole areas with one colour, like by hand | Anime, Drawing, Sticker                                                                             |
+| Smooth       | keeps gradients and texture                     | Photo, Portrait, Faithful, Pop poster, Black and white, 2-tone stencil, Dithered photo, Retro 8-bit |
+| Checkerboard | mixes two colours in dot patterns               | Checkerboard                                                                                        |
+| Flat         | few flat colours and thin outlines              | Flag / logo                                                                                         |
 
-`Drawing`, `Anime` and `Sticker` paint by zones, so artist shading adds very few dots there. For shaded gradients use `Photo` or `Portrait`, or select an area and press **Add dots**.
+A **preset** is a set of values for the shading and the fine-tuning below it.
 
-The **Dots** tab has more patterns (checker, hatching, flat bands, Bayer, Floyd-Steinberg, Atkinson), the strength, the dot colour, and a brush to **add or remove dots only where you paint**.
+![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit presets](docs/img/styles.png)
 
-### Adjust
+`Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas.
 
-The **Adjust** tab changes how the image is read before colours are chosen:
+When you change a value the preset reads **Custom**, the changed values get a dot, and **Reset** takes them back. **Save as preset** keeps your own, under its method; presets can be exported and imported as a file.
 
-- **Cleaner:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Clean stroke_.
-- **More detail:** _Enhance details_, _Enhance outlines_, _Fine lines_.
-- **Light and colour:** _Brightness_, _Contrast_, _Saturation_, _Open shadows_, _Soft colours_ (skin), _Black and white_.
-- **Background:** remove it, make it a single colour, or add a sticker border.
+### 3. Shading
+
+- **None:** solid colours only, the easiest to paint.
+- **Soft dots:** dot patterns where one colour turns into another. Skin stays smooth with the Painted method.
+- **Dithering:** dots over the whole image.
+
+With dots on you can choose the pattern, the strength and the dot colour. **Dots in some areas only** has a brush to add or remove dots just where you paint.
+
+### Fine-tune
+
+Three groups, closed by default. They show only the controls that change something with the current method:
+
+- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft colours_ (skin), _Open shadows_, _Black and white_.
+- **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_.
+- **Background and border:** remove the background, make it a single colour, or add a sticker border.
 
 For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Smooth textures_ and _Clean stray pixels_.
 
@@ -121,7 +134,7 @@ Here the lasso went around the cat, **Invert** selected everything else, and **B
 
 ### Draw on top
 
-Pencil, eraser, fill (optionally replacing a colour everywhere), wand, line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
+Pencil, eraser, fill (optionally replacing a colour everywhere), wand (selects an area of one colour), line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
 
 Press the compare button to slide between the original and the result, or hold `O` to see the original.
 
@@ -194,7 +207,7 @@ curl -fsSLO https://raw.githubusercontent.com/asumaio/PixelStudio/main/deploy/in
 sudo bash install.sh
 ```
 
-Follow updates with `journalctl -u pixelstudio-update`.
+Follow updates with `journalctl -u pixelstudio-update`. A push never changes the update script or the systemd units installed on the server; run `install.sh` again for that.
 
 ## Limits
 
@@ -211,5 +224,6 @@ Follow updates with `journalctl -u pixelstudio-update`.
   - [Wikipe-tan](https://commons.wikimedia.org/wiki/File:Wikipe-tan_full_length.png) by Kasuga, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Downscaled; the converted versions in `docs/img/` are shared under the same licence.
   - [The Great Wave off Kanagawa](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) and [Fine Wind, Clear Morning](https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg) by Katsushika Hokusai, public domain.
   - [Tournée du Chat Noir](https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile-Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_de_Rodolphe_Salis_(Tour_of_Rodolphe_Salis%27_Chat_Noir)_-_Google_Art_Project.jpg) by Théophile Steinlen, public domain. Margins cropped.
+- Pictures in the community vote: public domain, CC0 or Creative Commons. Author, licence and source of each are in [`vote/images.json`](vote/images.json); converted versions of CC BY-SA pictures are shared under the same licence.
 
 Not affiliated with wplace, bplace, PixelCanvas or PixelPlanet.

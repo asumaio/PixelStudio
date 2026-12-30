@@ -2,8 +2,9 @@
 
 import { rgbToLab } from './color/space'
 import { convertFlatImage } from './flat/convert'
-import { downscaleByBlocks } from './image/downscale'
+import { paintMosaic } from './mosaic/paint'
 import { paintByZones } from './painter/paint'
+import { filterImage } from './parallel/pool'
 import { convertWithFilters } from './pipeline/filters'
 import { shadeWithPatterns } from './shading/shade'
 import type { ConvertResult, EngineOptions, Indices, Pixels, Rgb, Shading } from './types'
@@ -21,7 +22,7 @@ import type { ConvertResult, EngineOptions, Indices, Pixels, Rgb, Shading } from
 //   shading      { primary, secondary, level } dot patterns of "artist" shading, or null
 //   blendColor   second colour that dithering may mix into each pixel (-1 none, -2 stroke)
 //   blendAmount  how much of it, 0..255
-export function convertImage({
+export async function convertImage({
   pixels,
   width,
   height,
@@ -35,7 +36,10 @@ export function convertImage({
   scale: number
   palette: Rgb[]
   options: EngineOptions
-}): ConvertResult {
+}): Promise<ConvertResult> {
+  if (options.mode === 'mosaic') {
+    return paintMosaic(pixels, width, height, scale, palette, options.shadeStrength || 1)
+  }
   if (options.paintZones) {
     return paintByZones(pixels, width, height, scale, palette, options)
   }
@@ -45,7 +49,7 @@ export function convertImage({
   return convertWithFilters(pixels, width, height, scale, palette, options)
 }
 
-function convertFlat(
+async function convertFlat(
   pixels: Pixels,
   width: number,
   height: number,
@@ -54,7 +58,10 @@ function convertFlat(
   options: EngineOptions,
 ) {
   const { indices, outlined } = convertFlatImage(pixels, width, height, scale, palette, options)
-  const source = scale > 1 ? downscaleByBlocks(pixels, width, height, scale) : pixels
+  const source =
+    scale > 1
+      ? await filterImage<Pixels>({ filter: 'downscale', data: pixels, width, height, scale })
+      : pixels
   let shading: any = null
   if (options.shade) {
     const lab = palette.map((c) => rgbToLab(...c))

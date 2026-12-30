@@ -1,5 +1,6 @@
 /** Types of the app (the engine's are in `engine/types.ts`). */
 import type { Indices, Pixels, Settings, Shading } from './engine/types'
+import type { Step } from './state'
 
 /** A position `[x, y]`. */
 export type Cell = [number, number]
@@ -73,8 +74,14 @@ export interface Snapshot {
   width: number
   edits: Map<number, number>
   ditherMask: Uint8Array | undefined
-  undoStack: Map<number, number | undefined>[]
-  redoStack: Map<number, number | undefined>[]
+  undoStack: Step[]
+  redoStack: Step[]
   settings: Settings
   styleId: string
 }
+
+/** How an image is converted, see conversionPath() in convert/job.ts. */
+export type ConversionPath = 'filter' | 'zones' | 'pixelArt' | 'flat' | 'mosaic'
+
+/** A way of converting an image, shown as a card. */
+export type Method = 'painted' | 'smooth' | 'mosaic' | 'flat'

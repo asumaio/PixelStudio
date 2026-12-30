@@ -31,16 +31,21 @@ export function renderToolOptions() {
   }
   if (['rect', 'oval'].includes(state.tool)) html += button('filled', state.filledShapes, 'Filled')
   if (['fill', 'wand'].includes(state.tool)) {
-    html += button('glob', state.wholeImage, 'Whole image (replace colour)')
+    const label =
+      state.tool === 'wand' ? 'Whole image (same colour)' : 'Whole image (replace colour)'
+    html += button('glob', state.wholeImage, label)
   }
   if (state.tool === 'dither') {
     html += button('oAdd', state.brushAddsDots, 'Add dots')
     html += button('oDel', !state.brushAddsDots, 'Remove dots')
   }
   if (state.tool === 'crop') {
-    html += `<span>Drag over the area to keep.</span><button type="button" id="uncrop">Restore original</button>`
+    html += '<span>Drag over the area to keep.</span>'
+    if (state.sourceImage !== state.originalImage) {
+      html += '<button type="button" id="uncrop">Restore original</button>'
+    }
   }
-  if (state.selection || state.tool === 'select' || state.tool === 'lasso')
+  if (state.selection || ['select', 'lasso', 'wand'].includes(state.tool))
     html += selectionOptions()
   bar.innerHTML = html
   bar.hidden = !html || !state.rendered

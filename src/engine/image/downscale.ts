@@ -1,50 +1,86 @@
 /** Downscaling that keeps the dominant colour of each block. */
 
-import { labDistance } from '../color/space'
 import type { Pixels } from '../types'
 
 // Downscales by an integer factor, keeping the dominant colour of each block instead of the average.
 export function downscaleByBlocks(data: Pixels, width: number, height: number, scale: number) {
   const result = new Uint8ClampedArray(width * height * 4)
   const sourceWidth = width * scale
-  const luma = (p: number) => 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
+  const block = new Uint8Array(scale * scale * 3) // the opaque colours of one block, reused
+  const luma = (p: number) => 0.3 * block[p] + 0.59 * block[p + 1] + 0.11 * block[p + 2]
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const block = []
+      let length = 0
       for (let j = 0; j < scale; j++) {
         for (let i = 0; i < scale; i++) {
           const p = ((y * scale + j) * sourceWidth + x * scale + i) * 4
-          if (data[p + 3] >= 128) block.push([data[p], data[p + 1], data[p + 2]])
+          if (data[p + 3] < 128) continue
+          block[length] = data[p]
+          block[length + 1] = data[p + 1]
+          block[length + 2] = data[p + 2]
+          length += 3
         }
       }
-      if (block.length < (scale * scale) / 2) continue
+      if (length / 3 < (scale * scale) / 2) continue
 
       // split the block into two colour clusters, starting from the darkest and lightest pixel
-      let a = block[0]
-      let b = block[0]
-      for (const p of block) {
-        if (luma(p) < luma(a)) a = p
-        if (luma(p) > luma(b)) b = p
+      let darkest = 0
+      let lightest = 0
+      for (let p = 0; p < length; p += 3) {
+        if (luma(p) < luma(darkest)) darkest = p
+        if (luma(p) > luma(lightest)) lightest = p
       }
+      let aR = block[darkest]
+      let aG = block[darkest + 1]
+      let aB = block[darkest + 2]
+      let bR = block[lightest]
+      let bG = block[lightest + 1]
+      let bB = block[lightest + 2]
       let countA = 0
       let countB = 0
       for (let pass = 0; pass < 3; pass++) {
-        const sumA = [0, 0, 0]
-        const sumB = [0, 0, 0]
+        let sumAR = 0
+        let sumAG = 0
+        let sumAB = 0
+        let sumBR = 0
+        let sumBG = 0
+        let sumBB = 0
         countA = countB = 0
-        for (const p of block) {
-          if (labDistance(p, a) <= labDistance(p, b)) {
+        for (let p = 0; p < length; p += 3) {
+          const r = block[p]
+          const g = block[p + 1]
+          const b = block[p + 2]
+          const toA = (r - aR) ** 2 + (g - aG) ** 2 + (b - aB) ** 2
+          const toB = (r - bR) ** 2 + (g - bG) ** 2 + (b - bB) ** 2
+          if (toA <= toB) {
             countA++
-            for (let c = 0; c < 3; c++) sumA[c] += p[c]
+            sumAR += r
+            sumAG += g
+            sumAB += b
           } else {
             countB++
-            for (let c = 0; c < 3; c++) sumB[c] += p[c]
+            sumBR += r
+            sumBG += g
+            sumBB += b
           }
         }
-        if (countA) a = sumA.map((v) => v / countA)
-        if (countB) b = sumB.map((v) => v / countB)
+        if (countA) {
+          aR = sumAR / countA
+          aG = sumAG / countA
+          aB = sumAB / countA
+        }
+        if (countB) {
+          bR = sumBR / countB
+          bG = sumBG / countB
+          bB = sumBB / countB
+        }
       }
-      result.set([...(countA >= countB ? a : b), 255], (y * width + x) * 4)
+      const o = (y * width + x) * 4
+      const useA = countA >= countB
+      result[o] = useA ? aR : bR
+      result[o + 1] = useA ? aG : bG
+      result[o + 2] = useA ? aB : bB
+      result[o + 3] = 255
     }
   }
   return result
