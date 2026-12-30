@@ -14,6 +14,8 @@ Hand edits stay when you change style or sliders, as long as the size stays the 
 
 `Ctrl+A` selects everything, `Ctrl+D` or `Esc` clears the selection.
 
+With any of the three, hold `Shift` to add to the selection or `Ctrl` (`Cmd` on a Mac) to remove from it. The panel keeps its settings for the area while you do.
+
 While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
 
 A bar over the image has the direct actions:

@@ -14,15 +14,34 @@ import { sameColorPixels } from './shapes'
 import { renderToolOptions } from './toolbar'
 import { colorAt, draw, paint } from './view'
 
-export function setSelection(mask: Uint8Array) {
-  closeArea()
-  state.selection = mask?.some((v: number) => v) ? mask : null
-  if (state.selection) {
-    openArea()
+// with `keepSettings`, the same selection grew or shrank: the panel stays as it is
+export function setSelection(mask: Uint8Array, keepSettings = false) {
+  const selected = mask?.some((v: number) => v) ? mask : null
+  if (!selected || !keepSettings) closeArea()
+  state.selection = selected
+  if (selected) {
+    if (!state.imageKept) openArea()
     drawSelectionLayer()
   }
   renderToolOptions()
   draw()
+}
+
+export type Combine = 'replace' | 'add' | 'remove'
+
+// Shift adds to the selection, Ctrl (Cmd on a Mac) takes away from it
+export function combineMode(e: MouseEvent): Combine {
+  if (e.shiftKey) return 'add'
+  return e.ctrlKey || e.metaKey ? 'remove' : 'replace'
+}
+
+// what a selection tool picked; `area` is null after a click that picked nothing
+export function selectArea(area: Uint8Array | null, mode: Combine) {
+  if (mode === 'replace') return setSelection(area)
+  if (!area) return draw()
+  const current = state.selection ?? new Uint8Array(area.length)
+  const combined = current.map((v, i) => (area[i] ? +(mode === 'add') : v))
+  setSelection(combined, true)
 }
 
 // dashed outline around the selection and a shade outside it
@@ -163,8 +182,8 @@ const SELECTION_BUTTONS: [string, string, () => void][] = [
 
 export function selectionOptions() {
   if (!state.selection) {
-    if (state.tool === 'wand') return 'Click an area to select it.'
-    return state.tool === 'lasso' ? 'Draw around the area.' : 'Drag to select an area.'
+    const how = { wand: 'Click an area to select it.', lasso: 'Draw around the area.' }
+    return `${how[state.tool] ?? 'Drag to select an area.'} Shift adds, Ctrl removes.`
   }
   return SELECTION_BUTTONS.map(
     ([id, text]) => `<button type="button" id="${id}">${text}</button>`,

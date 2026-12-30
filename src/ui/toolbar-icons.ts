@@ -27,6 +27,7 @@ export function initToolbarIcons() {
       ['0', 'Fit to screen'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo (crops too)'],
       ['Ctrl+A / Ctrl+D', 'Select all / deselect'],
+      ['Shift / Ctrl + select', 'Add to / remove from the selection'],
       ['Esc', 'Deselect, back to moving'],
     ]
       .map(([k, n]) => `<tr><td><kbd>${k}</kbd></td><td>${n}</td></tr>`)

@@ -114,7 +114,7 @@ For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Sm
 
 ### Edit only one area
 
-Select with the rectangle (`V`) or draw around something with the lasso (`Q`). While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
+Select with the rectangle (`V`) or draw around something with the lasso (`Q`). Hold `Shift` to add more areas, `Ctrl` to take some away. While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
 
 A bar over the image has the direct actions:
 

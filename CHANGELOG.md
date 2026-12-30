@@ -11,6 +11,7 @@
 
 ### Added
 
+- Select, Lasso and Wand build up a selection: Shift adds to it, Ctrl (Cmd) removes from it.
 - MIT licence.
 - Dithering patterns: Sierra, Sierra Lite, blue noise and a 16×16 ordered one.
 - **Where** option for dithering: keep the dots to smooth areas, so that edges stay clean.

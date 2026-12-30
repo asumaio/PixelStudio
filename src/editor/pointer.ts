@@ -6,7 +6,14 @@ import { $ } from '../ui/dom'
 import { view } from './canvas'
 import { crop } from './crop'
 import { beginStroke, commitStroke, inside, setPixel } from './history'
-import { colorSelection, polygonSelection, rectSelection, setSelection } from './selection'
+import {
+  type Combine,
+  colorSelection,
+  combineMode,
+  polygonSelection,
+  rectSelection,
+  selectArea,
+} from './selection'
 import { brushDots, brushLine, floodFill, shapePixels } from './shapes'
 import { setColor, setTool } from './toolbar'
 import { fingerDown, fingerMove, fingerUp } from './touch'
@@ -42,7 +49,7 @@ function showPosition(x: number, y: number) {
 // tools that act once, where the pointer is
 const TAP_TOOLS = ['fill', 'wand', 'pick']
 
-function useTapTool([x, y]: Cell) {
+function useTapTool([x, y]: Cell, mode: Combine) {
   if (!inside(x, y)) return
   const i = y * state.artWidth + x
   if (state.tool === 'pick') {
@@ -53,7 +60,7 @@ function useTapTool([x, y]: Cell) {
     return
   }
   if (state.tool === 'wand') {
-    setSelection(colorSelection(i))
+    selectArea(colorSelection(i), mode)
     return
   }
   beginStroke()
@@ -65,6 +72,8 @@ function useTapTool([x, y]: Cell) {
 export function initPointer() {
   // on a touch screen a tap tool waits for the finger to lift: a second one may be coming
   let waitingTap: Cell | null = null
+  // whether the keys held when the drag began add to the selection or take from it
+  let mode: Combine = 'replace'
 
   view.onpointerdown = (e) => {
     if (!state.rendered) return
@@ -88,6 +97,7 @@ export function initPointer() {
     }
     const cell = pointerCell(e)
     const [x, y] = cell
+    mode = combineMode(e)
     switch (state.tool) {
       case 'text':
         state.textDrag = [x - state.textX, y - state.textY]
@@ -123,7 +133,7 @@ export function initPointer() {
     }
     if (!TAP_TOOLS.includes(state.tool)) return
     if (e.pointerType === 'touch') waitingTap = cell
-    else useTapTool(cell)
+    else useTapTool(cell, mode)
   }
   view.onpointermove = (e) => {
     if (!state.rendered || fingerMove(e)) return
@@ -165,16 +175,16 @@ export function initPointer() {
   }
   view.onpointerup = view.onpointercancel = (e) => {
     if (fingerUp(e)) return
-    if (waitingTap && e.type === 'pointerup') useTapTool(waitingTap)
+    if (waitingTap && e.type === 'pointerup') useTapTool(waitingTap, mode)
     waitingTap = null
     if (state.lassoPoints) {
       const points = state.lassoPoints
       state.lassoPoints = null
-      setSelection(points.length > 2 ? polygonSelection(points) : null)
+      selectArea(points.length > 2 ? polygonSelection(points) : null, mode)
     } else if (state.dragStart && state.tool === 'select') {
       const corners = state.selectionDrag
       state.selectionDrag = null
-      setSelection(corners ? rectSelection(...corners) : null)
+      selectArea(corners ? rectSelection(...corners) : null, mode)
     } else if (state.dragStart && state.tool === 'crop' && state.cropBox) {
       crop(...state.cropBox)
     } else if (state.dragStart && state.preview) {
