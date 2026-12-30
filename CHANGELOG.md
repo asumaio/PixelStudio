@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-30
+
 ### Fixed
 
 - Controls that would change nothing with the current image and settings are now hidden.
