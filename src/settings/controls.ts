@@ -21,14 +21,14 @@ export function syncDitherControls() {
   showSliderValue('dstr')
   // each shading lists only its own patterns
   for (const group of all<HTMLOptGroupElement>('#pattern optgroup')) {
-    group.hidden = group.disabled = (group.label === 'Soft dots') !== artist
+    group.hidden = group.disabled = (group.label === 'Transitions') !== artist
   }
   $('dotOptions').hidden = !state.settings.dither
   $('shadingHint').textContent = !state.settings.dither
     ? 'Solid colours only. Cleanest, easiest to paint.'
     : artist
-      ? 'Dot patterns where one colour turns into another.'
-      : 'Dots over the whole image. Good for photos.'
+      ? 'Dot patterns only where one colour turns into another.'
+      : 'Dots wherever a mix gets closer to the original. Good for photos.'
   updateControlVisibility()
   markStyle()
 }

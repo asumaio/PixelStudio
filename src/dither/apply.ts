@@ -2,11 +2,13 @@
 
 import { paint } from '../editor/view'
 import type { Indices, Settings } from '../engine/types'
+import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import type { Conversion } from '../types'
 import { closestPaletteColor, plainOklab } from './color'
 import { ARTIST_PATTERNS, DIFFUSION_KERNELS, ditherThreshold, noise } from './patterns'
 import { smoothAreas } from './placement'
+import { secondColors } from './second-colors'
 
 // Returns a copy of `solid` (palette indices) with the dithering of `settings` applied.
 export function applyDithering(
@@ -20,6 +22,10 @@ export function applyDithering(
     ? applyArtistPattern(solid, info, width, settings, mask)
     : applyClassicDithering(solid, info, width, settings, mask)
 }
+
+// the share of the second colour, as one of the levels the patterns know
+const eighths = (share: number) =>
+  share < 0.06 ? 0 : share < 0.19 ? 1 : share < 0.375 ? 2 : share < 0.625 ? 4 : 6
 
 // is dithering wanted at pixel i? (the switch, overridden by the painted areas)
 function dithersAt(i: number, settings: Settings, mask: Uint8Array) {
@@ -39,6 +45,9 @@ function applyArtistPattern(
   const isDot = ARTIST_PATTERNS[settings.pattern]
   const darker = new Map() // colour -> the closest other colour
   const ownDotColor = settings.ditherColor === 'sel'
+  // conversions that drew no patterns (none at all, or nowhere) still mix two colours, in eighths
+  const patterned = shading?.level.some(Boolean)
+  const mixes = patterned || !info.source ? null : secondColors(solid, info)
   for (let i = 0; i < result.length; i++) {
     const color = solid[i]
     if (color < 0 || !dithersAt(i, settings, mask)) continue
@@ -46,6 +55,10 @@ function applyArtistPattern(
     let b = shading ? shading.secondary[i] : -1
     let level = shading ? shading.level[i] : 0
     if (a < 0) a = color
+    if (mixes) {
+      b = mixes.blendColor[i]
+      level = b < 0 ? 0 : eighths((mixes.blendAmount[i] / 255) * (settings.ditherStrength / 100))
+    }
     // in a hand-painted area dots always show, even where the engine wants solid colour
     if (mask && mask[i] === 1 && (!level || ownDotColor)) {
       if (!darker.has(a))
@@ -144,7 +157,11 @@ function applyClassicDithering(
   mask: Uint8Array,
 ) {
   const result = solid.slice()
-  const { blendColor, blendAmount, source, paletteIds } = info
+  const { source, paletteIds } = info
+  const kernel = DIFFUSION_KERNELS[settings.pattern]
+  // diffusion reads the original itself; ordered patterns need a second colour per pixel
+  const { blendColor, blendAmount } =
+    info.hasBlend || kernel || !source ? info : secondColors(solid, info)
   // "only smooth areas": edges and textures stay solid, unless painted by hand
   const smooth =
     settings.ditherPlacement === 'smooth' && source
@@ -156,7 +173,6 @@ function applyClassicDithering(
     blendColor[i] !== -2 &&
     dithersAt(i, settings, mask) &&
     (!smooth || smooth[i] === 1 || mask?.[i] === 1)
-  const kernel = DIFFUSION_KERNELS[settings.pattern]
 
   if (kernel && source) {
     const error = new Float32Array(result.length * 3)
@@ -222,5 +238,7 @@ export function redither() {
       state.ditherMask,
     )
     paint()
+    // the dot colour appears once some area is painted with dots
+    updateControlVisibility()
   }
 }

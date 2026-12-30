@@ -324,6 +324,22 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(sharp, 0, 'the original is blurred')
   ok('sharp comparison')
 
+  // every method takes dots over the whole image, and unused controls stay hidden
+  for (const method of ['painted', 'smooth', 'mosaic', 'flat']) {
+    await page.click(`#methods [data-method=${method}]`)
+    await done(page)
+    await page.click('#fSolid')
+    await done(page)
+    const solid = await art()
+    await page.click('#fDots')
+    await done(page)
+    assert.notStrictEqual(await art(), solid, `no dots in ${method}`)
+  }
+  await page.click('#fArt')
+  await done(page)
+  assert(await page.locator('#dcolor').isHidden(), 'dot colour shown with nothing to colour')
+  ok('shading works in every method')
+
   // the vote pop-up appears after a while and stays away once answered
   const fresh = await browser.newPage()
   fresh.on('pageerror', (e) => errors.push(e.message))

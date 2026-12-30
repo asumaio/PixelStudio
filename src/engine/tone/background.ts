@@ -6,6 +6,7 @@ import type { Pixels } from '../types'
 
 // Tone corrections applied to the source pixels before conversion. All of them edit `data` in place.
 // Gives the background connected to the edges a single colour (no more patches on gradients).
+// Returns false when the image has no such background and was left as it is.
 export function flattenBackground(data: Pixels, width: number, height: number) {
   const count = width * height
   const border = []
@@ -37,7 +38,7 @@ export function flattenBackground(data: Pixels, width: number, height: number) {
     data[i * 4 + 2] = background[2]
   }
 
-  if (border.filter(looksLikeBackground).length < border.length * 0.75) return
+  if (border.filter(looksLikeBackground).length < border.length * 0.75) return false
 
   // foliage, textured sky...: leave them alone
   let rough = 0
@@ -56,7 +57,7 @@ export function flattenBackground(data: Pixels, width: number, height: number) {
       if (change(right) > 14 || change(below) > 14) rough++
     }
   }
-  if (rough > checked * 0.25) return
+  if (rough > checked * 0.25) return false
 
   // flood from the edges
   const visited = new Uint8Array(count)
@@ -78,7 +79,7 @@ export function flattenBackground(data: Pixels, width: number, height: number) {
   }
   let reached = 0
   for (const v of visited) reached += v
-  if (reached < count * 0.08) return // no real background: leave the rest alone
+  if (reached < count * 0.08) return false // no real background: leave the rest alone
 
   // enclosed pockets of the same colour
   for (let seed = 0; seed < count; seed++) {
@@ -86,4 +87,5 @@ export function flattenBackground(data: Pixels, width: number, height: number) {
     const pocket = floodRegion(seed, visited, width, count, looksLikeBackground)
     if (pocket.length > count * 0.00008) pocket.forEach(paint)
   }
+  return true
 }

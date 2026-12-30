@@ -31,6 +31,8 @@ export interface Conversion {
   shading: Shading | null
   blendColor: Indices
   blendAmount: Uint8Array
+  /** false when the engine gave no second colours: dithering then finds its own */
+  hasBlend: boolean
 }
 
 export interface Preset {

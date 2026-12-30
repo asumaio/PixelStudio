@@ -22,7 +22,7 @@
 | Painting or print      | Checkerboard or Drawing                                            |
 | Poster with text       | Anime with no shading                                           |
 | Portrait photo         | Portrait, then raise Smooth textures if skin is noisy              |
-| Landscape              | Photo or Portrait with Soft dots                              |
+| Landscape              | Photo or Portrait with Transitions                              |
 | Sticker                | Sticker on an image with a plain background                        |
 
 ## Problems
