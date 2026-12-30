@@ -40,6 +40,12 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
+    id: 'mosaic',
+    name: 'Checkerboard',
+    icon: 'grid',
+    settings: withDefaults({ mode: 'mosaic', dither: 1, pattern: 'artist' }),
+  },
+  {
     id: 'photo',
     name: 'Photo',
     icon: 'mountain',
@@ -174,6 +180,9 @@ const SLIDERS = [
   ['grayscale', 'Black and white', 0, 100],
   ['border', 'Border around (sticker)', 0, 12],
 ]
+
+// the only sliders the checkerboard style (mode 'mosaic') listens to
+export const MOSAIC_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'border']
 
 // these do nothing when painting by zones
 export const FILTER_ONLY = [

@@ -3,10 +3,10 @@
 <p align="center">Turn images into ready-to-paint pixel art for <b>wplace</b>, <b>bplace</b>, <b>PixelCanvas</b> and <b>PixelPlanet</b>.<br>
 It runs entirely in your browser: your images are never uploaded.</p>
 
-<p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b></p>
+<p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b> · <a href="https://ko-fi.com/asumaio">Buy me a coffee</a></p>
 
 <p align="center">
-  <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="docs/wiki/README.md">Wiki</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 ![The Pixel Studio interface](docs/img/studio.png)
@@ -21,7 +21,7 @@ All with the wplace palette. The two alternatives get the same size and the same
 
 ### Character with a transparent background
 
-`Anime` style · 320 px wide · dress lightened twice with a [lasso selection](#edit-only-one-area). The dress has two navy blues that fall on the same palette colour; lightening only the dress brings its shadows back without washing out the apron.
+`Checkerboard` style · 320 px wide · saturation 110, brightness 106. Pairs of palette colours in dot patterns give the hair and skin tones that no single colour has.
 
 ![Anime character: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/anime.png)
 
@@ -33,7 +33,7 @@ All with the wplace palette. The two alternatives get the same size and the same
 
 ### Woodblock print
 
-`Drawing` style · 440 px wide · brightness 110. The sky stays clean and the foam stays white.
+`Checkerboard` style · 440 px wide · saturation 110, brightness 106. Dot patterns give the soft cream of the sky.
 
 ![The Great Wave: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/wave.png)
 
@@ -61,20 +61,25 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 ## Guide
 
+The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
+
 ### Styles
 
 Every card previews the style on your own image. `Automatic` chooses one from what the image looks like, but it is only a starting point: try a few.
 
-![One character in the Anime, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
+![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
 
 | Style                                                                    | Good for                                         |
 | ------------------------------------------------------------------------ | ------------------------------------------------ |
 | Flag / logo                                                              | flags, emblems, flat vector art                  |
 | Drawing, Anime                                                           | line art and characters with outlines            |
+| Checkerboard                                                             | character art shaded with dotted colour mixes    |
 | Photo, Portrait                                                          | photographs; Portrait keeps skin softer          |
 | Faithful (no filters)                                                    | when the other styles lose detail you care about |
 | Pop poster, Black and white, 2-tone stencil, Retro 8-bit, Dithered photo | a particular look                                |
 | Sticker                                                                  | removes the background and adds a border         |
+
+`Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas. Its only sliders are the colour adjustments and the border, plus **Strength** (how many dots).
 
 Save your own combination with **Save current**, and export or import your styles as a file.
 
@@ -121,7 +126,7 @@ Here the lasso went around the cat, **Invert** selected everything else, and **B
 
 ### Draw on top
 
-Pencil, eraser, fill (optionally replacing a colour everywhere), wand, line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
+Pencil, eraser, fill (optionally replacing a colour everywhere), wand (selects an area of one colour), line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
 
 Press the compare button to slide between the original and the result, or hold `O` to see the original.
 

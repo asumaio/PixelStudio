@@ -4,7 +4,7 @@ import { schedule } from '../convert/convert'
 import { ARTIST_PATTERNS } from '../dither/patterns'
 import { state } from '../state'
 import { $, all, showSliderValue } from '../ui/dom'
-import { FILTER_ONLY } from './presets'
+import { FILTER_ONLY, MOSAIC_SLIDERS } from './presets'
 import { markStyle } from './style-cards'
 
 // show the current dithering settings in the interface
@@ -33,11 +33,17 @@ export function syncControls() {
       input.previousElementSibling.textContent = value
     }
   })
-  for (const key of FILTER_ONLY) {
-    const input = document.querySelector(`[data-setting="${key}"]`)
-    if (input)
-      input.closest('label').hidden = !!state.settings.paintZones && state.settings.mode !== 'flat'
-  }
+  const mosaic = state.settings.mode === 'mosaic'
+  const zones = !!state.settings.paintZones && state.settings.mode !== 'flat'
+  all<HTMLInputElement>('input[type="range"][data-setting]').forEach((input) => {
+    const key = input.dataset.setting
+    input.closest('label').hidden = mosaic
+      ? !MOSAIC_SLIDERS.includes(key)
+      : zones && FILTER_ONLY.includes(key)
+  })
+  const flatBackground = document.querySelector('[data-setting="flatBackground"]')
+  flatBackground.closest('label').hidden = mosaic || zones
+  $('algo').closest('label').hidden = mosaic
   $('bcolor').value = state.settings.borderColor
   $('flatk').checked = state.settings.mode === 'flat'
 }

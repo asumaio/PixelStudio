@@ -17,9 +17,9 @@ const hash = (data: ArrayBufferView | undefined | null) =>
  * converted: if that was intended, check the result and run `npm test -- -u`.
  */
 describe('convertImage', () => {
-  it.each(CASES)('$name', ({ scene, width, height, scale, options }) => {
+  it.each(CASES)('$name', async ({ scene, width, height, scale, options }) => {
     const pixels = makeImage(scene, width * scale, height * scale)
-    const result = convertImage({
+    const result = await convertImage({
       pixels,
       width,
       height,

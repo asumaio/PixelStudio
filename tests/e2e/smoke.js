@@ -79,6 +79,40 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(await art(), before)
   ok('tools and undo')
 
+  // the dots brush is undone and redone like any other tool
+  const dotted = () => inPage(() => pixelStudio.state.ditherMask.filter((v) => v).length)
+  await page.click('[data-t=dither]')
+  await drag()
+  const painted = await dotted()
+  const withDots = await art()
+  assert(painted > 0, 'the dots brush marked nothing')
+  await page.click('#undo')
+  assert.strictEqual(await dotted(), 0)
+  assert.strictEqual(await art(), before)
+  await page.click('#redo')
+  assert.strictEqual(await dotted(), painted)
+  assert.strictEqual(await art(), withDots)
+  await page.click('#undo')
+  ok('dots undo and redo')
+
+  // the wand selects and leaves the art alone
+  await page.click('[data-t=wand]')
+  await page.mouse.click(x, y)
+  assert(await inPage(() => pixelStudio.state.selection?.some((v) => v)))
+  assert.strictEqual(await art(), before)
+  await page.click('#sNone')
+  ok('wand selects')
+
+  for (const [opener, dialog] of [
+    ['#help', '#keys'],
+    ['#export', '#exports'],
+  ]) {
+    await page.click(opener)
+    await page.click(`${dialog} form button`)
+    assert(!(await page.locator(dialog).isVisible()), `${dialog} did not close`)
+  }
+  ok('dialogs close')
+
   await page.click('[data-t=crop]')
   await drag()
   await done(page)
@@ -87,6 +121,14 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await done(page)
   assert.strictEqual(await art(), before)
   ok('crop and undo')
+
+  await page.click('[data-id=mosaic]')
+  await done(page)
+  assert(await inPage(() => pixelStudio.state.conversion.shading.level.some((v) => v)))
+  assert(!(await page.locator('[data-setting=evenAreas]').isVisible()))
+  ok('checkerboard style')
+  await page.click('[data-id=auto]')
+  await done(page)
 
   await page.click('#export')
   for (const id of ['xPng', 'xGuide', 'xCsv']) {
@@ -116,6 +158,50 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await done(page)
   assert.strictEqual(await art(), before)
   ok('autosave')
+
+  // a phone: nothing scrolls or falls off the screen, two fingers zoom without painting
+  const phone = await browser.newContext({
+    viewport: { width: 375, height: 667 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  const small = await phone.newPage()
+  small.on('pageerror', (e) => errors.push(e.message))
+  await small.goto(`${server.url}/?test`)
+  await small.setInputFiles('#file', example('mascot.svg'))
+  await done(small)
+  assert.deepStrictEqual(
+    await small.evaluate(() => [document.body.scrollWidth, document.body.scrollHeight]),
+    [375, 667],
+  )
+  const cdp = await phone.newCDPSession(small)
+  const touch = (type, points) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })),
+    })
+  const area = await small.locator('#view').boundingBox()
+  const middle = [area.x + area.width / 2, area.y + area.height / 2]
+  const zoom = () => small.evaluate(() => pixelStudio.state.zoom)
+  const zoomBefore = await zoom()
+  await small.tap('[data-t=pen]')
+  const apart = (d) => [
+    [middle[0] - d, middle[1]],
+    [middle[0] + d, middle[1]],
+  ]
+  await touch('touchStart', apart(20).slice(0, 1))
+  await touch('touchStart', apart(20))
+  await touch('touchMove', apart(60))
+  await touch('touchEnd', [])
+  assert((await zoom()) > zoomBefore, 'pinching did not zoom')
+  assert.strictEqual(await small.evaluate(() => pixelStudio.state.edits.size), 0)
+  const stageHeight = () =>
+    small.evaluate(() => document.getElementById('stage').getBoundingClientRect().height)
+  const openHeight = await stageHeight()
+  await small.tap('[data-p=styles]')
+  assert((await stageHeight()) > openHeight, 'the panel did not fold away')
+  await phone.close()
+  ok('phone layout and gestures')
 
   assert.deepStrictEqual(errors, [])
   await browser.close()

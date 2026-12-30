@@ -2,6 +2,7 @@
 import './styles/base.css'
 import './styles/fonts.css'
 import './styles/theme.css'
+import './styles/mobile.css'
 import { initPointer } from './editor/pointer'
 import { artCanvas } from './export/download'
 import { initExportMenu } from './export/menu'

@@ -13,10 +13,11 @@ function createRunner() {
     // convert in the page itself
     const runHere = () => {
       workerUnavailable = true
-      setTimeout(() => {
+      setTimeout(async () => {
         if (id !== latestJob) return
         try {
-          done(convertImage(request))
+          const result = await convertImage(request)
+          if (id === latestJob) done(result)
         } catch (error) {
           console.error(error)
           fail?.()

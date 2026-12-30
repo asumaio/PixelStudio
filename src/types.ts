@@ -1,5 +1,6 @@
 /** Types of the app (the engine's are in `engine/types.ts`). */
 import type { Indices, Pixels, Settings, Shading } from './engine/types'
+import type { Step } from './state'
 
 /** A position `[x, y]`. */
 export type Cell = [number, number]
@@ -73,8 +74,8 @@ export interface Snapshot {
   width: number
   edits: Map<number, number>
   ditherMask: Uint8Array | undefined
-  undoStack: Map<number, number | undefined>[]
-  redoStack: Map<number, number | undefined>[]
+  undoStack: Step[]
+  redoStack: Step[]
   settings: Settings
   styleId: string
 }

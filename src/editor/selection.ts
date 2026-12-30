@@ -10,7 +10,8 @@ import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'
 import { selectionLayer } from './canvas'
-import { commitStroke, inside, setPixel } from './history'
+import { beginStroke, commitStroke, inside, setDots, setPixel } from './history'
+import { sameColorPixels } from './shapes'
 import { renderToolOptions } from './toolbar'
 import { colorAt, draw, paint } from './view'
 
@@ -47,6 +48,13 @@ function drawSelectionLayer() {
   selectionLayer.getContext('2d').putImageData(image, 0, 0)
 }
 
+// the wand: selects an area of one colour
+export function colorSelection(start: number) {
+  const mask = new Uint8Array(state.artWidth * state.artHeight)
+  for (const i of sameColorPixels(start)) mask[i] = 1
+  return mask
+}
+
 export function rectSelection(a: Cell, b: Cell) {
   const mask = new Uint8Array(state.artWidth * state.artHeight)
   const yEnd = Math.min(state.artHeight - 1, Math.max(a[1], b[1]))
@@ -79,7 +87,7 @@ const forEachSelected = (action) => {
 
 // paint the selected pixels as one undo step
 function editSelection(action) {
-  state.currentStroke = new Map()
+  beginStroke()
   forEachSelected(action)
   commitStroke()
   paint()
@@ -154,7 +162,9 @@ function smoothSelection() {
 }
 
 function setSelectionDots(value: number) {
-  forEachSelected((i: number) => (state.ditherMask[i] = value))
+  beginStroke()
+  forEachSelected((i: number) => setDots(i, value))
+  commitStroke()
   redither()
 }
 
@@ -178,6 +188,7 @@ const SELECTION_BUTTONS: [string, string, () => void][] = [
 
 export function selectionOptions() {
   if (!state.selection) {
+    if (state.tool === 'wand') return 'Click an area to select it.'
     return state.tool === 'lasso' ? 'Draw around the area.' : 'Drag to select an area.'
   }
   const buttons = SELECTION_BUTTONS.map(

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Pixel Studio</title>
     <meta
       name="description"
@@ -26,11 +26,40 @@
       </div>
       <span class="sp"></span>
       <select id="game" title="Game / palette"></select>
-      <button type="button" id="open" data-i="image">Image</button>
+      <button type="button" id="open" data-i="image" title="Open an image">Image</button>
       <button type="button" id="openP" data-i="folder" title="Open a saved project">Project</button>
       <span class="sp"></span>
-      <button type="button" id="saveP" data-i="disk" disabled>Save</button>
-      <button type="button" id="export" class="go" data-i="download" disabled>Export</button>
+      <a
+        id="coffee"
+        href="https://ko-fi.com/asumaio"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Support me on Ko-fi"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="5" y="0" width="1" height="2" fill="#f4ead2" />
+          <rect x="6" y="2" width="1" height="2" fill="#f4ead2" />
+          <rect x="9" y="1" width="1" height="2" fill="#f4ead2" />
+          <rect x="1" y="5" width="12" height="10" fill="#1b1230" />
+          <rect x="12" y="6" width="4" height="7" fill="#1b1230" />
+          <rect x="13" y="8" width="1" height="3" fill="#8d5f3a" />
+          <rect x="2" y="6" width="10" height="8" fill="#f4f6fb" />
+          <rect x="2" y="6" width="1" height="8" fill="#ffffff" />
+          <rect x="10" y="6" width="2" height="8" fill="#c3c9da" />
+          <rect x="12" y="7" width="3" height="1" fill="#f4f6fb" />
+          <rect x="14" y="8" width="1" height="3" fill="#f4f6fb" />
+          <rect x="12" y="11" width="3" height="1" fill="#c3c9da" />
+          <rect x="4" y="8" width="2" height="1" fill="#ff5d73" />
+          <rect x="8" y="8" width="2" height="1" fill="#ff5d73" />
+          <rect x="4" y="9" width="6" height="1" fill="#ff5d73" />
+          <rect x="5" y="10" width="4" height="1" fill="#d8232a" />
+          <rect x="6" y="11" width="2" height="1" fill="#d8232a" />
+          <rect x="4" y="8" width="1" height="1" fill="#ff9ecb" />
+        </svg>
+        <span>buy me a coffee</span>
+      </a>
+      <button type="button" id="saveP" data-i="disk" title="Save project" disabled>Save</button>
+      <button type="button" id="export" class="go" data-i="download" title="Export" disabled>Export</button>
       <input type="file" id="file" accept="image/*,.svg" hidden />
       <input type="file" id="pfile" accept=".json" hidden />
     </header>
@@ -40,7 +69,7 @@
       <button type="button" data-t="pen" title="Pencil"></button>
       <button type="button" data-t="erase" title="Eraser"></button>
       <button type="button" data-t="fill" title="Fill"></button>
-      <button type="button" data-t="wand" title="Wand: erase an area of one colour"></button>
+      <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
       <button type="button" data-t="pick" title="Eyedropper"></button>
       <button type="button" data-t="select" title="Rectangle select"></button>
       <button type="button" data-t="lasso" title="Freehand select"></button>
@@ -59,10 +88,11 @@
     <main id="stage">
       <canvas id="view"></canvas>
       <div id="drop">
-        <span data-i="upload"></span><b>Drop an image here</b>
+        <span data-i="upload"></span><b class="mouse-only">Drop an image here</b><b class="touch-only">Open an image</b>
         <div id="dropmsg">
-          or click to choose · Ctrl+V to paste<br />PNG, JPG, WebP, SVG · nothing leaves your
-          computer
+          <span class="mouse-only">or click to choose · Ctrl+V to paste</span
+          ><span class="touch-only">tap to choose a picture</span><br />PNG, JPG, WebP, SVG · nothing leaves your
+          <span class="mouse-only">computer</span><span class="touch-only">phone</span>
         </div>
         <button type="button" id="resume" hidden>Resume last work</button>
       </div>
@@ -231,7 +261,7 @@
     <dialog id="keys">
       <h2>Shortcuts</h2>
       <table id="keyTable"></table>
-      <form method="dialog"><button type="button">Close</button></form>
+      <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
     <dialog id="exports">
@@ -249,7 +279,7 @@
       <button type="button" id="xPng" data-i="image">Transparent PNG</button>
       <button type="button" id="xGuide" data-i="grid">Painting guide (grid and numbers)</button>
       <button type="button" id="xCsv" data-i="palette">Colour list (CSV)</button>
-      <form method="dialog"><button type="button">Close</button></form>
+      <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
     <script type="module" src="/src/main.ts"></script>

@@ -11,39 +11,17 @@ const RECIPES = {
   anime: {
     file: 'wikipe-tan.png',
     width: 320,
-    style: 'anime',
+    style: 'mosaic',
     finish: 'fArt',
-    // Lasso outlines of the dress, in pixels of the 1110 px wide original. Its two navy blues
-    // share one palette colour; lightening only the dress brings its shadows back.
-    lighten: {
-      sourceWidth: 1110,
-      areas: [
-        // skirt and legs, around the apron
-        [
-          [218, 1145], [195, 1210], [180, 1270], [184, 1308], [232, 1342], [310, 1390],
-          [390, 1407], [500, 1400], [600, 1378], [670, 1335], [708, 1280], [712, 1190],
-          [705, 1120], [698, 1062], [745, 1095], [865, 1290], [848, 1370], [760, 1450],
-          [745, 1600], [760, 2095], [250, 2095], [340, 1472], [200, 1420], [118, 1340],
-          [118, 1290], [160, 1180],
-        ],
-        // bodice and right arm
-        [
-          [325, 912], [400, 908], [480, 926], [580, 885], [612, 835], [640, 765], [662, 712],
-          [800, 712], [822, 830], [800, 866], [850, 975], [770, 1020], [700, 905], [665, 940],
-          [610, 985], [500, 975], [420, 965], [335, 975],
-        ],
-        // left arm
-        [[280, 838], [336, 895], [280, 1040], [200, 1000]],
-      ],
-    },
+    adjust: { saturation: 110, brightness: 106 },
   },
   flag: { file: 'flag-portugal.svg', width: 440, style: 'flat' },
   wave: {
     file: 'great-wave.jpg',
     width: 440,
-    style: 'draw',
+    style: 'mosaic',
     finish: 'fArt',
-    adjust: { brightness: 110 },
+    adjust: { saturation: 110, brightness: 106 },
   },
   chat: {
     file: 'chat-noir.jpg',
@@ -149,8 +127,8 @@ async function drawComparison() {
     ['Floyd-Steinberg', canvasOf(diffused)],
     ['Pixel Studio', artCanvas(1)],
   ];
-  // tall pictures get narrower panels, but never narrower than their titles
-  const panelWidth = Math.max(300, Math.min(440, Math.round((520 * artWidth) / artHeight)));
+  // one screen pixel per art pixel: resizing dotted art draws false squares on it
+  const panelWidth = artWidth;
   const panelHeight = Math.round((panelWidth * artHeight) / artWidth);
   const gap = 12;
   const result = document.createElement('canvas');
@@ -186,7 +164,8 @@ async function sideBySide(pictures) {
       return [title, image];
     }),
   );
-  const height = 520;
+  // the pictures keep their own size, for the same reason
+  const height = images[0][1].height;
   const width = Math.round((height * images[0][1].width) / images[0][1].height);
   const gap = 12;
   const canvas = document.createElement('canvas');
@@ -242,7 +221,7 @@ const save = (name, dataUrl) =>
     }
     await page.mouse.up();
   };
-  const convert = async ({ file, width, style, finish, adjust = {}, lighten }) => {
+  const convert = async ({ file, width, style, finish, adjust = {} }) => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await page.setInputFiles('#file', example(file));
@@ -263,16 +242,6 @@ const save = (name, dataUrl) =>
       );
       await done(page);
     }
-    if (lighten) {
-      const scale = width / lighten.sourceWidth;
-      for (const area of lighten.areas) {
-        await lasso(area, scale);
-        await click('#sBri');
-        await click('#sBri');
-        await click('#sNone');
-      }
-      await click('[data-t=pan]');
-    }
   };
   const artwork = () => page.evaluate(() => window.pixelStudio.artCanvas(1).toDataURL());
 
@@ -292,6 +261,11 @@ const save = (name, dataUrl) =>
 
   // the interface
   await convert(RECIPES.anime);
+  // zoom to exactly 100%: the wheel zooms by exp(-deltaY * 0.0015)
+  const { zoom } = await page.evaluate(() => window.pixelStudio.state);
+  const view = await page.locator('#view').boundingBox();
+  await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2);
+  await page.mouse.wheel(0, Math.log(zoom) / 0.0015);
   await screenshot('studio');
 
   // original and result side by side
@@ -313,6 +287,7 @@ const save = (name, dataUrl) =>
   const styles = [];
   for (const [title, style] of [
     ['Anime', 'anime'],
+    ['Checkerboard', 'mosaic'],
     ['Pop poster', 'poster'],
     ['Black and white', 'mono'],
     ['2-tone stencil', 'stencil'],

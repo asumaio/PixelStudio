@@ -2,14 +2,14 @@
 
 import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
-import { downscaleByBlocks } from '../image/downscale'
+import { filterImage } from '../parallel/pool'
 import type { EngineOptions, Pixels, Rgb } from '../types'
 import { dotTransitions, plainShading, restorePixelGrid } from './finish'
 import { choosePaints } from './paints'
-import { sharpenTransitions, smoothTexture } from './smooth'
+import { sharpenTransitions } from './smooth'
 import { absorbSmallZones, assignZones, findZoneColors, tidyZoneEdges } from './zones'
 
-export function paintByZones(
+export async function paintByZones(
   data: Pixels,
   width: number,
   height: number,
@@ -21,7 +21,10 @@ export function paintByZones(
   const lab = rgb.map((c) => rgbToLab(...c))
   const match = createColorMatcher(options)
   const { isPixelArt } = options
-  const source = scale > 1 ? downscaleByBlocks(data, width, height, scale) : data
+  const source =
+    scale > 1
+      ? await filterImage<Pixels>({ filter: 'downscale', data, width, height, scale })
+      : data
 
   let pixels: Float32Array = new Float32Array(count * 3)
   const opaque = new Uint8Array(count)
@@ -36,7 +39,9 @@ export function paintByZones(
     const image = { width, height, opaque }
     pixels = sharpenTransitions(pixels, image, scale > 1 ? 1 : 2)
     const passes = options.smoothing ? 1 + 2 * options.smoothing : 0
-    pixels = smoothTexture(pixels, image, passes)
+    for (let pass = 0; pass < passes; pass++) {
+      pixels = await filterImage({ filter: 'smooth', data: pixels, opaque, width, height })
+    }
   }
 
   const zoneColors = findZoneColors(pixels, opaque, count, options)

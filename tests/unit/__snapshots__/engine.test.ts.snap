@@ -1,5 +1,15 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`convertImage > checkerboard drawing 1`] = `
+{
+  "blend": "67e144f10f6a",
+  "indices": "7fe0540efb78",
+  "shading": "ab7462448559 7f2086c75550 9a2df1c482d4",
+  "size": "96x96",
+  "source": "1d23fc3673f1",
+}
+`;
+
 exports[`convertImage > faithful 1`] = `
 {
   "blend": "2894aa24a891",
