@@ -62,6 +62,34 @@ export function icon(n: string) {
 
 // 12x12 icons drawn pixel by pixel
 const PIXEL_ICONS = {
+  coffee: [
+    '....s..s....',
+    '...s..s.....',
+    '....s..s....',
+    '.wwwwwwww...',
+    '.wkkkkkkw...',
+    '.wwwwwwwwww.',
+    '.wwrwwrww.w.',
+    '.wwrrrrww.w.',
+    '.wwwrrwwwww.',
+    '.wwwwwwww...',
+    '..wwwwww....',
+    '............',
+  ],
+  discord: [
+    '............',
+    '...dd..dd...',
+    '..dddddddd..',
+    '.dddddddddd.',
+    '.dd..dd..dd.',
+    'ddd..dd..ddd',
+    'dddddddddddd',
+    'dddddddddddd',
+    'ddd.dddd.ddd',
+    '.dd......dd.',
+    '............',
+    '............',
+  ],
   pan: [
     '....##......',
     '..##ww##....',
@@ -309,6 +337,9 @@ const PIXEL_INKS = {
   p: '#ff8fb3',
   b: '#5cb8ff',
   k: '#8a5a3b',
+  r: '#ff5d73',
+  d: '#fff',
+  s: '#f4f6fb', // steam, animated by the style sheet
 }
 
 export const pix = (n: string) =>
@@ -318,7 +349,8 @@ export const pix = (n: string) =>
       PIXEL_ICONS[n].forEach((row: number, y: number) => {
         for (let x = 0; x < 12; x++) if (row[x] === c) d += `M${x} ${y}h1v1h-1z`
       })
-      return d && `<path d="${d}" style="fill:${PIXEL_INKS[c]};stroke:none"/>`
+      const steam = c === 's' ? ' class="steam"' : ''
+      return d && `<path${steam} d="${d}" style="fill:${PIXEL_INKS[c]};stroke:none"/>`
     })
     .join('')}</svg>`
 

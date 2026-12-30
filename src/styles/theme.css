@@ -17,7 +17,9 @@ body {
 button,
 select,
 input,
-textarea {
+textarea,
+.menu > summary,
+.social {
   border-radius: 0 !important;
   border: 2px solid var(--line);
   box-shadow:
@@ -57,51 +59,65 @@ button.on {
   color: #1b0710;
   border-color: var(--line);
 }
-#coffee {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+/* the links and menus of the header look like its buttons, and are as tall */
+#fileMenu > summary,
+.social {
   height: 34px;
-  padding: 0 10px;
-  color: #3b2415;
-  background: #d9a566;
-  border: 3px solid #3b2415;
-  box-shadow: inset 0 0 0 2px #f3cd92;
-  text-decoration: none;
-  white-space: nowrap;
 }
-#coffee:hover,
-#coffee:focus-visible {
-  background: #ffe08a;
+.social {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
 }
-#coffee svg {
+/* each in its own colour, with the same relief as every button */
+#coffee {
+  background: #9c6438;
+}
+#discord {
+  background: #5865f2;
+}
+/* the name is for screen readers; the drawing speaks for itself */
+.social span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.social:hover,
+.social:focus-visible {
+  border-color: var(--a2);
+  filter: brightness(1.12);
+}
+.social:active {
+  box-shadow: inset 2px 2px 0 #0008;
+  transform: translateY(1px);
+}
+.social svg {
   width: 24px;
   height: 24px;
   stroke: none;
-  /* the steam sits above the mug: lift the drawing so the mug itself is centred */
-  transform: translateY(-3px);
 }
-/* stepped, so that the smoke moves a pixel at a time like the rest of the drawing */
+/* stepped, so that the smoke moves a pixel at a time */
 #coffee .steam {
   animation: steam 1.8s steps(4, end) infinite;
-}
-#coffee .steam.late {
-  animation-delay: -0.9s;
 }
 @keyframes steam {
   from {
     opacity: 0;
-    transform: translate(0, 1px);
+    transform: translate(0, 0.5px);
   }
   25% {
     opacity: 1;
   }
   50% {
-    transform: translate(1px, -1px);
+    transform: translate(0.5px, -0.5px);
   }
   to {
     opacity: 0;
-    transform: translate(0, -3px);
+    transform: translate(0, -1.5px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -178,15 +194,10 @@ svg {
   color: var(--t);
   border-color: var(--a2) !important;
 }
-/* narrower windows: the game list gives way first, then the coffee button keeps only its mug */
+/* narrower windows: the game list gives way first */
 header #game {
   flex: 0 1 235px;
   min-width: 70px;
-}
-@media (min-width: 821px) and (max-width: 1100px) {
-  #coffee span {
-    display: none;
-  }
 }
 #rail {
   display: grid;
