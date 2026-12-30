@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Comparing with the original: it now shows sharp, one pixel for each pixel of the art, instead of blurred.
+
 ### Added
 
 - MIT licence.

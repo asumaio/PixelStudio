@@ -296,6 +296,34 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await phone.close()
   ok('phone layout and gestures')
 
+  // the original is compared on the same pixel grid, without blur
+  await page.evaluate(() => {
+    const { state } = window.pixelStudio
+    state.showGrid = false
+    state.zoom = 16
+    // the middle of the picture at the top left of the canvas, on whole cells
+    state.panX = -Math.floor(state.artWidth / 2 - 10) * 16
+    state.panY = -Math.floor(state.artHeight / 2 - 10) * 16
+  })
+  await page.keyboard.down('o')
+  const sharp = await page.evaluate(() => {
+    const context = document.getElementById('view').getContext('2d')
+    const ratio = devicePixelRatio
+    // every screen pixel inside one cell has the colour of that cell
+    let mixed = 0
+    for (let y = 0; y < 20; y++) {
+      for (let x = 0; x < 20; x++) {
+        const [left, top] = [(x * 16 + 2) * ratio, (y * 16 + 2) * ratio]
+        const { data } = context.getImageData(left, top, 12 * ratio, 12 * ratio)
+        for (let p = 4; p < data.length; p += 4) if (data[p] !== data[0]) mixed++
+      }
+    }
+    return mixed
+  })
+  await page.keyboard.up('o')
+  assert.strictEqual(sharp, 0, 'the original is blurred')
+  ok('sharp comparison')
+
   // the vote pop-up appears after a while and stays away once answered
   const fresh = await browser.newPage()
   fresh.on('pageerror', (e) => errors.push(e.message))
