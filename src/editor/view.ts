@@ -6,6 +6,7 @@ import { state } from '../state'
 import { textPixels } from '../text/text'
 import { $ } from '../ui/dom'
 import { artLayer, selectionLayer, view, viewContext } from './canvas'
+import { originalAtArtSize } from './original'
 import { showStats } from './stats'
 
 // colour of pixel i: the hand edit if there is one
@@ -76,9 +77,10 @@ function drawComparison(size: DOMRect) {
     state.artWidth * state.zoom,
     state.artHeight * state.zoom,
   )
-  viewContext.imageSmoothingEnabled = true
+  // no smoothing: one pixel of the original for each pixel of the artwork
+  viewContext.imageSmoothingEnabled = false
   viewContext.drawImage(
-    state.sourceImage,
+    originalAtArtSize(),
     state.panX,
     state.panY,
     state.artWidth * state.zoom,
