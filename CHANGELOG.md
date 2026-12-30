@@ -16,7 +16,7 @@
 
 ### Changed
 
-- Discord button in the header, next to a new Ko-fi button, both with the pixel art of asuma.site.
+- Discord button in the header, next to a new Ko-fi button, both as pixel icons in the style of the other buttons.
 - Simpler top bar: opening and saving are in a **File** menu.
 - The community vote is offered by a small pop-up after a while, in place of the header link.
 - The tools are grouped, and the preset actions are behind a **⋯** button.

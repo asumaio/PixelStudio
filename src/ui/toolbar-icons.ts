@@ -15,6 +15,7 @@ export function initToolbarIcons() {
     ['help', 'Keys'],
   ])
     $(id).innerHTML = `${pix(id)}<span>${n}</span>`
+  for (const id of ['discord', 'coffee']) $(id).insertAdjacentHTML('afterbegin', pix(id))
   $('keyTable').innerHTML =
     Object.values(TOOLS)
       .map(([n, k]) => `<tr><td><kbd>${k}</kbd></td><td>${n}</td></tr>`)

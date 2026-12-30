@@ -17,7 +17,9 @@ body {
 button,
 select,
 input,
-textarea {
+textarea,
+.menu > summary,
+.social {
   border-radius: 0 !important;
   border: 2px solid var(--line);
   box-shadow:
@@ -57,29 +59,18 @@ button.on {
   color: #1b0710;
   border-color: var(--line);
 }
-/* square pixel buttons, as tall as the other header buttons */
+/* the links and menus of the header look like its buttons, and are as tall */
+#fileMenu > summary,
 .social {
-  --edge: #3b2415;
-  --mid: #d9a566;
-  --shine: #fbe0ae;
+  height: 34px;
+}
+.social {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: 36px;
-  height: 34px;
-  background: var(--mid);
-  border: 2px solid var(--edge);
-  border-radius: 3px;
-  box-shadow:
-    inset 1px 1px 0 var(--shine),
-    0 2px 0 var(--edge),
-    2px 4px 0 #0003;
-}
-#discord {
-  --edge: #1c2062;
-  --mid: #5865f2;
-  --shine: #aab2ff;
+  background: var(--p2);
 }
 /* the name is for screen readers; the drawing speaks for itself */
 .social span {
@@ -91,68 +82,39 @@ button.on {
 }
 .social:hover,
 .social:focus-visible {
-  filter: brightness(1.12);
+  border-color: var(--a2);
 }
 .social:active {
-  transform: translateY(2px);
-  box-shadow: inset 1px 1px 0 var(--shine);
+  box-shadow: inset 2px 2px 0 #0008;
+  transform: translateY(1px);
 }
 .social svg {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   stroke: none;
-  fill: initial;
 }
-/* stepped, so that the drawings move a pixel at a time */
+/* stepped, so that the smoke moves a pixel at a time */
 #coffee .steam {
   animation: steam 1.8s steps(4, end) infinite;
-}
-#coffee .steam.late {
-  animation-delay: -0.9s;
-}
-#discord svg {
-  animation: hop 3s steps(1) infinite;
-}
-#discord .eyes {
-  animation: blink 3s steps(1) infinite;
-  transform-origin: 15px 15px;
 }
 @keyframes steam {
   from {
     opacity: 0;
-    transform: translate(0, 1px);
+    transform: translate(0, 0.5px);
   }
   25% {
     opacity: 1;
   }
   50% {
-    transform: translate(1px, -1px);
+    transform: translate(0.5px, -0.5px);
   }
   to {
     opacity: 0;
-    transform: translate(0, -3px);
-  }
-}
-@keyframes hop {
-  80% {
-    translate: 0 -3px;
-  }
-  88% {
-    translate: 0;
-  }
-}
-@keyframes blink {
-  45% {
-    transform: scaleY(0.34);
-  }
-  50% {
-    transform: none;
+    transform: translate(0, -1.5px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #coffee .steam,
-  #discord svg,
-  #discord .eyes {
+  #coffee .steam {
     animation: none;
   }
 }
