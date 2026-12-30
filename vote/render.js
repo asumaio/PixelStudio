@@ -159,20 +159,21 @@ for (const image of IMAGES) {
   for (const name of fs.readdirSync(folder)) {
     if (!wanted.has(name)) fs.rmSync(path.join(folder, name))
   }
-  // the original, to compare with
-  const original = await page.evaluate(() => {
-    const { sourceImage } = window.pixelStudio.state
-    const scale = Math.min(1, 640 / sourceImage.width)
-    const canvas = document.createElement('canvas')
-    canvas.width = sourceImage.width * scale
-    canvas.height = sourceImage.height * scale
-    canvas.getContext('2d').drawImage(sourceImage, 0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/webp', 0.9)
-  })
-  fs.writeFileSync(
-    path.join(folder, 'original.webp'),
-    Buffer.from(original.split(',')[1], 'base64'),
-  )
+  // the original, to compare with. It does not depend on the engine, and every system encodes
+  // WebP a little differently, so it is only written once.
+  const originalFile = path.join(folder, 'original.webp')
+  if (!fs.existsSync(originalFile)) {
+    const original = await page.evaluate(() => {
+      const { sourceImage } = window.pixelStudio.state
+      const scale = Math.min(1, 640 / sourceImage.width)
+      const canvas = document.createElement('canvas')
+      canvas.width = sourceImage.width * scale
+      canvas.height = sourceImage.height * scale
+      canvas.getContext('2d').drawImage(sourceImage, 0, 0, canvas.width, canvas.height)
+      return canvas.toDataURL('image/webp', 0.9)
+    })
+    fs.writeFileSync(originalFile, Buffer.from(original.split(',')[1], 'base64'))
+  }
 
   data.images.push({ id: image.id, group: image.group, credit: image.credit, hashes })
   console.log(image.id, new Set(Object.values(hashes)).size, 'different results')
