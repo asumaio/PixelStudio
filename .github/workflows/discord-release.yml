@@ -1,0 +1,37 @@
+# Announces every published release in the Discord server's #releases channel.
+# Needs the repository secret DISCORD_RELEASES_WEBHOOK (the channel's webhook URL).
+name: Discord release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post the release card
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          ROLE: "1587964629890371624" # the "Releases ping" role
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          jq -n '{
+            username: "Pixel Studio",
+            avatar_url: "https://studio.asuma.site/icon-180.png",
+            flags: 32768,
+            allowed_mentions: {roles: [env.ROLE]},
+            components: [{type: 17, components: [
+              {type: 10, content: "<@&\(env.ROLE)>\n## 🚀 Pixel Studio \(env.TAG)"},
+              {type: 10, content: (if env.BODY == "" then "A new version is out." else env.BODY[0:3500] end)},
+              {type: 12, items: [{media: {url: "https://raw.githubusercontent.com/asumaio/PixelStudio/main/docs/img/studio.png"}}]},
+              {type: 1, components: [
+                {type: 2, style: 5, label: "Release notes", url: env.URL},
+                {type: 2, style: 5, label: "Try it", url: "https://studio.asuma.site"}
+              ]}
+            ]}]
+          }' | curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$WEBHOOK?with_components=true"
