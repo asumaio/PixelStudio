@@ -1,6 +1,7 @@
 /** Opening an image file. */
 
 import { refresh } from '../convert/convert'
+import { closeArea } from '../editor/area'
 import { artLayer } from '../editor/canvas'
 import { setTool } from '../editor/toolbar'
 import { syncControls } from '../settings/controls'
@@ -62,9 +63,10 @@ function guessStyle(image) {
 
 // Starts converting `image`. `keepWidth` is used after a crop; `saved` are settings to restore.
 export function setImage(image: any, keepWidth?: boolean, saved?: any) {
+  closeArea()
   const keepChanges = keepWidth && isModified()
   image.pix ??= detectPixelArt(image)
-  state.selection = state.selectionAdjust = null
+  state.selection = null
   state.sourceImage = image
   state.rendered = null
   state.converted = null

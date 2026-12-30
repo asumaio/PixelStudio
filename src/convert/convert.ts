@@ -1,7 +1,9 @@
 /** Converts the current image and shows the result. */
 
 import { applyDithering } from '../dither/apply'
+import { closeArea, imageSettings } from '../editor/area'
 import { artLayer } from '../editor/canvas'
+import { scheduleArea } from '../editor/selection'
 import { renderToolOptions } from '../editor/toolbar'
 import { fit, paint } from '../editor/view'
 import type { ConvertResult } from '../engine/types'
@@ -14,20 +16,26 @@ import { hidePreview, showPreview } from './preview'
 import { runConversion } from './runner'
 import { updateThumbnails } from './thumbnails'
 
+// converts again after a change in the panel: the selected area, or the whole image
 export function schedule() {
+  if (state.imageKept) return scheduleArea()
+  scheduleImage()
+}
+
+function scheduleImage() {
   if (!state.sourceImage) return
   clearTimeout(state.conversionTimer)
   state.conversionTimer = window.setTimeout(convert, 200)
 }
 
 export function refresh() {
-  schedule()
+  scheduleImage()
   updateThumbnails()
 }
 
 function convert() {
   const [width, height] = targetSize()
-  const used = { ...state.settings }
+  const used = { ...imageSettings() }
   $('hh').textContent = String(height)
   if (!state.ownedColors.size) {
     $('info').textContent = 'Enable at least one colour.'
@@ -65,7 +73,7 @@ function showResult(result: ConvertResult, used, paletteIds: number[]) {
   if (!state.ditherMask || state.ditherMask.length !== state.artWidth * state.artHeight) {
     state.ditherMask = new Uint8Array(state.artWidth * state.artHeight)
     state.selection = null
-    state.selectionAdjust = null
+    closeArea()
   }
   state.rendered = applyDithering(
     state.converted,

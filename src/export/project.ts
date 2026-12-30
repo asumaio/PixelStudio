@@ -1,6 +1,7 @@
 /** Project files and autosave. */
 
 import { applyDithering } from '../dither/apply'
+import { closeArea, imageSettings } from '../editor/area'
 import { paint } from '../editor/view'
 import { readImage, setImage } from '../io/open'
 import { GAMES } from '../palette/games'
@@ -22,7 +23,7 @@ export function projectData() {
     game: state.gameId,
     owned: [...state.ownedColors],
     width: state.artWidth,
-    settings: state.settings,
+    settings: imageSettings(),
     edits: [...state.edits],
     mask: state.ditherMask ? [...state.ditherMask.entries()].filter(([, v]) => v) : [],
     image: canvas.toDataURL(),
@@ -69,6 +70,7 @@ export async function openProject(file: File) {
       project.owned.filter((k: number) => k >= 0 && k < state.paletteHex.length),
     )
     renderPalette()
+    closeArea()
     state.settings = readSettings(project.settings)
     state.styleId = ''
     $('w').value = String(+project.width)

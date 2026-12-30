@@ -340,6 +340,24 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert(await page.locator('#dcolor').isHidden(), 'dot colour shown with nothing to colour')
   ok('shading works in every method')
 
+  // with an area selected, the panel changes only that area and then gives the image back
+  const pixels = () =>
+    page.evaluate(() => {
+      const { state } = pixelStudio
+      return state.rendered.reduce((all, color, i) => all.concat(state.edits.get(i) ?? color), [])
+    })
+  const whole = await page.evaluate(() => JSON.stringify(pixelStudio.state.settings))
+  const untouched = await pixels()
+  await page.keyboard.press('Control+a')
+  await page.click('#fDots')
+  await page.waitForTimeout(400)
+  await done(page)
+  assert(await page.locator('#w').isHidden(), 'size is shown for an area')
+  await page.keyboard.press('Control+d')
+  assert.strictEqual(await page.evaluate(() => JSON.stringify(pixelStudio.state.settings)), whole)
+  assert.notDeepStrictEqual(await pixels(), untouched, 'the area was not converted')
+  ok('the panel edits the selected area')
+
   // the vote pop-up appears after a while and stays away once answered
   const fresh = await browser.newPage()
   fresh.on('pageerror', (e) => errors.push(e.message))

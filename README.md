@@ -114,19 +114,17 @@ For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Sm
 
 ### Edit only one area
 
-Select with the rectangle (`V`) or draw around something with the lasso (`Q`). A bar appears with actions that change **only the selection**:
+Select with the rectangle (`V`) or draw around something with the lasso (`Q`). While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
 
-| Action                                             | What it does to the selected pixels                 |
-| -------------------------------------------------- | --------------------------------------------------- |
-| Lighten, Darken, + Colour, − Colour, Contrast, B/W | converts them again with that adjustment            |
-| Simplify                                           | fewer, larger patches of colour                     |
-| Smooth                                             | removes isolated pixels                             |
-| Add dots, Remove dots                              | turns the shading on or off there                   |
-| Apply style…                                       | converts just that area with another style          |
-| Paint, Erase                                       | fills with the current colour, or makes transparent |
-| Invert                                             | selects everything else                             |
+A bar over the image has the direct actions:
 
-Here the lasso went around the cat, **Invert** selected everything else, and **B/W** turned only that to greys:
+| Action       | What it does to the selected pixels                 |
+| ------------ | --------------------------------------------------- |
+| Smooth       | removes isolated pixels                             |
+| Paint, Erase | fills with the current colour, or makes transparent |
+| Invert       | selects everything else                             |
+
+Here the lasso went around the cat, **Invert** selected everything else, and the grayscale setting turned only that to greys:
 
 ![The cat outlined with the lasso, with the selection toolbar](docs/img/selection.png)
 

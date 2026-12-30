@@ -171,7 +171,7 @@ for (const preset of PRESETS) Object.assign(preset.settings ?? {}, tuned.presets
 
 // [setting, label, minimum, maximum, group, what it does]
 export const SLIDERS: [string, string, number, number, number, string][] = [
-  ['brightness', 'Brightness', 50, 160, 0, 'Makes the whole image lighter or darker.'],
+  ['brightness', 'Brightness', 50, 160, 0, 'Lighter or darker.'],
   ['saturation', 'Saturation', 0, 200, 0, 'How strong the colours are.'],
   ['contrast', 'Contrast', 50, 180, 0, 'Difference between lights and shadows.'],
   ['softColors', 'Soft colours (skin)', 0, 5, 0, 'Higher: fewer harsh oranges on skin.'],

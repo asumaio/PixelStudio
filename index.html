@@ -161,18 +161,24 @@
 
       <div class="page" id="p-convert">
         <p class="hint" id="noImage">Open an image to choose the size, method and preset.</p>
-        <h2>Size</h2>
-        <div class="row segments" id="sizes">
-          <button type="button" data-px="128">128</button
-          ><button type="button" data-px="256">256</button
-          ><button type="button" data-px="500">500</button
-          ><button type="button" data-f="1">Original</button>
+        <div id="areaBar" hidden>
+          <p><b>Selected area</b>Changes here only affect it.</p>
+          <button type="button" id="areaDone">Done</button>
         </div>
-        <div class="row" style="margin-top: 6px">
-          <input type="number" id="w" min="8" max="4000" value="256" style="width: 84px" />×
-          <b id="hh">–</b> px
+        <div id="sizeSection">
+          <h2>Size</h2>
+          <div class="row segments" id="sizes">
+            <button type="button" data-px="128">128</button
+            ><button type="button" data-px="256">256</button
+            ><button type="button" data-px="500">500</button
+            ><button type="button" data-f="1">Original</button>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <input type="number" id="w" min="8" max="4000" value="256" style="width: 84px" />×
+            <b id="hh">–</b> px
+          </div>
+          <p class="hint" id="sizeInfo"></p>
         </div>
-        <p class="hint" id="sizeInfo"></p>
 
         <div class="heading">
           <h2>Method</h2>
@@ -254,7 +260,7 @@
 
         <div id="fine"></div>
 
-        <details class="fold">
+        <details class="fold" id="dotFold">
           <summary>Dots in some areas only</summary>
           <p class="hint">Paint over the image. Works with any shading.</p>
           <div class="row">
