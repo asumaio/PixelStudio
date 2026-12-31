@@ -17,6 +17,11 @@ let unavailable = false
 let nextId = 0
 const pending = new Map<number, Pending>()
 
+// for a worker that has others working beside it: no band workers of its own
+export function keepOnOneCore() {
+  unavailable = true
+}
+
 // one worker per core, leaving one free for the page
 function workerCount() {
   if (unavailable || typeof Worker === 'undefined') return 0
