@@ -28,6 +28,25 @@ export const TUNING = {
     foliagePenalty: 0.012,
   },
 
+  // colour choice for photos (color/perceptual.ts, color/denoise-wanted.ts)
+  perceptual: {
+    lightnessWeight: 1.3, // for the "balanced" matching
+    hueWeight: 2.5, // on top of the plain distance, for the "balanced" matching
+    lossWeight: 2, // a colour losing chroma
+    gainWeight: 0.5, // a calm colour gaining chroma, per step of "soft colours" (plus one)
+    visibleChroma: 0.04, // below this a colour is nearly grey and may lose its tint
+    vividChroma: 0.12, // above this a colour may come out more colourful...
+    vividRange: 0.08, // ...and this far below it, not at all
+    tintedChroma: 0.03, // below this a colour is turning into grey...
+    neutralRange: 0.02, // ...and this far below, it is grey:
+    neutralWeight: 20, // a tinted paint for it (blue-grey, brown) shows at once
+    shadowLightness: 0.55, // below this a colour is turning into shadow...
+    shadowRange: 0.2, // ...fully this far below
+    shadowHue: 1, // how much more a change of hue costs there
+    burgundyWeight: 15, // a shadow of brown taking a crimson paint
+    grain: 0.025, // colour differences of this size count as grain (OKLab)
+  },
+
   // dark areas (tones.js)
   shadows: {
     deepDetailBase: 28, // grey level a dark area opens up to, enough to leave pure black
@@ -73,6 +92,8 @@ export const TUNING = {
     maxGreyContrast: 0.07, // two colours further apart than this never share a pattern
     contrastPenalty: 0.25, // the more they differ, the more the dots show
     patternPenalty: 0.0006, // a solid colour wins when it is about as close
+    darkLightness: 0.4, // dots between colours darker than this shimmer...
+    darkPatternFactor: 6, // ...so they need to gain this much more
     hueContrast: 3,
     minHueCosine: 0.75, // two tinted colours this far apart in hue never share a pattern
     tintedChroma: 0.015, // above this a colour has a hue to clash with

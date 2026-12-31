@@ -1,6 +1,7 @@
 /** General path for photos and drawings. */
 
-import { createColorMatcher } from '../color/matcher'
+import { denoiseWanted } from '../color/denoise-wanted'
+import { createPerceptualMatcher } from '../color/perceptual'
 import { rgbToLab } from '../color/space'
 import { refineDetail } from '../detail/refine'
 import { boostDimTexture } from '../image/clarity'
@@ -84,8 +85,13 @@ export async function convertWithFilters(
 
   // 4. choose the colours
   const lab = palette.map((c) => rgbToLab(...c))
-  const match = createColorMatcher(options)
-  const { chosen, indices: chosenIndices } = chooseColors(data, count, lab, match)
+  const match = createPerceptualMatcher(options)
+  const { chosen, indices: chosenIndices } = chooseColors(
+    denoiseWanted(data, width, height),
+    count,
+    lab,
+    match,
+  )
   let indices: any = chosenIndices
 
   // 5. clean up and redraw lines
@@ -112,11 +118,32 @@ export async function convertWithFilters(
   const { blendColor, blendAmount } = findBlendColors(indices, stroke, source, lab, chosen)
   let shading: any = null
   if (options.shade && options.pattern === 'mix') {
-    shading = shadeWithMixes(source, indices, protect, palette, options)
+    const calm = denoiseWanted(source, width, height)
+    shading = shadeWithMixes(calm, indices, protect, palette, options)
   } else if (options.shade) {
-    shading = shadeWithPatterns(smooth, indices, protect, lab, palette, options, width, height)
+    shading = shadeWithPatterns(
+      smooth,
+      indices,
+      protect,
+      lab,
+      palette,
+      options,
+      width,
+      height,
+      createPerceptualMatcher,
+    )
     const sharpened = sharpen(detailSource, width, height, TUNING.detail.sharpen)
-    shading = refineDetail(sharpened, detailSource, shading, protect, lab, options, width, height)
+    shading = refineDetail(
+      sharpened,
+      detailSource,
+      shading,
+      protect,
+      lab,
+      options,
+      width,
+      height,
+      createPerceptualMatcher,
+    )
   }
   return { indices, blendColor, blendAmount, source, width, height, shading }
 }

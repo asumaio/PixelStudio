@@ -17,11 +17,12 @@ export function shadeWithPatterns(
   options: EngineOptions,
   width: number,
   height: number,
+  createMatcher = createColorMatcher,
 ) {
   const count = width * height
   const image = { width, height, count, indices, protect }
   const pixels = smoothGradients(source, image)
-  const match = createColorMatcher(options)
+  const match = createMatcher(options)
   const hard = findHardPixels(pixels, image)
   const inGradient = findGradientPixels(pixels, hard, image)
 

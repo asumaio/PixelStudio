@@ -32,11 +32,12 @@ export function refineDetail(
   options: EngineOptions,
   width: number,
   height: number,
+  createMatcher = createColorMatcher,
 ) {
   const t = TUNING.detail
   const count = width * height
   const image = { width, height, count }
-  const match = createColorMatcher(options)
+  const match = createMatcher(options)
   const wanted = new Float32Array(count * 3)
   const active = new Uint8Array(count)
   for (let i = 0; i < count; i++) {

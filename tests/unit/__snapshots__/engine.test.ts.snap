@@ -32,9 +32,9 @@ exports[`convertImage > clean regions photo 1`] = `
 
 exports[`convertImage > faithful 1`] = `
 {
-  "blend": "8740220fab45",
-  "indices": "003a14edb19e",
-  "shading": "cd823e7c23ea 55cdce9135a4 96cb55296ad8",
+  "blend": "1d94a38d23df",
+  "indices": "f13a67297bd3",
+  "shading": "874ab59e574c 74e657839df2 94e43eba0436",
   "size": "72x72",
   "source": "bb5e280858b4",
 }
@@ -52,9 +52,9 @@ exports[`convertImage > faithful drawing 1`] = `
 
 exports[`convertImage > filtered drawing 1`] = `
 {
-  "blend": "6df88881b771",
-  "indices": "f71ac8e36636",
-  "shading": "530cf60d95cd fe7fab994c3d 73b9e7643401",
+  "blend": "99e88112ab7e",
+  "indices": "af016c0e3b5b",
+  "shading": "5f4b1e34db39 764b1d5b1095 824fc8de85df",
   "size": "72x72",
   "source": "baed913d45ed",
 }
@@ -62,9 +62,9 @@ exports[`convertImage > filtered drawing 1`] = `
 
 exports[`convertImage > filtered photo 1`] = `
 {
-  "blend": "72e70653e90e",
-  "indices": "3d6fbca8824f",
-  "shading": "1b3ba5f32ee9 ebfbab7a5806 467ff1aa373a",
+  "blend": "2619e40d4d9b",
+  "indices": "3227d7c8d489",
+  "shading": "e5963e528634 ebfbab7a5806 467ff1aa373a",
   "size": "72x72",
   "source": "ce80345d0959",
 }
@@ -102,8 +102,8 @@ exports[`convertImage > flat flag large 1`] = `
 
 exports[`convertImage > large single scale 1`] = `
 {
-  "blend": "ec049c111091",
-  "indices": "6bc279cf42ec",
+  "blend": "8d59696b5230",
+  "indices": "75bcd47f735f",
   "shading": null,
   "size": "140x140",
   "source": "b2e7e24be608",
@@ -112,9 +112,9 @@ exports[`convertImage > large single scale 1`] = `
 
 exports[`convertImage > night scene 1`] = `
 {
-  "blend": "16c40ea60115",
-  "indices": "32406d42a12b",
-  "shading": "30fd160c1444 2a94f5521f73 26b6032cacd0",
+  "blend": "50701d516f88",
+  "indices": "a7f718982dda",
+  "shading": "ba12ccf091f9 c13bf69f8000 c80b3b82827c",
   "size": "72x72",
   "source": "38dc35f38207",
 }
@@ -162,9 +162,9 @@ exports[`convertImage > painted with colour mix 1`] = `
 
 exports[`convertImage > small drawing auto stroke 1`] = `
 {
-  "blend": "dd4ef9f7f7f6",
-  "indices": "b5b457916dc6",
-  "shading": "4d4356f86f2f ea9d5d0f6332 c7142a7ad9f7",
+  "blend": "c7484bc3021a",
+  "indices": "578a27eda8e1",
+  "shading": "f59a5bf7814a f15180d5b2c5 8b7ffd410732",
   "size": "96x96",
   "source": "0460846e393d",
 }

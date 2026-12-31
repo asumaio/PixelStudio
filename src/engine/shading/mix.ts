@@ -3,7 +3,7 @@
  * colours that looks closest to it from a distance.
  */
 
-import { createColorMatcher } from '../color/matcher'
+import { createPerceptualMatcher } from '../color/perceptual'
 import { chroma, linearToSrgb, rgbToLab, srgbToLinear } from '../color/space'
 import { TUNING } from '../tuning'
 import type { ColorMatch, EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
@@ -63,7 +63,10 @@ export function listPaints(rgb: Rgb[], strength: number): Paint[] {
       // only the half and half checkerboard: sparser dots read as noise, not as a colour
       const seen = [0, 1, 2].map((c) => linearToSrgb((linear[base][c] + linear[dot][c]) / 2)) as Rgb
       const penalty =
-        (TUNING.mix.contrastPenalty * contrast * 0.25 + TUNING.mix.patternPenalty) / strength
+        (TUNING.mix.contrastPenalty * contrast * 0.25 +
+          TUNING.mix.patternPenalty *
+            (lab[base][0] < TUNING.mix.darkLightness ? TUNING.mix.darkPatternFactor : 1)) /
+        strength
       paints.push({ a: base, b: dot, level: 4, lab: rgbToLab(...seen), penalty })
     }
   }
@@ -103,7 +106,7 @@ export function shadeWithMixes(
   const secondary = new Int16Array(count).fill(-1)
   const level = new Uint8Array(count)
   const paints = listPaints(rgb, options.shadeStrength || 1)
-  const match = createColorMatcher(options)
+  const match = createPerceptualMatcher(options)
   const cache = new Map<number, Paint>()
 
   for (let i = 0; i < count; i++) {
