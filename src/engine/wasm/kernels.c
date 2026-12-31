@@ -971,3 +971,86 @@ i32 EXPORT(best_gain)(const f32 *costs, i32 paints, i32 groups, const f32 *best,
   *gainOut = pickGain;
   return pick;
 }
+
+/* ---- where dots may go (see shading/analyse.ts) ---- */
+
+static inline f64 lab_gap(const f32 *pixels, i32 i, i32 j) {
+  f64 d0 = (f64)pixels[j * 3] - pixels[i * 3], d1 = (f64)pixels[j * 3 + 1] - pixels[i * 3 + 1],
+      d2 = (f64)pixels[j * 3 + 2] - pixels[i * 3 + 2];
+  return d0 * d0 + d1 * d1 + d2 * d2;
+}
+
+/* outlines and details; `protect` may be 0, `hard` starts as zeros */
+void EXPORT(hard_pixels)(const f32 *pixels, const i16 *indices, const u8 *protect, u8 *hard,
+                         i32 width, i32 count) {
+  for (i32 i = 0; i < count; i++) {
+    if (indices[i] < 0 || (protect && protect[i])) {
+      hard[i] = 1;
+      continue;
+    }
+    i32 next[4] = {(i + 1) % width ? i + 1 : -1, i % width ? i - 1 : -1,
+                   i + width < count ? i + width : -1, i - width};
+    for (i32 n = 0; n < 4; n++) {
+      i32 j = next[n];
+      if (j >= 0 && (indices[j] < 0 || lab_gap(pixels, i, j) > 0.0045)) {
+        hard[i] = 1;
+        break;
+      }
+    }
+  }
+}
+
+/* how much the colour changes through pixel i along one direction, walking both ways until an edge */
+static inline f64 slope_along(const f32 *pixels, const u8 *hard, i32 reach, i32 i, i32 step,
+                              i32 position, i32 end) {
+  i32 before = 0;
+  while (before < reach && before < position && !hard[i - (before + 1) * step]) before++;
+  i32 after = 0;
+  while (after < reach && position + after + 1 < end && !hard[i + (after + 1) * step]) after++;
+  i32 length = before + after;
+  if (length < reach) return 0;
+  i32 a = (i - before * step) * 3, b = (i + after * step) * 3;
+  f64 k = (2.0 * reach) / length;
+  f64 d0 = (f64)pixels[a] - pixels[b], d1 = (f64)pixels[a + 1] - pixels[b + 1],
+      d2 = (f64)pixels[a + 2] - pixels[b + 2];
+  return (d0 * d0 + 2 * (d1 * d1) + 2 * (d2 * d2)) * k * k;
+}
+
+/* `inGradient` starts as zeros */
+void EXPORT(gradient_pixels)(const f32 *pixels, const u8 *hard, u8 *inGradient, i32 width,
+                             i32 height, i32 reach, f64 threshold) {
+  for (i32 y = 0; y < height; y++) {
+    for (i32 x = 0; x < width; x++) {
+      i32 i = y * width + x;
+      if (hard[i]) continue;
+      f64 slope = slope_along(pixels, hard, reach, i, 1, x, width) +
+                  slope_along(pixels, hard, reach, i, width, y, height);
+      if (slope > threshold) inGradient[i] = 1;
+    }
+  }
+}
+
+/* in-between pixels join the closer side (see painter/smooth.ts); `result` starts as a copy */
+void EXPORT(sharpen_transitions)(const f32 *pixels, f32 *result, const u8 *opaque, i32 width,
+                                 i32 height) {
+  for (i32 y = 0; y < height; y++) {
+    for (i32 x = 0; x < width; x++) {
+      i32 i = y * width + x;
+      if (!opaque[i]) continue;
+      f64 low = 9, high = -9;
+      i32 darkest = i, lightest = i;
+      for (i32 j = imax(0, y - 1); j <= imin(height - 1, y + 1); j++) {
+        for (i32 q = imax(0, x - 1); q <= imin(width - 1, x + 1); q++) {
+          i32 p = j * width + q;
+          if (!opaque[p]) continue;
+          f64 l = pixels[p * 3];
+          if (l < low) low = l, darkest = p;
+          if (l > high) high = l, lightest = p;
+        }
+      }
+      if (high - low < 0.09) continue;
+      i32 side = pixels[i * 3] - low < (high - pixels[i * 3]) * 1.15 ? darkest : lightest;
+      for (i32 c = 0; c < 3; c++) result[i * 3 + c] = pixels[side * 3 + c];
+    }
+  }
+}

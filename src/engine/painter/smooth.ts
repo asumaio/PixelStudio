@@ -2,7 +2,6 @@
 
 import { TUNING } from '../tuning'
 import { withKernels } from '../wasm/kernels'
-import { labAt } from './distance'
 
 // Step 1: clean edges. In-between pixels join the closer side.
 export function sharpenTransitions(
@@ -11,36 +10,13 @@ export function sharpenTransitions(
   passes: number,
 ) {
   for (let pass = 0; pass < passes; pass++) {
-    const result = pixels.slice()
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = y * width + x
-        if (!opaque[i]) continue
-        let low = 9
-        let high = -9
-        let darkest = i
-        let lightest = i
-        for (let j = Math.max(0, y - 1); j <= Math.min(height - 1, y + 1); j++) {
-          for (let q = Math.max(0, x - 1); q <= Math.min(width - 1, x + 1); q++) {
-            const p = j * width + q
-            if (!opaque[p]) continue
-            const l = pixels[p * 3]
-            if (l < low) {
-              low = l
-              darkest = p
-            }
-            if (l > high) {
-              high = l
-              lightest = p
-            }
-          }
-        }
-        if (high - low < 0.09) continue
-        const side = pixels[i * 3] - low < (high - pixels[i * 3]) * 1.15 ? darkest : lightest
-        result.set(labAt(pixels, side), i * 3)
-      }
-    }
-    pixels = result
+    const source = pixels
+    const result = source.slice()
+    pixels = withKernels(({ kernels, put, get }) => {
+      const to = put(result)
+      kernels.sharpen_transitions(put(source), to, put(opaque), width, height)
+      return get(to, result)
+    })
   }
   return pixels
 }

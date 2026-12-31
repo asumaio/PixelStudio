@@ -17,8 +17,17 @@ export function createColorMatcher({
   softColors: number
 }) {
   const t = TUNING.match
+  // the same wanted colour is usually scored against every paint: its chroma is worked out once
+  let lastA = 0
+  let lastB = 0
+  let lastChroma = 0
   return (wanted: Lab, paint: Lab) => {
-    const wantedChroma = chroma(wanted)
+    if (wanted[1] !== lastA || wanted[2] !== lastB) {
+      lastA = wanted[1]
+      lastB = wanted[2]
+      lastChroma = chroma(wanted)
+    }
+    const wantedChroma = lastChroma
     const paintChroma = chroma(paint)
     const abDistance = (wanted[1] - paint[1]) ** 2 + (wanted[2] - paint[2]) ** 2
     const hueDistance = Math.max(0, abDistance - (wantedChroma - paintChroma) ** 2)
