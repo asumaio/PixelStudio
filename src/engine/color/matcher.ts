@@ -2,6 +2,7 @@
 
 import { TUNING } from '../tuning'
 import type { Lab } from '../types'
+import { withKernels } from '../wasm/kernels'
 import { chroma } from './space'
 
 // Returns score(wanted, paint): how bad it is to use `paint` where the image has `wanted`.
@@ -80,4 +81,59 @@ export function createColorMatcher({
     }
     return score
   }
+}
+
+// the numbers the WebAssembly version of the matcher needs, in the order of `Match` in kernels.c
+export function matchParameters({
+  lightnessWeight,
+  chromaWeight,
+  softColors,
+}: {
+  lightnessWeight: number
+  chromaWeight: number
+  softColors: number
+}) {
+  const t = TUNING.match
+  return Float64Array.of(
+    lightnessWeight,
+    chromaWeight,
+    softColors,
+    t.hueWeight,
+    t.visibleChroma,
+    t.warmVisibleChroma,
+    t.greyChroma,
+    t.greyingFactor,
+    t.coldShadowPenalty,
+    t.warmToGreenPenalty,
+    t.oliveRedLimit,
+    t.hueSwapPenalty,
+    t.foliageChroma,
+    t.foliagePenalty,
+  )
+}
+
+// The same scores for every pair of a wanted colour and a paint, row by row, as 32-bit floats.
+export function scoreTable(
+  settings: { lightnessWeight: number; chromaWeight: number; softColors: number },
+  wanted: Lab[],
+  lab: Lab[],
+) {
+  const parameters = matchParameters(settings)
+  const colors = Float64Array.from(wanted.flat())
+  const paints = Float64Array.from(lab.flat())
+  const paintChroma = Float64Array.from(lab, chroma)
+  const scores = new Float32Array(wanted.length * lab.length)
+  return withKernels(({ kernels, put, room, get }) => {
+    const table = room(scores)
+    kernels.match_table(
+      put(parameters),
+      put(colors),
+      wanted.length,
+      put(paints),
+      put(paintChroma),
+      lab.length,
+      table,
+    )
+    return get(table, scores)
+  })
 }

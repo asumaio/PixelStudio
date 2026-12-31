@@ -1,6 +1,7 @@
 /** Edge and texture preparation before forming zones. */
 
 import { TUNING } from '../tuning'
+import { withKernels } from '../wasm/kernels'
 import { labAt } from './distance'
 
 // Step 1: clean edges. In-between pixels join the closer side.
@@ -45,54 +46,20 @@ export function sharpenTransitions(
 }
 
 // Step 2: smooth fine texture without crossing edges.
-// The colour distance is written out here: this loop runs 25 times for every pixel.
 export function smoothTexture(
   pixels: Float32Array,
   { width, height, opaque }: { width: number; height: number; opaque: Uint8Array },
   passes: number,
 ) {
   const threshold = TUNING.painter.textureThreshold ** 2
-  const radius = 2
   for (let pass = 0; pass < passes; pass++) {
     const source = pixels
     const result = source.slice()
-    for (let y = 0; y < height; y++) {
-      const top = Math.max(0, y - radius)
-      const bottom = Math.min(height - 1, y + radius)
-      for (let x = 0; x < width; x++) {
-        const i = y * width + x
-        if (!opaque[i]) continue
-        const left = Math.max(0, x - radius)
-        const right = Math.min(width - 1, x + radius)
-        const ownL = source[i * 3]
-        const ownA = source[i * 3 + 1]
-        const ownB = source[i * 3 + 2]
-        let total = 0
-        let l = 0
-        let a = 0
-        let b = 0
-        for (let j = top; j <= bottom; j++) {
-          const end = j * width + right
-          for (let p = j * width + left; p <= end; p++) {
-            if (!opaque[p]) continue
-            const otherL = source[p * 3]
-            const otherA = source[p * 3 + 1]
-            const otherB = source[p * 3 + 2]
-            const gap = (ownL - otherL) ** 2 + (ownA - otherA) ** 2 + (ownB - otherB) ** 2
-            const ratio = gap / threshold
-            const weight = 1 / (1 + ratio * ratio)
-            total += weight
-            l += weight * otherL
-            a += weight * otherA
-            b += weight * otherB
-          }
-        }
-        result[i * 3] = l / total
-        result[i * 3 + 1] = a / total
-        result[i * 3 + 2] = b / total
-      }
-    }
-    pixels = result
+    pixels = withKernels(({ kernels, put, get }) => {
+      const to = put(result)
+      kernels.smooth_texture(put(source), to, put(opaque), width, height, threshold)
+      return get(to, result)
+    })
   }
   return pixels
 }

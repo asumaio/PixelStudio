@@ -4,6 +4,7 @@ import { rgbToLab } from '../color/space'
 import { neighbors4 } from '../grid'
 import { TUNING } from '../tuning'
 import type { Indices } from '../types'
+import { withKernels } from '../wasm/kernels'
 
 // lab colour of every pixel, with gradients smoothed without crossing edges
 export function smoothGradients(
@@ -15,53 +16,16 @@ export function smoothGradients(
     indices,
   }: { width: number; height: number; count: number; indices: Indices },
 ) {
-  let pixels = new Float32Array(count * 3)
+  const pixels = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
     if (source[i * 4 + 3] >= 128) {
       pixels.set(rgbToLab(source[i * 4], source[i * 4 + 1], source[i * 4 + 2]), i * 3)
     }
   }
-  const tolerance = 0.006
-  const radius = 3
-  for (let pass = 0; pass < 4; pass++) {
-    const result = new Float32Array(count * 3)
-    const vertical = pass % 2
-    const step = vertical ? width : 1
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = y * width + x
-        const p = i * 3
-        if (indices[i] < 0) continue
-        const l = pixels[p]
-        const a = pixels[p + 1]
-        const b = pixels[p + 2]
-        const position = vertical ? y : x
-        const end = vertical ? height : width
-        let total = 0
-        let sumL = 0
-        let sumA = 0
-        let sumB = 0
-        for (let r = -radius; r <= radius; r++) {
-          if (position + r < 0 || position + r >= end || indices[i + r * step] < 0) continue
-          const q = (i + r * step) * 3
-          const difference =
-            (pixels[q] - l) ** 2 + (pixels[q + 1] - a) ** 2 + (pixels[q + 2] - b) ** 2
-          const weight = 1 - difference / tolerance
-          if (weight > 0) {
-            total += weight
-            sumL += weight * pixels[q]
-            sumA += weight * pixels[q + 1]
-            sumB += weight * pixels[q + 2]
-          }
-        }
-        result[p] = sumL / total
-        result[p + 1] = sumA / total
-        result[p + 2] = sumB / total
-      }
-    }
-    pixels = result
-  }
-  return pixels
+  return withKernels(({ kernels, put, get }) => {
+    const out = kernels.smooth_gradients(put(pixels), put(indices), width, height)
+    return get(out, pixels)
+  })
 }
 
 // outlines and details never get dots

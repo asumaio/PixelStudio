@@ -1,6 +1,5 @@
 /** Detail pass over the artist shading. */
 
-import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { TUNING } from '../tuning'
 import type { EngineOptions, Lab, Shading } from '../types'
@@ -36,7 +35,6 @@ export function refineDetail(
   const t = TUNING.detail
   const count = width * height
   const image = { width, height, count }
-  const match = createColorMatcher(options)
   const wanted = new Float32Array(count * 3)
   const active = new Uint8Array(count)
   for (let i = 0; i < count; i++) {
@@ -70,7 +68,7 @@ export function refineDetail(
   keepGoodPatterns(free, shading, wanted, texture, plain, active)
   keepBackground(free, current, shading, wanted, active, lab.length)
 
-  const candidates = rankCandidates(current, free, wanted, lab, match)
+  const candidates = rankCandidates(current, free, wanted, lab, options)
   optimise(current, free, candidates, wanted, active, chromaCap, lab, image)
 
   for (let i = 0; i < count; i++) {

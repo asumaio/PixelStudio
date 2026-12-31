@@ -1,10 +1,16 @@
 /** Selection of the palette colours used by the image. */
 
+import { scoreTable } from '../color/matcher'
 import { rgbToLab } from '../color/space'
-import type { ColorMatch, Lab, Pixels } from '../types'
+import type { Lab, Pixels } from '../types'
 
 // Picks the set of palette colours that best covers the image, then gives each pixel one of them.
-export function chooseColors(data: Pixels, count: number, lab: Lab[], match: ColorMatch) {
+export function chooseColors(
+  data: Pixels,
+  count: number,
+  lab: Lab[],
+  settings: { lightnessWeight: number; chromaWeight: number; softColors: number },
+) {
   // histogram with 6 bits per channel, to stay quick on huge images
   const binOfColor = new Int32Array(1 << 18).fill(-1)
   const colors = []
@@ -22,7 +28,12 @@ export function chooseColors(data: Pixels, count: number, lab: Lab[], match: Col
     colors[binOfColor[key]].n++
     colorOfPixel[i] = binOfColor[key]
   }
-  const scores = colors.map((color) => Float32Array.from(lab, (paint) => match(color.lab, paint)))
+  const table = scoreTable(
+    settings,
+    colors.map((color) => color.lab),
+    lab,
+  )
+  const scores = colors.map((_color, i) => table.subarray(i * lab.length, (i + 1) * lab.length))
 
   // add one palette colour at a time: the one that improves the image the most
   const chosen = []
