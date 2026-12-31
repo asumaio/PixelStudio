@@ -945,3 +945,29 @@ i32 EXPORT(thin_strokes)(const u8 *data, u8 *mask, i32 width, i32 height, i32 sc
   }
   return found;
 }
+
+/* ---- choosing paints ---- */
+
+/* The greedy part of choosing colours: adds, one at a time, the paint that lowers the total cost of
+   all groups the most. `costs` has one row per paint and one column per group, `weights` how much
+   each group counts, `best` the lowest cost of each group so far. Returns the paint with the largest
+   gain above `minimum`, or -1; its gain goes to `gainOut`. Paints marked in `skip` are left out. */
+i32 EXPORT(best_gain)(const f32 *costs, i32 paints, i32 groups, const f32 *best,
+                      const f64 *weights, const u8 *skip, f64 minimum, f64 *gainOut) {
+  i32 pick = -1;
+  f64 pickGain = minimum;
+  for (i32 k = 0; k < paints; k++) {
+    if (skip[k]) continue;
+    const f32 *cost = costs + (unsigned long)k * groups;
+    f64 gain = 0;
+    for (i32 i = 0; i < groups; i++) {
+      if (cost[i] < best[i]) gain += ((f64)best[i] - (f64)cost[i]) * weights[i];
+    }
+    if (gain > pickGain) {
+      pickGain = gain;
+      pick = k;
+    }
+  }
+  *gainOut = pickGain;
+  return pick;
+}

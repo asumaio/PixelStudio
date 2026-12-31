@@ -1,6 +1,7 @@
 /** Building and selecting solid and two-colour paints. */
 
 import { chroma, linearToSrgb, rgbToLab, srgbToLinear } from '../color/space'
+import { pickGreedily } from '../pipeline/greedy'
 import { TUNING } from '../tuning'
 import type { ColorMatch, Lab, Rgb } from '../types'
 import { contrastBetween, darkPenalty, isGrey, warmPenalty } from './criteria'
@@ -173,24 +174,26 @@ export function selectPaints(
   }
   // then whatever improves the rest of the image the most, while it is still worth it
   let largestGain = 0
-  while (selected.length < Math.min(48, options.length)) {
-    let pick = -1
-    let pickGain = 0
-    for (let k = 0; k < options.length; k++) {
-      let gain = 0
-      const cost = costs[k]
-      for (let i = 0; i < biggest.length; i++) {
-        if (cost[i] < bestCost[i]) gain += (bestCost[i] - cost[i]) * Math.sqrt(biggest[i].n)
-      }
-      if (gain > pickGain) {
-        pickGain = gain
-        pick = k
-      }
-    }
-    if (pick < 0) break
-    largestGain = Math.max(largestGain, pickGain)
-    if (selected.length > 5 && pickGain < largestGain * 0.0002) break
-    select(pick)
+  const limit = Math.min(48, options.length)
+  if (selected.length < limit) {
+    const table = new Float32Array(options.length * biggest.length)
+    costs.forEach((cost, k) => table.set(cost, k * biggest.length))
+    const weights = Float64Array.from(biggest, (group: any) => Math.sqrt(group.n))
+    // a paint already selected cannot gain anything more, so none needs to be left out
+    pickGreedily(
+      table,
+      options.length,
+      bestCost,
+      weights,
+      new Uint8Array(options.length),
+      0,
+      (pick, gain) => {
+        largestGain = Math.max(largestGain, gain)
+        if (selected.length > 5 && gain < largestGain * 0.0002) return false
+        selected.push(options[pick])
+        return selected.length < limit
+      },
+    )
   }
   return selected
 }
