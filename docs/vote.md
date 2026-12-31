@@ -26,7 +26,7 @@ changes, and whenever you start it from the Actions tab.
    always vote on what the studio draws today.
 3. When people clearly prefer a setting (at least 100 votes, and the whole 95% interval above the
    current value), it opens a **pull request** that changes
-   [`src/settings/tuned.json`](../src/settings/tuned.json) and shows today's and the proposed
+   [`src/tuned.json`](../src/tuned.json) and shows today's and the proposed
    conversion. Presets only change when you merge it.
 
 It tunes settings and engine constants that already exist. It cannot fix a bug or invent a
