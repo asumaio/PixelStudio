@@ -12,7 +12,7 @@ Picking a preset sets all the values below it. If you then change one, the prese
 
 ## Methods and presets
 
-Each method card previews your own image, zoomed on a detail. **Automatic** picks a method and a preset from the look of the image.
+Each method card previews your own image, zoomed on a detail. **Automatic** picks a method and a preset from the look of the image; black and white photos get Portrait, which keeps more of their detail.
 
 | Method       | Preset          | What it does                                               | Use it for                               |
 | ------------ | --------------- | ---------------------------------------------------------- | ---------------------------------------- |

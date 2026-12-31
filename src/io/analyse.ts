@@ -103,6 +103,20 @@ export function looksPhoto(image) {
   )
 }
 
+// black and white: almost no pixel has a colour (a sepia tint is a colour)
+export function looksGrey(image) {
+  const { data } = sample(image, 200)
+  let seen = 0
+  let grey = 0
+  for (let p = 0; p < data.length; p += 4) {
+    if (data[p + 3] < 128) continue
+    seen++
+    const high = Math.max(data[p], data[p + 1], data[p + 2])
+    if (high - Math.min(data[p], data[p + 1], data[p + 2]) <= 12) grey++
+  }
+  return grey > seen * 0.98
+}
+
 // brightness of every pixel and, sorted, how much each one differs from its neighbours
 function textureProfile({ data, width, height }: { data: Pixels; width: number; height: number }) {
   const luma = new Float32Array(width * height)

@@ -102,5 +102,69 @@ export function findThinStrokes(
       }
     }
   }
+  found -= dropShapeTips(mask, luma, width, height, Math.max(2, scale))
   return found > Math.max(20, Math.sqrt(count) * 0.2) ? mask : null
+}
+
+// A short bit of "line" next to a solid area of its own darkness is the tip or corner of that shape
+// (a letter end, the overshoot of upscaling), and drawing it would invent a dark dot. Short marks
+// on their own stay. `unit` is one pixel of the result. Returns how many pixels were removed.
+function dropShapeTips(
+  mask: Uint8Array,
+  luma: Float32Array,
+  width: number,
+  height: number,
+  unit: number,
+) {
+  const visited = new Uint8Array(mask.length)
+  let removed = 0
+  const directions = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [dx, dy]))
+  // is there a solid area no lighter than `limit` two units away from pixel i?
+  const nextToShape = (i: number, limit: number) => {
+    const x = i % width
+    const y = (i / width) | 0
+    return directions.some(([dx, dy]) => {
+      const cx = x + 2 * unit * dx
+      const cy = y + 2 * unit * dy
+      return directions.every(([sx, sy]) => {
+        const qx = cx + unit * sx
+        const qy = cy + unit * sy
+        if (qx < 0 || qy < 0 || qx >= width || qy >= height) return false
+        const v = luma[qy * width + qx]
+        return v >= 0 && v <= limit
+      })
+    })
+  }
+  for (let seed = 0; seed < mask.length; seed++) {
+    if (!mask[seed] || visited[seed]) continue
+    const piece = [seed]
+    visited[seed] = 1
+    let left = width
+    let right = 0
+    let top = height
+    let bottom = 0
+    let total = 0
+    for (let next = 0; next < piece.length; next++) {
+      const x = piece[next] % width
+      const y = (piece[next] / width) | 0
+      total += luma[piece[next]]
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+      for (const [dx, dy] of directions) {
+        const j = piece[next] + dy * width + dx
+        if (x + dx >= 0 && x + dx < width && mask[j] && !visited[j]) {
+          visited[j] = 1
+          piece.push(j)
+        }
+      }
+    }
+    if (Math.max(right - left, bottom - top) + 1 >= 4 * unit) continue
+    const limit = total / piece.length + 20
+    if (!piece.some((i) => nextToShape(i, limit))) continue
+    for (const i of piece) mask[i] = 0
+    removed += piece.length
+  }
+  return removed
 }

@@ -112,5 +112,18 @@ export function findFineLines(
       if (left + right === 1 && up + down === 1 && !mask[diagonal]) mask[i] = 0
     }
   }
+  if (scale === 1) keepOwnDarkness(mask, lab, depth)
   return { mask, lab, depth }
+}
+
+// The lines are painted darker than they look (see drawFineLines in ../pipeline/lines.ts), which
+// makes up for the blur of shrinking. At the true size there is no blur, and the extra darkening
+// turns soft lines into black scribbles. Raising the colour and lowering the depth keeps the level
+// of the surroundings (lab + depth) and asks for the line's own colour (lab - 0.7 * depth).
+function keepOwnDarkness(mask: Uint8Array, lab: Float32Array, depth: Float32Array) {
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue
+    lab[i * 3] += (0.7 * depth[i]) / 1.7
+    depth[i] /= 1.7
+  }
 }
