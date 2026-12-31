@@ -12,9 +12,9 @@ exports[`convertImage > checkerboard drawing 1`] = `
 
 exports[`convertImage > faithful 1`] = `
 {
-  "blend": "2894aa24a891",
-  "indices": "de0dbea2dcde",
-  "shading": "ac5308bbf4ea 55cdce9135a4 96cb55296ad8",
+  "blend": "8740220fab45",
+  "indices": "003a14edb19e",
+  "shading": "cd823e7c23ea 55cdce9135a4 96cb55296ad8",
   "size": "72x72",
   "source": "bb5e280858b4",
 }
@@ -32,9 +32,9 @@ exports[`convertImage > faithful drawing 1`] = `
 
 exports[`convertImage > filtered drawing 1`] = `
 {
-  "blend": "785f4d36eba6",
-  "indices": "d5e430531d32",
-  "shading": "4b9658149350 fe7fab994c3d 73b9e7643401",
+  "blend": "6df88881b771",
+  "indices": "f71ac8e36636",
+  "shading": "530cf60d95cd fe7fab994c3d 73b9e7643401",
   "size": "72x72",
   "source": "baed913d45ed",
 }
@@ -42,11 +42,11 @@ exports[`convertImage > filtered drawing 1`] = `
 
 exports[`convertImage > filtered photo 1`] = `
 {
-  "blend": "7a73926e94d1",
-  "indices": "98b2db766d25",
-  "shading": "893fc4ff23cb ebfbab7a5806 467ff1aa373a",
+  "blend": "72e70653e90e",
+  "indices": "3d6fbca8824f",
+  "shading": "1b3ba5f32ee9 ebfbab7a5806 467ff1aa373a",
   "size": "72x72",
-  "source": "74dd290a782f",
+  "source": "ce80345d0959",
 }
 `;
 
@@ -92,11 +92,11 @@ exports[`convertImage > large single scale 1`] = `
 
 exports[`convertImage > night scene 1`] = `
 {
-  "blend": "9e8a2de9147e",
-  "indices": "fbe7784cdc35",
-  "shading": "eda95b596600 dbd758a6cd3e f1ccbd143ad7",
+  "blend": "16c40ea60115",
+  "indices": "32406d42a12b",
+  "shading": "30fd160c1444 2a94f5521f73 26b6032cacd0",
   "size": "72x72",
-  "source": "c31519331f61",
+  "source": "38dc35f38207",
 }
 `;
 
@@ -142,10 +142,10 @@ exports[`convertImage > painted with colour mix 1`] = `
 
 exports[`convertImage > small drawing auto stroke 1`] = `
 {
-  "blend": "1704c7524797",
-  "indices": "ca9e892a5176",
-  "shading": "455f7910f48a 35f475276a36 9301cb3d9e3c",
+  "blend": "4b89202c7399",
+  "indices": "04a8d7623e6b",
+  "shading": "4d4356f86f2f ea9d5d0f6332 c7142a7ad9f7",
   "size": "96x96",
-  "source": "0e48409a80fe",
+  "source": "479c89f2b628",
 }
 `;

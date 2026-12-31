@@ -3,6 +3,7 @@
 import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { refineDetail } from '../detail/refine'
+import { boostDimTexture } from '../image/clarity'
 import { mergeSmallIslands, removeBlendedPixels } from '../image/cleanup'
 import { mergeSimilarRegions } from '../image/regions'
 import { sharpen } from '../image/sharpen'
@@ -20,6 +21,7 @@ import type { EngineOptions, Pixels, Rgb } from '../types'
 import { findBlendColors } from './blend'
 import { chooseColors } from './choose-colors'
 import { averageStrokeColors, drawFineLines, enhanceOutlines, paintStroke } from './lines'
+import { drawThinLines, findThinLines } from './thin-lines'
 
 // The general path for photos and drawings: clean the image, choose the colours, clean the result.
 export async function convertWithFilters(
@@ -44,6 +46,9 @@ export async function convertWithFilters(
   if (options.openShadows) {
     liftShadows(data, width * scale, height * scale, options.openShadows / 10)
   }
+
+  // thin lines are read before any smoothing, and only where fine lines are asked for
+  const thinLines = options.fineLines ? findThinLines(detailSource, width, height) : null
 
   // 2. set lines and strokes aside before smoothing would erase them
   const fineLines = options.fineLines
@@ -70,7 +75,10 @@ export async function convertWithFilters(
   }
   if (scale > 1) data = await toFinalSize(data)
   const smooth = data
-  if (options.detail) data = sharpen(data, width, height, options.detail * 0.3)
+  if (options.detail) {
+    data = boostDimTexture(data, width, height)
+    data = sharpen(data, width, height, options.detail * 0.3)
+  }
   const source = data // colours before merging, so dithering keeps the gradients
   if (options.evenAreas > 0) data = mergeSimilarRegions(data, width, height, options.evenAreas)
 
@@ -95,6 +103,9 @@ export async function convertWithFilters(
   if (stroke) paintStroke(indices, stroke, lab, match)
   if (fineLines) {
     indices = drawFineLines(indices, fineLines, protect, chosen, lab, match, width, height)
+  }
+  if (thinLines) {
+    indices = drawThinLines(indices, thinLines, detailSource, protect, chosen, lab, match, width)
   }
 
   // 6. extras for dithering and artist shading

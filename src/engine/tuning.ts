@@ -13,19 +13,28 @@ export const TUNING = {
     warmVisibleChroma: 0.016, // ...and warm colours are noticed even sooner
     greyChroma: 0.012, // a paint below this looks grey
     greyingFactor: 5,
+    paleLightness: 0.6, // lighter than this and barely coloured: an artist takes a grey...
+    paleChroma: 0.028, // ...rather than a paint several times more colourful
+    paleOvershootWeight: 5,
+    dimLightness: 0.16, // darker than this and barely coloured stays neutral
+    dimOvershootWeight: 3,
     coldShadowPenalty: 0.006,
     warmToGreenPenalty: 0.006,
     oliveRedLimit: 0.002,
     hueSwapPenalty: 0.012,
+    blueRedLimit: 0.008, // a blue with less red than this...
+    violetRed: 0.025, // ...must not take a paint with more
     foliageChroma: 0.016,
     foliagePenalty: 0.012,
   },
 
   // dark areas (tones.js)
   shadows: {
+    deepDetailBase: 28, // grey level a dark area opens up to, enough to leave pure black
     deepDetailStrength: 1,
     deepDetailColorBoost: 15,
     deepDetailContrast: 17,
+    deepDetailMaxLift: 14, // grey levels
   },
 
   // zone painter (painter.js)
@@ -86,6 +95,24 @@ export const TUNING = {
     greyNeighborPenalty: 12,
     averageErrorWeight: 1.5,
     sharpen: 0.3,
+  },
+
+  // thin light or dark lines redrawn after cleanup (pipeline/thin-lines.ts)
+  thinLines: {
+    contrast: 11, // grey levels a line stands out from both sides
+    minPixels: 10,
+    minLength: 9,
+    step: 0.04, // lightness between the line and what is around it
+    hueGap: 0.035, // how far the paint may be from the line in hue and colourfulness
+    tolerance: 0.02, // farthest a paint may be from the line's own colour
+  },
+
+  // local contrast of dim textures (image/clarity.ts)
+  clarity: {
+    radius: 5,
+    strength: 1,
+    limit: 18, // grey levels
+    darkening: 0.3, // how much of the contrast may go to the dark side
   },
 
   // flags and logos (flat.js)

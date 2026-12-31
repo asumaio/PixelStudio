@@ -28,7 +28,18 @@ export function createColorMatcher({
 
     // a visible colour never turns into pure grey
     const warm = wanted[1] > 0.004 && wanted[2] > 0.004
-    const visibleChroma = warm ? t.warmVisibleChroma : t.visibleChroma
+    // (cool tints, like a lavender cloud, keep their colour)
+    const pale = wanted[0] > t.paleLightness && wantedChroma < t.paleChroma && wanted[2] > 0
+    const visibleChroma = pale ? t.paleChroma : warm ? t.warmVisibleChroma : t.visibleChroma
+    // off-white walls and backdrops must not break into peach or cream patches
+    if (pale && paintChroma > wantedChroma) {
+      score += t.paleOvershootWeight * (paintChroma - wantedChroma) ** 2
+    }
+    // the same near black: a barely tinted shadow is not burgundy or navy
+    const dim = wanted[0] < t.dimLightness && wantedChroma < t.paleChroma
+    if (dim && paintChroma > wantedChroma) {
+      score += t.dimOvershootWeight * (paintChroma - wantedChroma) ** 2
+    }
     if (wantedChroma > visibleChroma && paintChroma < t.greyChroma) {
       score += (0.0015 + 0.12 * Math.min(wantedChroma - visibleChroma, 0.05)) * t.greyingFactor
     }
@@ -56,6 +67,10 @@ export function createColorMatcher({
       paint[1] > 0.02 &&
       paint[2] < paint[1] * 0.5
     ) {
+      score += t.hueSwapPenalty
+    }
+    // a dusk or clear sky never turns violet
+    if (wanted[2] < -0.02 && wanted[1] < t.blueRedLimit && paint[1] > t.violetRed) {
       score += t.hueSwapPenalty
     }
     // foliage never turns blue, and dark greens never turn grey

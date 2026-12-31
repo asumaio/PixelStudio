@@ -5,7 +5,7 @@ import { TUNING } from '../tuning'
 import type { Pixels } from '../types'
 
 // box blur of a single-channel image, one horizontal and one vertical pass
-function boxBlur(values, width: number, height: number, radius: number) {
+export function boxBlur(values, width: number, height: number, radius: number) {
   let current = values
   for (const [step, length, lineStep, lines] of [
     [1, width, width, height],
@@ -26,13 +26,15 @@ function boxBlur(values, width: number, height: number, radius: number) {
   return current
 }
 
-// Near-black areas with drawing in them: pushes light and dark apart around each pixel,
+// Near-black areas with drawing in them: opens the lit side of each local detail,
 // so leaves and folds don't merge into one blob.
 export function enhanceDeepShadows(data: Pixels, width: number, height: number) {
   const {
+    deepDetailBase: base,
     deepDetailStrength: strength,
     deepDetailColorBoost: colorBoost,
     deepDetailContrast: contrast,
+    deepDetailMaxLift: maxLift,
   } = TUNING.shadows
   const count = width * height
   const luma = new Float32Array(count)
@@ -97,8 +99,10 @@ export function enhanceDeepShadows(data: Pixels, width: number, height: number) 
       (Math.max(data[p], data[p + 1], data[p + 2]) - Math.min(data[p], data[p + 1], data[p + 2])) /
         45,
     )
-    const goal = l + amount * (20 + colorBoost * colorfulness + relative * contrast - l)
-    const target = Math.max(0, goal < l ? goal + (l - goal) * colorfulness : goal)
+    const goal = l + amount * (base + colorBoost * colorfulness + relative * contrast - l)
+    // only ever opens: pushing darker turned thin structures and dark folds into black blobs
+    // ...and by little, so that the darkest strokes stay dark and no bright halo grows around them
+    const target = Math.max(l, Math.min(goal, l + maxLift))
     const gain = l > 0.5 ? target / l : 1
     for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.min(255, data[i * 4 + c] * gain)
   }
