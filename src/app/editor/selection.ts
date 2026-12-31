@@ -1,9 +1,9 @@
 /** Selection and what can be done with it. */
 
+import type { ConvertResult } from '../../engine/types'
 import { applyBackgroundAndBorder, conversionInfo, createJob } from '../convert/job'
 import { runSelection } from '../convert/runner'
 import { applyDithering } from '../dither/apply'
-import type { ConvertResult } from '../engine/types'
 import { state } from '../state'
 import type { Cell } from '../types'
 import { $ } from '../ui/dom'

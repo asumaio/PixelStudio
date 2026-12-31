@@ -1,12 +1,12 @@
 /** Converts the current image and shows the result. */
 
+import type { ConvertResult } from '../../engine/types'
 import { applyDithering } from '../dither/apply'
 import { closeArea, imageSettings } from '../editor/area'
 import { artLayer } from '../editor/canvas'
 import { scheduleArea } from '../editor/selection'
 import { renderToolOptions } from '../editor/toolbar'
 import { fit, paint } from '../editor/view'
-import type { ConvertResult } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import { $, all } from '../ui/dom'

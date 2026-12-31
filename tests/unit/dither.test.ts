@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { blueNoise } from '../../src/dither/blue-noise'
-import { DIFFUSION_KERNELS, ditherThreshold } from '../../src/dither/patterns'
-import { smoothAreas } from '../../src/dither/placement'
+import { blueNoise } from '../../src/app/dither/blue-noise'
+import { DIFFUSION_KERNELS, ditherThreshold } from '../../src/app/dither/patterns'
+import { smoothAreas } from '../../src/app/dither/placement'
 
 const cells = (size: number, at: (x: number, y: number) => number) =>
   Array.from({ length: size * size }, (_, i) => at(i % size, (i / size) | 0))

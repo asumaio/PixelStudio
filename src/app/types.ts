@@ -1,5 +1,5 @@
 /** Types of the app (the engine's are in `engine/types.ts`). */
-import type { Indices, Pixels, Settings, Shading } from './engine/types'
+import type { Indices, Pixels, Settings, Shading } from '../engine/types'
 import type { Step } from './state'
 
 /** A position `[x, y]`. */

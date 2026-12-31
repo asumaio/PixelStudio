@@ -1,7 +1,7 @@
 /** A preview of every style. */
 
+import type { ConvertResult } from '../../engine/types'
 import { applyDithering } from '../dither/apply'
-import type { ConvertResult } from '../engine/types'
 import { styleSettings, withKeptChoices } from '../settings/style-cards'
 import { state } from '../state'
 import { all } from '../ui/dom'

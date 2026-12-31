@@ -1,7 +1,8 @@
 /** Built-in styles and the "Adjust" sliders. */
+
+import tuned from '../../tuned.json'
 import type { ConversionPath, Preset } from '../types'
 import { withDefaults } from './settings'
-import tuned from './tuned.json'
 
 /** "auto" picks one of the others according to the image. */
 export const PRESETS: Preset[] = [

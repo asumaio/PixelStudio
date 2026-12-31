@@ -1,6 +1,6 @@
 /* The community vote page. */
 
-@import "../styles/theme.css";
+@import "../app/styles/theme.css";
 
 * {
   box-sizing: border-box;

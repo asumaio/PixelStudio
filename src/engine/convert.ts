@@ -15,7 +15,7 @@ import type { ConvertResult, EngineOptions, Indices, Pixels, Rgb, Shading } from
 // request: { pixels, width, height, scale, palette, options }
 //   pixels   RGBA of the image drawn at width*scale x height*scale
 //   palette  [[r, g, b], ...] of the colours that may be used
-//   options  the user settings plus a few values derived from the image (see job() in ../app/core/convert.js)
+//   options  the user settings plus a few values derived from the image (see createJob() in ../app/convert/job.ts)
 //
 // result: { indices, source, width, height, shading, blendColor, blendAmount }
 //   indices      palette index of every pixel, -1 = transparent

@@ -1,7 +1,7 @@
 /** Runs the engine in a Web Worker, or in the page when that fails. */
 
-import { convertImage } from '../engine/convert'
-import type { ConvertRequest, ConvertResult } from '../engine/types'
+import { convertImage } from '../../engine/convert'
+import type { ConvertRequest, ConvertResult } from '../../engine/types'
 import { createResultCache } from './cache'
 
 export interface Runner {
@@ -72,7 +72,7 @@ export function createRunner({ alone = false, remember = false } = {}): Runner {
     }
     if (workerUnavailable) return runHere()
     try {
-      worker ??= new Worker(new URL('../engine/worker.ts', import.meta.url), { type: 'module' })
+      worker ??= new Worker(new URL('../../engine/worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (event) => {
         if (id === latestJob) finish(event.data)
       }

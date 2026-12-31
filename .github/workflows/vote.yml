@@ -11,10 +11,10 @@ on:
     branches: [main]
     paths:
       - src/engine/**
-      - src/dither/**
-      - src/convert/**
-      - src/settings/presets.ts
-      - src/settings/tuned.json
+      - src/app/dither/**
+      - src/app/convert/**
+      - src/app/settings/presets.ts
+      - src/tuned.json
       - vote/images.json
       - vote/space.js
 
@@ -48,8 +48,8 @@ jobs:
       - name: Set the proposed preset change aside
         run: |
           if [ -f vote-proposal.md ]; then
-            cp src/settings/tuned.json "$RUNNER_TEMP/tuned.json"
-            git checkout src/settings/tuned.json
+            cp src/tuned.json "$RUNNER_TEMP/tuned.json"
+            git checkout src/tuned.json
           fi
       - run: npm run vote:render
       - name: Commit new pictures
@@ -62,8 +62,8 @@ jobs:
         run: |
           [ -f vote-proposal.md ] || exit 0
           git switch -C vote/preset-proposal
-          cp "$RUNNER_TEMP/tuned.json" src/settings/tuned.json
-          git add src/settings/tuned.json
+          cp "$RUNNER_TEMP/tuned.json" src/tuned.json
+          git add src/tuned.json
           git commit -m "Tune presets from the community vote"
           git push --force origin vote/preset-proposal
           gh pr view vote/preset-proposal --json state --jq .state | grep -q OPEN ||

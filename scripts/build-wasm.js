@@ -6,7 +6,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const folder = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'engine', 'wasm')
+const folder = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'src',
+  'engine',
+  'wasm',
+)
 const binary = path.join(os.tmpdir(), 'pixel-studio-kernels.wasm')
 
 execFileSync(

@@ -1,5 +1,5 @@
 /** Colour helpers for dithering. */
-import { redmeanDistance } from '../engine/color/redmean'
+import { redmeanDistance } from '../../engine/color/redmean'
 import { state } from '../state'
 
 export function closestPaletteColor(rgb: number[], candidates: number[], skip = -1) {

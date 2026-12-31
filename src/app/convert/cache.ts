@@ -3,7 +3,7 @@
  * the same only when every setting, the palette and every byte of the image are.
  */
 
-import type { ConvertRequest, ConvertResult } from '../engine/types'
+import type { ConvertRequest, ConvertResult } from '../../engine/types'
 
 // results kept, and the memory their arrays may use together
 const MAX_ENTRIES = 8
