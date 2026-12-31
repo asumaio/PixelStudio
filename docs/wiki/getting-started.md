@@ -58,3 +58,14 @@ Drag a panel by its title to another side, or use its **⋯** menu. Drag the lin
 - The panels share the bottom of the screen, one tab each: **Size**, **Style**, **Adjust**, **Draw** (the tools) and **Palette**. Tap the open tab again to fold it, or drag its handle.
 - Undo, redo and the view buttons float over the canvas.
 - **Pinch** to zoom and move with two fingers. Two fingers never paint.
+
+## Shortcuts
+
+| Key                 | Action          | Key             | Action                   |
+| ------------------- | --------------- | --------------- | ------------------------ |
+| `H`                 | move            | `V` / `Q`       | rectangle / lasso select |
+| `B` / `E`           | pencil / eraser | `L` `R` `C`     | line, rectangle, ellipse |
+| `G` / `W`           | fill / wand     | `T` / `D` / `K` | text / dots / crop       |
+| `I`                 | eyedropper      | `O` (hold)      | show the original        |
+| `0`                 | fit to screen   | `F`             | maximise the canvas      |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo     | `[` `]`         | brush size               |

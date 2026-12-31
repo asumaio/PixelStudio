@@ -33,7 +33,6 @@ Controls that would change nothing with the current style and image are hidden. 
 | Brightness          | 100 is unchanged. Raise it for dark images               |
 | Open shadows        | reveals shapes in dark areas without washing out the rest |
 | Black & white       | how much colour to remove                                |
-
 | Only black and white | uses just the darkest and lightest colours           |
 | Colour matching     | see [Colours](colours.md)                                |
 
