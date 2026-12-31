@@ -62,9 +62,9 @@ exports[`convertImage > filtered drawing 1`] = `
 
 exports[`convertImage > filtered photo 1`] = `
 {
-  "blend": "2619e40d4d9b",
-  "indices": "3227d7c8d489",
-  "shading": "e5963e528634 ebfbab7a5806 467ff1aa373a",
+  "blend": "e5113e66b401",
+  "indices": "9d40d9535220",
+  "shading": "856b9a464df4 ebfbab7a5806 467ff1aa373a",
   "size": "72x72",
   "source": "ce80345d0959",
 }
@@ -123,8 +123,8 @@ exports[`convertImage > night scene 1`] = `
 exports[`convertImage > painted drawing 1`] = `
 {
   "blend": null,
-  "indices": "bc4dcfaf0c7d",
-  "shading": "63617fae7fd9 bf665f696d52 1a1140e05ab4",
+  "indices": "5385a5e963ce",
+  "shading": "4de8a6f62e2b 8245e6b57beb 35e52fd90a3d",
   "size": "72x72",
   "source": "f28347891823",
 }
@@ -133,8 +133,8 @@ exports[`convertImage > painted drawing 1`] = `
 exports[`convertImage > painted photo 1`] = `
 {
   "blend": null,
-  "indices": "a95001a481c9",
-  "shading": "d0a2768bc619 99707178f146 5fb5c60fffbc",
+  "indices": "34143b1eb4e3",
+  "shading": "1add52ddc58d b8872d34498b a77c6e73de90",
   "size": "72x72",
   "source": "bb5e280858b4",
 }

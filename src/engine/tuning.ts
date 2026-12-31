@@ -182,6 +182,36 @@ export const TUNING = {
     blackBelow: 0.12, // ...but not true black
   },
 
+  // where an artist spends care (importance/map.ts)
+  importance: {
+    gradientCap: 0.3,
+    textureFloor: 0.02,
+    detailScale: 0.09,
+    standOutStart: 0.8,
+    standOutWeight: 1,
+    faceWeight: 1.6,
+    colourScale: 0.2,
+    colourWeight: 0.6,
+  },
+
+  // error-driven redrawing of the important parts (detail/perceptual.ts)
+  redraw: {
+    threshold: 0.28, // importance a pixel needs to be redrawn, at the usual "Keep details" of 3...
+    thresholdStep: 0.05, // ...each step of that slider above or below moves it by this
+    sharpen: 0.6,
+    sharpenLimit: 0.07,
+    blurSigma: 1,
+    blurWeight: 1.5,
+    drawingBlurWeight: 0.5,
+    flatGrouping: 4,
+    grouping: 0.001,
+    lonePenalty: 0.002,
+    edgeGap: 0.004,
+    lineGap: 0.006, // a step this big between neighbours is a line or an edge of a drawing
+    candidates: 6,
+    passes: 4,
+  },
+
   // flags and logos (flat.js)
   flat: {
     speckBoost: 2,

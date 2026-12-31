@@ -1,6 +1,8 @@
 /** Entry point of the engine. */
 
+import { ARTIST_PATTERNS } from '../dither/patterns'
 import { rgbToLab } from './color/space'
+import { redrawImportant } from './detail/perceptual'
 import { convertFaithful } from './faithful/convert'
 import { convertFlatImage } from './flat/convert'
 import { paintMosaic } from './mosaic/paint'
@@ -47,7 +49,12 @@ export async function convertImage({
     return paintMosaic(pixels, width, height, scale, palette, options)
   }
   if (options.paintZones) {
-    return paintByZones(pixels, width, height, scale, palette, options)
+    const painted = await paintByZones(pixels, width, height, scale, palette, options)
+    // pixel art is already drawn by hand
+    if (!options.isPixelArt) {
+      await redrawDetail(painted, pixels, width, height, scale, palette, options)
+    }
+    return painted
   }
   if (options.isFlat) {
     return convertFlat(pixels, width, height, scale, palette, options)
@@ -57,7 +64,46 @@ export async function convertImage({
   }
   const result = await convertWithFilters(pixels, width, height, scale, palette, options)
   if (options.shade && options.pattern === 'mix') tidyMixes(result, palette, options)
+  await redrawDetail(result, pixels, width, height, scale, palette, options)
   return result
+}
+
+// faces, eyes, lettering and the subject are drawn again, pixel by pixel
+async function redrawDetail(
+  result: ConvertResult,
+  pixels: Pixels,
+  width: number,
+  height: number,
+  scale: number,
+  palette: Rgb[],
+  options: EngineOptions,
+) {
+  // "Keep details" at 0 asks for a simplified picture: posters and stencils stay as they are
+  if (!options.detail) return
+  const original =
+    scale > 1
+      ? await filterImage<Pixels>({ filter: 'downscale', data: pixels, width, height, scale })
+      : pixels
+  const shown = result.indices.slice()
+  const shading = result.shading
+  const dots = options.dither ? ARTIST_PATTERNS[options.pattern] : null
+  if (shading && dots) {
+    for (let i = 0; i < shown.length; i++) {
+      const dot = shading.level[i] && dots(i % width, (i / width) | 0, shading.level[i])
+      const paint = dot ? shading.secondary[i] : shading.primary[i]
+      if (shown[i] >= 0 && paint >= 0) shown[i] = paint
+    }
+  }
+  const { indices, redrawn } = redrawImportant(original, shown, width, height, palette, options)
+  for (let i = 0; i < indices.length; i++) {
+    if (!redrawn[i]) continue
+    result.indices[i] = indices[i]
+    if (result.blendColor) result.blendColor[i] = -1
+    if (!shading) continue
+    shading.primary[i] = indices[i]
+    shading.secondary[i] = -1
+    shading.level[i] = 0
+  }
 }
 
 async function convertFlat(

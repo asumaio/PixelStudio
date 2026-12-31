@@ -182,7 +182,7 @@ export const SLIDERS: [string, string, number, number, number, string][] = [
   ['evenAreas', 'Even out areas', 0, 10, 1, 'Higher: bigger flat areas, less noise.'],
   ['smoothing', 'Smooth textures', 0, 3, 1, 'Removes grain and fabric texture.'],
   ['cleanStray', 'Clean stray pixels', 0, 4, 1, 'Removes single pixels scattered around.'],
-  ['detail', 'Keep details', 0, 8, 1, 'Higher: keeps small things like eyes.'],
+  ['detail', 'Keep details', 0, 8, 1, 'Higher: keeps small things like eyes and lettering.'],
   ['fineLines', 'Fine lines', 0, 20, 1, 'Draws thin lines again.'],
   ['cleanStroke', 'Clean stroke', 0, 5, 1, 'Fixes broken or uneven outlines.'],
   ['outlines', 'Enhance outlines', 0, 5, 1, 'Darkens the edges between shapes.'],
