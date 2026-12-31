@@ -69,7 +69,8 @@ export const TUNING = {
 
   // true colour mix (shading/mix.ts)
   mix: {
-    maxContrast: 0.07, // two colours further apart than this never share a pattern
+    maxContrast: 0.055,
+    maxGreyContrast: 0.07, // two colours further apart than this never share a pattern
     contrastPenalty: 0.25, // the more they differ, the more the dots show
     patternPenalty: 0.0006, // a solid colour wins when it is about as close
     hueContrast: 3,
@@ -78,10 +79,27 @@ export const TUNING = {
     dimLightness: 0.56, // below this a colour may be dotted into grey
     greyPartnerChroma: 0.07, // ...above it only a soft colour may
     edge: 0.0016, // a step this big between neighbours is a detail: it stays solid
-    texture: 0.032, // pixels that vary more than this, but less than
+    texture: 0.045, // pixels that vary more than this, but less than
     strongTexture: 0.07, // ...this, are grain and keep the pixel-by-pixel mix
     greyTexture: 0.012, // greys are far apart: flat bands would erase even a faint grain
-    minBand: 40, // smaller patches of one paint join a neighbour
+    hueDrift: 3, // cost of a paint of another hue (shading/tidy.ts)
+    louder: 5, // cost of a paint more colourful than the picture
+    fainter: 5, // ...and of a paint much greyer than it
+    minGain: 0.0012, // how much better than one colour a checkered area has to look...
+    maxRatio: 0.6, // ...and how much of the error it has to remove
+    reach: 10, // pixels a checkerboard reaches from the line where two bands meet
+    blendFrom: 0.3, // how far towards the other colour a pixel is before it is checkered
+    minNeighbour: 150, // smaller bands do not pull a checkerboard around them
+    detail: 0.004, // a pixel this much worse in its neighbours' paint is a detail
+    smoothing: 0.003, // colour differences averaged away before bands are chosen
+    minBand: 24, // smaller patches of one paint join a neighbour
+  },
+
+  // "Checkerboard" style (mosaic/paint.ts): checkers more readily than the colour mix
+  mosaic: {
+    minGain: 0.0006,
+    reach: 24,
+    blendFrom: 0.2,
   },
 
   // per-pixel detail pass (detail.js)

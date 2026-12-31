@@ -2,9 +2,9 @@
 
 exports[`convertImage > checkerboard drawing 1`] = `
 {
-  "blend": "67e144f10f6a",
-  "indices": "7fe0540efb78",
-  "shading": "ab7462448559 7f2086c75550 9a2df1c482d4",
+  "blend": "3da93b07d5bf",
+  "indices": "f83e390a41c5",
+  "shading": "f83e390a41c5 3da93b07d5bf bc4466467455",
   "size": "96x96",
   "source": "1d23fc3673f1",
 }
@@ -154,7 +154,7 @@ exports[`convertImage > painted with colour mix 1`] = `
 {
   "blend": null,
   "indices": "bc4dcfaf0c7d",
-  "shading": "61a5ac09f7a0 c636f0f8bffc af7f429f4ef2",
+  "shading": "3591c70e5807 e929277b1538 634652cbf753",
   "size": "72x72",
   "source": "f28347891823",
 }

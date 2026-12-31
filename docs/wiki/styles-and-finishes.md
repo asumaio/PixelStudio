@@ -27,12 +27,12 @@ Each method card previews your own image, zoomed on a detail. **Automatic** pick
 | Smooth       | 2-tone stencil  | black and white only                                       | stencils, silhouettes                    |
 | Smooth       | Dithered photo  | no cleaning, dots over the whole image                     | a grainy look                            |
 | Smooth       | Retro 8-bit     | strong regular dots and saturated colours                  | an old console look                      |
-| Checkerboard | Checkerboard    | mixes two colours in dot patterns, darker outlines         | anime and cartoons with soft shading     |
+| Checkerboard | Checkerboard    | flat colours joined by checkerboard, darker outlines        | anime and cartoons with soft shading     |
 | Flat         | Flag / logo     | few flat colours, keeps thin outlines, no filters          | flags, emblems, logos                    |
 
 ### About Checkerboard
 
-Game palettes have few colours. Checkerboard places two of them in alternating pixels, so from a distance you see a third one, as pixel artists do by hand. Fine-tuning it only offers the colour adjustments and the border. **Strength**, under Shading, sets how many dots it uses. It is weaker on posters and very dark areas.
+Game palettes have few colours. Checkerboard paints each area in one colour and places two colours in alternating pixels where no single colour is close, or where one shade turns into the next, as pixel artists do by hand. Fine-tuning it only offers the colour adjustments and the border. **Strength**, under Shading, sets how readily it uses checkerboard. Very dark areas stay mostly solid.
 
 ## Shading
 

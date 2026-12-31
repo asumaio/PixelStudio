@@ -11,7 +11,7 @@ import type { ColorMatch, EngineOptions, Indices, Lab, Pixels, Rgb, Shading } fr
 export interface Paint {
   a: number
   b: number
-  /** eighths of colour b: 0 is solid */
+  /** eighths of colour b: 0 is solid, 4 a checkerboard */
   level: number
   lab: Lab
   penalty: number
@@ -24,9 +24,21 @@ function sameRamp(p: Lab, q: Lab) {
   if (Math.min(cp, cq) > TUNING.mix.tintedChroma) {
     return (p[1] * q[1] + p[2] * q[2]) / (cp * cq) >= TUNING.mix.minHueCosine
   }
-  // dark ramps may run into grey (a night sky fading from blue to charcoal)
+  // white with pale yellow makes the creams the palette lacks
+  if (Math.min(p[0], q[0]) > 0.9) return true
+  // dark ramps may run into grey (a night sky fading from blue to charcoal), but brown never
+  // does: beside a grey it shows as rust spots
   const dim = Math.max(p[0], q[0]) < TUNING.mix.dimLightness
+  const warm = (cp > cq ? p : q)[2] > 0
+  if (Math.min(cp, cq) < 0.012 && warm && Math.max(cp, cq) > 0.035) return false
   return dim || Math.min(cp, cq) >= 0.02 || Math.max(cp, cq) <= TUNING.mix.greyPartnerChroma
+}
+
+// white or pale grey dotted into pink or peach reads as polka dots on a face, not as a highlight
+// (white with pale yellow stays: it is how cream is made)
+function isPolkaDot(p: Lab, q: Lab) {
+  const [light, shade] = p[0] >= q[0] ? [p, q] : [q, p]
+  return light[0] > 0.8 && chroma(light) < 0.012 && shade[1] > 0.02
 }
 
 // solid colours, plus the mixes of two colours close enough not to look like noise
@@ -40,20 +52,19 @@ export function listPaints(rgb: Rgb[], strength: number): Paint[] {
       const contrast =
         (lab[a][0] - lab[b][0]) ** 2 +
         TUNING.mix.hueContrast * ((lab[a][1] - lab[b][1]) ** 2 + (lab[a][2] - lab[b][2]) ** 2)
-      if (contrast > TUNING.mix.maxContrast || !sameRamp(lab[a], lab[b])) continue
+      // two mid greys may be further apart: their checkerboard shades a sky or a studio backdrop
+      const greys =
+        Math.max(chroma(lab[a]), chroma(lab[b])) < 0.012 && Math.min(lab[a][0], lab[b][0]) > 0.2
+      const limit = greys ? TUNING.mix.maxGreyContrast : TUNING.mix.maxContrast
+      if (contrast > limit || !sameRamp(lab[a], lab[b])) continue
+      if (isPolkaDot(lab[a], lab[b])) continue
       // the lighter colour is the base, the darker one makes the dots
       const [base, dot] = lab[a][0] >= lab[b][0] ? [a, b] : [b, a]
-      for (const level of [2, 4, 6]) {
-        const share = level / 8
-        const seen = [0, 1, 2].map((c) =>
-          linearToSrgb(linear[base][c] * (1 - share) + linear[dot][c] * share),
-        ) as Rgb
-        const penalty =
-          (TUNING.mix.contrastPenalty * contrast * share * (1 - share) +
-            TUNING.mix.patternPenalty) /
-          strength
-        paints.push({ a: base, b: dot, level, lab: rgbToLab(...seen), penalty })
-      }
+      // only the half and half checkerboard: sparser dots read as noise, not as a colour
+      const seen = [0, 1, 2].map((c) => linearToSrgb((linear[base][c] + linear[dot][c]) / 2)) as Rgb
+      const penalty =
+        (TUNING.mix.contrastPenalty * contrast * 0.25 + TUNING.mix.patternPenalty) / strength
+      paints.push({ a: base, b: dot, level: 4, lab: rgbToLab(...seen), penalty })
     }
   }
   return paints

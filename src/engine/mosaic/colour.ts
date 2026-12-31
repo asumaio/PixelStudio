@@ -18,5 +18,3 @@ export function labOfLinear([r, g, b]: number[]): Lab {
 }
 
 export const labOfRgb = (rgb: Rgb) => labOfLinear(linearRgb(rgb))
-
-export const gap = (a: Lab, b: Lab) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2

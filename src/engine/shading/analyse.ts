@@ -14,6 +14,8 @@ export function smoothGradients(
     count,
     indices,
   }: { width: number; height: number; count: number; indices: Indices },
+  // squared OKLab distance up to which two pixels are averaged
+  tolerance = 0.006,
 ) {
   let pixels = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
@@ -21,7 +23,6 @@ export function smoothGradients(
       pixels.set(rgbToLab(source[i * 4], source[i * 4 + 1], source[i * 4 + 2]), i * 3)
     }
   }
-  const tolerance = 0.006
   const radius = 3
   for (let pass = 0; pass < 4; pass++) {
     const result = new Float32Array(count * 3)

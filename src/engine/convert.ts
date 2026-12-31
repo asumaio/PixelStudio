@@ -44,7 +44,7 @@ export async function convertImage({
     return convertFaithful(pixels, width, height, palette)
   }
   if (options.mode === 'mosaic') {
-    return paintMosaic(pixels, width, height, scale, palette, options.shadeStrength || 1)
+    return paintMosaic(pixels, width, height, scale, palette, options)
   }
   if (options.paintZones) {
     return paintByZones(pixels, width, height, scale, palette, options)
