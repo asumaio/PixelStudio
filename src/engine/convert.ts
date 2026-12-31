@@ -7,6 +7,7 @@ import { paintMosaic } from './mosaic/paint'
 import { paintByZones } from './painter/paint'
 import { filterImage } from './parallel/pool'
 import { convertWithFilters } from './pipeline/filters'
+import { paintRegions } from './regions/convert'
 import { shadeWithPatterns } from './shading/shade'
 import { tidyMixes } from './shading/tidy'
 import type { ConvertResult, EngineOptions, Indices, Pixels, Rgb, Shading } from './types'
@@ -50,6 +51,9 @@ export async function convertImage({
   }
   if (options.isFlat) {
     return convertFlat(pixels, width, height, scale, palette, options)
+  }
+  if (options.cleanRegions) {
+    return paintRegions(pixels, width, height, scale, palette, options)
   }
   const result = await convertWithFilters(pixels, width, height, scale, palette, options)
   if (options.shade && options.pattern === 'mix') tidyMixes(result, palette, options)

@@ -83,7 +83,8 @@ export interface Snapshot {
 }
 
 /** How an image is converted, see conversionPath() in convert/job.ts. */
-export type ConversionPath = 'filter' | 'zones' | 'pixelArt' | 'flat' | 'mosaic' | 'faithful'
+export type ConversionPath =
+  'filter' | 'regions' | 'zones' | 'pixelArt' | 'flat' | 'mosaic' | 'faithful'
 
 /** A way of converting an image, shown as a card. */
 export type Method = 'painted' | 'smooth' | 'mosaic' | 'flat'

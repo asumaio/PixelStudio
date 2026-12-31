@@ -23,7 +23,8 @@ export function conversionPath(width: number, settings: Settings): ConversionPat
   if (settings.mode === 'faithful') return 'faithful'
   if (pixelArtSource(width, settings)) return 'pixelArt'
   if (settings.paintZones) return 'zones'
-  return settings.mode === 'flat' ? 'flat' : 'filter'
+  if (settings.mode === 'flat') return 'flat'
+  return settings.cleanRegions ? 'regions' : 'filter'
 }
 
 // Builds the request for the engine (see ../engine/convert.ts).

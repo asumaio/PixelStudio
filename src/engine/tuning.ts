@@ -124,6 +124,25 @@ export const TUNING = {
     darkening: 0.3, // how much of the contrast may go to the dark side
   },
 
+  // clean regions for photos (regions/)
+  regions: {
+    sigmaSpace: 4, // reach, in pixels, of the edge-preserving smoothing
+    // colour difference still treated as the same surface, for each "Smooth textures" step
+    smoothingReach: [0.02, 0.04, 0.06, 0.1],
+    sharpenPerDetail: 0.27, // unsharp mask of the picture whose steps the paints copy
+    lightnessWeight: 1.5,
+    chromaWeight: 2,
+    colourExcess: 3, // a paint more colourful than the picture is a patch waiting to happen
+    gradient: 0.1, // weight of matching the steps between neighbouring pixels
+    boundary: 0.0005, // price of two paints side by side in an even area...
+    boundaryPerEven: 0.00025, // ...plus this for each step of "Even out areas"
+    edge: 0.05, // a step this big between neighbours is an edge: the price fades there
+    islandLevel: [0, 0, 1, 1, 2], // small patches removed, for each "Clean stray pixels" step
+    darkLift: 0.25, // how far dark colours are lifted before their paint is chosen...
+    darkBelow: 0.45, // ...when darker than this...
+    blackBelow: 0.12, // ...but not true black
+  },
+
   // flags and logos (flat.js)
   flat: {
     speckBoost: 2,

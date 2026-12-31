@@ -10,6 +10,26 @@ exports[`convertImage > checkerboard drawing 1`] = `
 }
 `;
 
+exports[`convertImage > clean regions night 1`] = `
+{
+  "blend": null,
+  "indices": "e2ddc2990c08",
+  "shading": "e2ddc2990c08 50701d516f88 af7f85c7a00a",
+  "size": "72x72",
+  "source": "3affd7bef693",
+}
+`;
+
+exports[`convertImage > clean regions photo 1`] = `
+{
+  "blend": null,
+  "indices": "4de363968cfd",
+  "shading": "886920d80e81 d2deb00544a8 7a0e6d26514a",
+  "size": "72x72",
+  "source": "b2575f2c08b5",
+}
+`;
+
 exports[`convertImage > faithful 1`] = `
 {
   "blend": "8740220fab45",

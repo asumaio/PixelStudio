@@ -45,7 +45,8 @@ export function updateControlVisibility() {
   show($('bcolor'), !!border)
   show(
     document.querySelector('[data-setting="flatBackground"]'),
-    path === 'filter' && (!!state.settings.flatBackground || hasFlatBackground()),
+    (path === 'filter' || path === 'regions') &&
+      (!!state.settings.flatBackground || hasFlatBackground()),
   )
   // background removal and border are chosen for the whole image
   const area = !!state.imageKept

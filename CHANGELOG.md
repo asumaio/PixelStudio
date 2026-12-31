@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Photo and Portrait paint clean regions: even areas with smooth borders, much less speckle.
+
 ## 1.0.0 - 2026-12-30
 
 ### Fixed

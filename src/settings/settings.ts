@@ -4,6 +4,7 @@
 const DEFAULT_SETTINGS = {
   mode: 'filter', // 'filter', 'flat' (flags and logos), 'mosaic' or 'faithful'
   paintZones: 0, // 1 = paint by zones, like by hand
+  cleanRegions: 0, // 1 = photos as even areas with smooth borders
   evenAreas: 3,
   smoothing: 1,
   cleanStray: 1,

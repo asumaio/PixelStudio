@@ -55,6 +55,7 @@ export const PRESETS: Preset[] = [
     name: 'Photo',
     icon: 'mountain',
     settings: withDefaults({
+      cleanRegions: 1,
       fineLines: 5,
       evenAreas: 2,
       smoothing: 2,
@@ -69,6 +70,7 @@ export const PRESETS: Preset[] = [
     name: 'Portrait',
     icon: 'face',
     settings: withDefaults({
+      cleanRegions: 1,
       fineLines: 7,
       evenAreas: 1,
       cleanStray: 3,
@@ -193,6 +195,17 @@ const COLOR_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'bor
 export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
   filter: SLIDERS.map(([key]) => key as string),
   zones: ['evenAreas', 'smoothing', 'cleanStray', 'detail', ...COLOR_SLIDERS],
+  regions: [
+    'evenAreas',
+    'smoothing',
+    'cleanStray',
+    'detail',
+    'fineLines',
+    'outlines',
+    'openShadows',
+    'softColors',
+    ...COLOR_SLIDERS,
+  ],
   pixelArt: COLOR_SLIDERS,
   flat: ['softColors', ...COLOR_SLIDERS],
   mosaic: COLOR_SLIDERS,

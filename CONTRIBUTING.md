@@ -25,10 +25,12 @@ The weekly community vote workflow also commits its pictures to `main`.
 
 1. `createJob()` (`src/convert/job.ts`) draws the image larger than the result and builds a request.
 2. The request goes to a Web Worker, which calls `convertImage()` (`src/engine/convert.ts`).
-3. The engine takes one of three paths:
+3. The engine takes one of four paths:
    - `painter/` paints by zones (drawings, anime, stickers);
    - `flat/` handles flags and logos;
-   - `pipeline/` applies filters and then chooses colours (photos).
+   - `regions/` smooths textures away and chooses the paints of the whole picture at once
+     (the Photo and Portrait presets);
+   - `pipeline/` applies filters and then chooses colours (the other Smooth presets).
 4. `showResult()` removes the background or adds a border, then applies dithering (`src/dither/`).
 5. Hand edits are stored apart (`state.edits`) on top of that result.
 

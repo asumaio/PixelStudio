@@ -17,6 +17,8 @@ export interface Settings {
   mode: string
   paintZones: number
   evenAreas: number
+  /** 1 = photos as clean regions (engine/regions). */
+  cleanRegions: number
   smoothing: number
   cleanStray: number
   outlines: number
