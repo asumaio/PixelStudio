@@ -1,7 +1,7 @@
 /** A small, quick conversion to look at while a large image converts. */
 
+import type { ConvertResult, Settings } from '../../engine/types'
 import { applyDithering } from '../dither/apply'
-import type { ConvertResult, Settings } from '../engine/types'
 import { $ } from '../ui/dom'
 import { applyBackgroundAndBorder, conversionInfo, createJob, toImage } from './job'
 import { runPreview } from './runner'

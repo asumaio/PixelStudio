@@ -1,7 +1,7 @@
 /** Finds the parts of an image that are smooth enough for dithering to help. */
 
-import { redmeanDistance } from '../engine/color/redmean'
-import type { Pixels } from '../engine/types'
+import { redmeanDistance } from '../../engine/color/redmean'
+import type { Pixels } from '../../engine/types'
 
 // neighbours closer than this look like one gradient; further apart they are an edge or a texture
 const EDGE_DISTANCE = 2500

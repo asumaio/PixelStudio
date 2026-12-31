@@ -1,5 +1,5 @@
 /** Whether the image has a single-colour background that the engine could flatten. */
-import { flattenBackground } from '../engine/tone/background'
+import { flattenBackground } from '../../engine/tone/background'
 import { state } from '../state'
 
 const found = new WeakMap<object, boolean>()

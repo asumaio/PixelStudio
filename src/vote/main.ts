@@ -1,6 +1,6 @@
 /** The community vote page: shows two conversions of an image and sends which one is better. */
 
-import '../styles/fonts.css'
+import '../app/styles/fonts.css'
 import './vote.css'
 
 interface Pair {

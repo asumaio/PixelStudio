@@ -4,7 +4,7 @@
  * The artwork is a grid of `artWidth` x `artHeight` pixels stored as flat arrays:
  * pixel `i` is at `x = i % artWidth`, `y = (i / artWidth) | 0`. Values are palette indices, -1 = empty.
  */
-import type { Indices, Rgb, Settings } from './engine/types'
+import type { Indices, Rgb, Settings } from '../engine/types'
 import { lastPalette } from './palette/games'
 import { PRESETS } from './settings/presets'
 import { store } from './storage/local-store'

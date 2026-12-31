@@ -1,10 +1,17 @@
 /** Selection of the palette colours used by the image. */
 
+import { scoreTable } from '../color/matcher'
 import { rgbToLab } from '../color/space'
-import type { ColorMatch, Lab, Pixels } from '../types'
+import type { Lab, Pixels } from '../types'
+import { pickGreedily } from './greedy'
 
 // Picks the set of palette colours that best covers the image, then gives each pixel one of them.
-export function chooseColors(data: Pixels, count: number, lab: Lab[], match: ColorMatch) {
+export function chooseColors(
+  data: Pixels,
+  count: number,
+  lab: Lab[],
+  settings: { lightnessWeight: number; chromaWeight: number; softColors: number },
+) {
   // histogram with 6 bits per channel, to stay quick on huge images
   const binOfColor = new Int32Array(1 << 18).fill(-1)
   const colors = []
@@ -22,34 +29,36 @@ export function chooseColors(data: Pixels, count: number, lab: Lab[], match: Col
     colors[binOfColor[key]].n++
     colorOfPixel[i] = binOfColor[key]
   }
-  const scores = colors.map((color) => Float32Array.from(lab, (paint) => match(color.lab, paint)))
+  const table = scoreTable(
+    settings,
+    colors.map((color) => color.lab),
+    lab,
+  )
+  const scores = colors.map((_color, i) => table.subarray(i * lab.length, (i + 1) * lab.length))
+  // the same scores with one row per paint, for the search
+  const costs = new Float32Array(table.length)
+  for (let i = 0; i < colors.length; i++) {
+    for (let k = 0; k < lab.length; k++) costs[k * colors.length + i] = table[i * lab.length + k]
+  }
 
   // add one palette colour at a time: the one that improves the image the most
-  const chosen = []
-  const bestScore = new Float32Array(colors.length).fill(10)
-  while (chosen.length < lab.length) {
-    let pick = -1
-    let pickGain = 1e-9
-    for (let k = 0; k < lab.length; k++) {
-      if (chosen.includes(k)) continue
-      let gain = 0
-      // square root of the count: small details (eyes, threads) also get their own colour
-      for (let i = 0; i < scores.length; i++) {
-        if (scores[i][k] < bestScore[i]) {
-          gain += (bestScore[i] - scores[i][k]) * Math.sqrt(colors[i].n)
-        }
-      }
-      if (gain > pickGain) {
-        pickGain = gain
-        pick = k
-      }
-    }
-    if (pick < 0) break
-    chosen.push(pick)
-    scores.forEach((score, i) => {
-      if (score[pick] < bestScore[i]) bestScore[i] = score[pick]
-    })
-  }
+  const chosen: number[] = []
+  // square root of the count: small details (eyes, threads) also get their own colour
+  const weights = Float64Array.from(colors, (color) => Math.sqrt(color.n))
+  const used = new Uint8Array(lab.length)
+  pickGreedily(
+    costs,
+    lab.length,
+    new Float32Array(colors.length).fill(10),
+    weights,
+    used,
+    1e-9,
+    (pick) => {
+      chosen.push(pick)
+      used[pick] = 1
+      return chosen.length < lab.length
+    },
+  )
 
   const paintOfColor = scores.map((score) =>
     chosen.reduce((best, k) => (score[k] < score[best] ? k : best), chosen[0]),

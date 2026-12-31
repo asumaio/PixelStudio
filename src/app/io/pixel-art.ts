@@ -1,5 +1,5 @@
 /** Detection of enlarged pixel art and recovery of its true size. */
-import type { Pixels } from '../engine/types'
+import type { Pixels } from '../../engine/types'
 import { colorBin } from './analyse'
 
 // If the image is enlarged pixel art, returns it at its true size:

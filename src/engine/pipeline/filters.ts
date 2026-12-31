@@ -77,7 +77,7 @@ export async function convertWithFilters(
   // 4. choose the colours
   const lab = palette.map((c) => rgbToLab(...c))
   const match = createColorMatcher(options)
-  const { chosen, indices: chosenIndices } = chooseColors(data, count, lab, match)
+  const { chosen, indices: chosenIndices } = chooseColors(data, count, lab, options)
   let indices: any = chosenIndices
 
   // 5. clean up and redraw lines
