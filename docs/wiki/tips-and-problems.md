@@ -42,3 +42,10 @@
 ## Judging dots
 
 Dot patterns are meant to be seen from a little distance. Zoom out to see the colour they make, zoom in to paint them.
+
+## Limits
+
+- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups; the `Dithered` style stays closest to the original, at the cost of more single dots to paint.
+- Very dark scenes lose detail, because the wplace palette has few dark colours.
+- Very large images take several seconds to convert; a small preview shows while you wait.
+- Blurred upscaled pixel art is not detected.

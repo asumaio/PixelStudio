@@ -6,8 +6,8 @@ the styles of the studio. The **Help** menu links to it.
 ## How it learns
 
 - Every variant is a preset with a few settings changed. The values tried are in
-  [`vote/space.js`](../../vote/space.js).
-- A Bradley-Terry model ([`vote/model.js`](../../vote/model.js)) gives each *value* a strength, so
+  [`vote/space.js`](../vote/space.js).
+- A Bradley-Terry model ([`vote/model.js`](../vote/model.js)) gives each *value* a strength, so
   one vote teaches about every variant that shares it.
 - The next pair is picked by dueling Thompson sampling: promising and unknown variants are asked
   about more often.
@@ -16,7 +16,7 @@ the styles of the studio. The **Help** menu links to it.
 
 ## The weekly cycle
 
-The [Community vote](../../.github/workflows/vote.yml) workflow runs every Monday, when the engine
+The [Community vote](../.github/workflows/vote.yml) workflow runs every Monday, when the engine
 changes, and whenever you start it from the Actions tab.
 
 1. A group with 150 new votes gets a **new generation**: the best variants stay, the others are
@@ -26,7 +26,7 @@ changes, and whenever you start it from the Actions tab.
    always vote on what the studio draws today.
 3. When people clearly prefer a setting (at least 100 votes, and the whole 95% interval above the
    current value), it opens a **pull request** that changes
-   [`src/settings/tuned.json`](../../src/settings/tuned.json) and shows today's and the proposed
+   [`src/tuned.json`](../src/tuned.json) and shows today's and the proposed
    conversion. Presets only change when you merge it.
 
 It tunes settings and engine constants that already exist. It cannot fix a bug or invent a
@@ -52,7 +52,7 @@ reason changes are reviewed by hand.
 ## Add pictures
 
 1. Put a picture you are allowed to publish (public domain or CC0 is simplest) in `vote/images/`.
-2. Add it to [`vote/images.json`](../../vote/images.json) with its group, credit and source page.
+2. Add it to [`vote/images.json`](../vote/images.json) with its group, credit and source page.
 3. Run `npm run vote:render` and commit `public/vote/` and `vote/pool.json`.
 
 Votes keep the settings they compared, so they still count after the variants, pictures or values
