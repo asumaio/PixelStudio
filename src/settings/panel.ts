@@ -2,35 +2,76 @@
 
 import { saveBlob } from '../export/download'
 import { state } from '../state'
-import type { Method } from '../types'
 import { $, all } from '../ui/dom'
-import { customized } from './controls'
+import { customized, syncControls } from './controls'
+import { applyFinish } from './finish'
 import { SLIDER_GROUPS, SLIDERS } from './presets'
 import { readSettings } from './settings'
-import { addStyles, deleteStyle, markStyle, useMethod, useStyle } from './style-cards'
+import {
+  addStyles,
+  DOT_SETTINGS,
+  deleteStyle,
+  markStyle,
+  originalSettings,
+  useStyle,
+} from './style-cards'
 
 const slider = ([key, text, min, max, , hint]: (typeof SLIDERS)[number]) =>
-  `<label>${text} <b></b><input type="range" data-setting="${key}" min="${min}" max="${max}"><small>${hint}</small></label>`
+  `<label data-name="${text}" title="${hint} Double-click to reset.">${text} <b></b><input type="range" data-setting="${key}" min="${min}" max="${max}"></label>`
 
 const checkbox = (key: string, text: string) =>
-  `<label class="chk"><input type="checkbox" data-setting="${key}"> ${text}</label>`
+  `<label class="field" data-name="${text}">${text}<input type="checkbox" data-setting="${key}"></label>`
+
+const ALGORITHM = `<label class="field">Colour matching<select id="algo"><option value="balanced">Balanced</option><option value="light">By light</option><option value="hue">By hue (vivid)</option><option value="plain">Plain OKLab</option></select></label>`
+
+// back to the values of the style in use
+function resetSettings(keys: string[]) {
+  const original = originalSettings()
+  if (!original) return
+  for (const key of keys) state.settings[key] = original[key]
+  // fixing the stroke is automatic again, as in the style
+  if (keys.includes('cleanStroke')) state.settings.autoStroke = original.autoStroke
+  syncControls()
+  customized()
+}
 
 export function initSettingsPanel() {
-  const extras = [
-    checkbox('blackWhite', 'Only black and white'),
+  const before = [
     '',
-    `<label>Border colour<select id="bcolor" style="width:100%"><option value="white">White</option><option value="black">Black</option></select></label>` +
-      checkbox('removeBackground', 'Remove the background automatically') +
+    '',
+    checkbox('removeBackground', 'Remove the background') +
       checkbox('flatBackground', 'Single-colour background'),
+  ]
+  const after = [
+    checkbox('blackWhite', 'Only black and white') + ALGORITHM,
+    '',
+    `<label class="field" data-name="Border colour">Border colour<select id="bcolor"><option value="white">White</option><option value="black">Black</option></select></label>`,
   ]
   $('fine').innerHTML = SLIDER_GROUPS.map(
     (title, group) =>
-      `<details class="fold"><summary>${title} <mark></mark></summary>${SLIDERS.filter(
+      // colour is what gets adjusted most: open from the start
+      `<details class="fold group"${group === 0 ? ' open' : ''}><summary>${title}<mark></mark><button type="button" class="reset" hidden>Reset</button></summary>${before[group]}${SLIDERS.filter(
         (s) => s[4] === group,
       )
         .map(slider)
-        .join('')}${extras[group]}</details>`,
+        .join('')}${after[group]}</details>`,
   ).join('')
+  // the dots come after the colours
+  $('fine').firstElementChild.after($('dotsSection'))
+  for (const group of all('#fine .group')) {
+    group.querySelector<HTMLElement>('.reset').onclick = (e) => {
+      e.preventDefault() // the summary around it would fold the group
+      const keys = [...group.querySelectorAll<HTMLElement>('[data-setting]')].map(
+        (input) => input.dataset.setting,
+      )
+      resetSettings(group.querySelector('#bcolor') ? [...keys, 'borderColor'] : keys)
+    }
+  }
+  $('resetDots').onclick = (e) => {
+    e.preventDefault()
+    resetSettings(DOT_SETTINGS)
+    applyFinish(true)
+  }
   all<HTMLInputElement>('[data-setting]').forEach((input) => {
     input.oninput = () => {
       const key = input.dataset.setting
@@ -40,23 +81,30 @@ export function initSettingsPanel() {
       customized()
     }
   })
+  // double-click a slider or its name: back to the value of the style
+  all<HTMLInputElement>('#fine input[type="range"]').forEach((input) => {
+    input.closest('label').ondblclick = () => {
+      const value = originalSettings()?.[input.dataset.setting]
+      if (value === undefined) return
+      input.value = String(value)
+      input.dispatchEvent(new Event('input'))
+    }
+  })
   $('bcolor').onchange = (e) => {
     state.settings.borderColor = (e.target as HTMLInputElement).value
     customized()
   }
-  $('methods').onclick = (e) => {
+  $('styles').onclick = $('myStyles').onclick = (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('.card')
-    if (card) useMethod(card.dataset.method as Method)
+    if (card) useStyle(card.dataset.style)
   }
-  $('autoStyle').onclick = () => useStyle('auto')
-  $<HTMLSelectElement>('preset').onchange = (e) => useStyle((e.target as HTMLSelectElement).value)
   $('resetStyle').onclick = () => useStyle(state.styleId)
   $('delStyle').onclick = () => deleteStyle(state.styleId)
   // styles saved in this browser by an older version
   state.myStyles = state.myStyles.map((m) => ({ ...m, s: readSettings(m.s) }))
   // the saved preset becomes the one in use
   $('saveStyle').onclick = $('savePreset').onclick = () => {
-    const name = prompt('Preset name:', `My preset ${state.myStyles.length + 1}`)
+    const name = prompt('Style name:', `My style ${state.myStyles.length + 1}`)
     if (!name) return
     state.styleId = addStyles([{ name, s: state.settings }])
     markStyle()

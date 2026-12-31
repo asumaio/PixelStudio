@@ -2,7 +2,7 @@
 
 [Wiki home](README.md)
 
-Hand edits stay when you change style or sliders, as long as the size stays the same. Changing the size or the game discards them, so choose those first.
+Hand edits stay when you change style or sliders, as long as the size stays the same. Changing the size or the palette discards them, so choose those first.
 
 ## Select an area
 
@@ -16,7 +16,7 @@ Hand edits stay when you change style or sliders, as long as the size stays the 
 
 With any of the three, hold `Shift` to add to the selection or `Ctrl` (`Cmd` on a Mac) to remove from it. The panel keeps its settings for the area while you do.
 
-While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
+While something is selected, the **Style** and **Adjust** panels work on that area only: change the style, dots or sliders and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
 
 A bar over the image has the direct actions:
 
@@ -28,7 +28,7 @@ A bar over the image has the direct actions:
 
 While something is selected, the drawing tools only paint inside it. The dots brush is not limited by the selection.
 
-**Example:** to change only the background, lasso the character, press **Invert**, then lower the brightness or pick another preset in the **Convert** tab.
+**Example:** to change only the background, lasso the character, press **Invert**, then lower the brightness or pick another style.
 
 ## Draw
 

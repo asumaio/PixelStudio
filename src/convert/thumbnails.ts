@@ -2,9 +2,8 @@
 
 import { applyDithering } from '../dither/apply'
 import type { ConvertResult } from '../engine/types'
-import { previewStyle, styleSettings, withKeptChoices } from '../settings/style-cards'
+import { styleSettings, withKeptChoices } from '../settings/style-cards'
 import { state } from '../state'
-import type { Method } from '../types'
 import { all } from '../ui/dom'
 import { applyBackgroundAndBorder, conversionInfo, createJob, toImage } from './job'
 import { runThumbnail } from './runner'
@@ -15,7 +14,7 @@ export function updateThumbnails() {
   const run = ++state.thumbnailRun
   if (!state.sourceImage || !state.ownedColors.size) return
   state.thumbnailTimer = window.setTimeout(() => {
-    const cards = all('#methods .card')
+    const cards = all('.card')
     const { width: sourceWidth, height: sourceHeight } = state.sourceImage
     const fitHeight = Math.round((420 * sourceWidth) / sourceHeight)
     const width = Math.min(300, sourceWidth, fitHeight) || 8
@@ -32,8 +31,7 @@ export function updateThumbnails() {
     const renderCard = (n: number) => {
       if (run !== state.thumbnailRun || n >= cards.length) return
       const card = cards[n]
-      const method = card.dataset.method as Method
-      const used = withKeptChoices(styleSettings(previewStyle(method)))
+      const used = withKeptChoices(styleSettings(card.dataset.style))
       used.border = Math.min(used.border, 2)
       const { paletteIds, request } = createJob(width, height, used)
       runThumbnail(request, (result: ConvertResult) => {

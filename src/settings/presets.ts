@@ -1,5 +1,5 @@
 /** Built-in styles and the "Adjust" sliders. */
-import type { ConversionPath, Method, Preset } from '../types'
+import type { ConversionPath, Preset } from '../types'
 import { withDefaults } from './settings'
 import tuned from './tuned.json'
 
@@ -95,7 +95,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'mono',
-    name: 'Black and white',
+    name: 'Black & white',
     icon: 'moon',
     settings: withDefaults({
       fineLines: 7,
@@ -110,7 +110,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'stencil',
-    name: '2-tone stencil',
+    name: 'Stencil',
     icon: 'ghost',
     settings: withDefaults({
       evenAreas: 6,
@@ -139,7 +139,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'dithphoto',
-    name: 'Dithered photo',
+    name: 'Dotted photo',
     icon: 'grid',
     settings: withDefaults({ evenAreas: 0, cleanStray: 0, dither: 1 }),
   },
@@ -158,8 +158,14 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'crisp',
-    name: 'Faithful',
+    name: 'Reduce only',
     icon: 'image',
+    settings: withDefaults({ mode: 'faithful', pattern: 'floyd' }),
+  },
+  {
+    id: 'dithered',
+    name: 'Dithered',
+    icon: 'grid',
     settings: withDefaults({ mode: 'faithful', dither: 1, pattern: 'floyd' }),
   },
 ]
@@ -174,9 +180,9 @@ export const SLIDERS: [string, string, number, number, number, string][] = [
   ['brightness', 'Brightness', 50, 160, 0, 'Lighter or darker.'],
   ['saturation', 'Saturation', 0, 200, 0, 'How strong the colours are.'],
   ['contrast', 'Contrast', 50, 180, 0, 'Difference between lights and shadows.'],
-  ['softColors', 'Soft colours (skin)', 0, 5, 0, 'Higher: fewer harsh oranges on skin.'],
+  ['softColors', 'Soft skin', 0, 5, 0, 'Higher: fewer harsh oranges on skin.'],
   ['openShadows', 'Open shadows', 0, 20, 0, 'Shows shapes hidden in dark areas.'],
-  ['grayscale', 'Black and white', 0, 100, 0, 'How much colour to remove.'],
+  ['grayscale', 'Black & white', 0, 100, 0, 'How much colour to remove.'],
   ['evenAreas', 'Even out areas', 0, 10, 1, 'Higher: bigger flat areas, less noise.'],
   ['smoothing', 'Smooth textures', 0, 3, 1, 'Removes grain and fabric texture.'],
   ['cleanStray', 'Clean stray pixels', 0, 4, 1, 'Removes single pixels scattered around.'],
@@ -184,7 +190,7 @@ export const SLIDERS: [string, string, number, number, number, string][] = [
   ['fineLines', 'Fine lines', 0, 20, 1, 'Draws thin lines again.'],
   ['cleanStroke', 'Clean stroke', 0, 5, 1, 'Fixes broken or uneven outlines.'],
   ['outlines', 'Enhance outlines', 0, 5, 1, 'Darkens the edges between shapes.'],
-  ['border', 'Border around (sticker)', 0, 12, 2, 'Width of the border, in pixels.'],
+  ['border', 'Border', 0, 12, 2, 'Width of the border, in pixels.'],
 ]
 
 const COLOR_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'border']
@@ -199,18 +205,43 @@ export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
   faithful: COLOR_SLIDERS,
 }
 
-/** The ways an image can be converted, each with its presets (the first is its default). */
-export const METHODS: Record<Method, { name: string; hint: string; presets: string[] }> = {
-  painted: {
-    name: 'Painted',
-    hint: 'Flat areas, like by hand',
-    presets: ['anime', 'draw', 'sticker'],
-  },
-  smooth: {
-    name: 'Smooth',
-    hint: 'Keeps gradients',
-    presets: ['photo', 'portrait', 'crisp', 'poster', 'mono', 'stencil', 'dithphoto', 'retro'],
-  },
-  mosaic: { name: 'Checkerboard', hint: 'Mixes two colours', presets: ['mosaic'] },
-  flat: { name: 'Flat', hint: 'Flags and logos', presets: ['flat'] },
+/** The styles as the panel groups them, by preset id. */
+export const STYLE_GROUPS: [string, string[]][] = [
+  ['Keep as it is', ['crisp', 'dithered']],
+  [
+    'Redraw',
+    [
+      'auto',
+      'photo',
+      'portrait',
+      'draw',
+      'anime',
+      'flat',
+      'mosaic',
+      'poster',
+      'mono',
+      'stencil',
+      'sticker',
+      'dithphoto',
+      'retro',
+    ],
+  ],
+]
+
+export const STYLE_HINTS: Record<string, string> = {
+  crisp: 'Only resizes and swaps each pixel for your nearest colour.',
+  dithered: 'Your colours, mixed with dots to stay close to the original.',
+  auto: 'Picks the style from the image.',
+  photo: 'For photos: less grain, details kept.',
+  portrait: 'For faces: softer skin tones.',
+  draw: 'For drawings: flat areas and clean lines.',
+  anime: 'For anime: flat colour and sharp lines.',
+  flat: 'For flags and logos: exact shapes, solid colour.',
+  mosaic: 'Mixes two colours in a checkerboard.',
+  poster: 'Strong colours and outlines.',
+  mono: 'Greys only.',
+  stencil: 'Black and white only.',
+  sticker: 'No background, with a border.',
+  dithphoto: 'For photos, with dots and no cleaning.',
+  retro: 'Coarse dots, like an old console.',
 }

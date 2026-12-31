@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Turn images into pixel art for wplace, bplace, pixelcanvas and pixelplanet",
+  "description": "Turn images into pixel art for wplace, or for any palette you add",
   "type": "module",
   "engines": {
     "node": ">=22.19"

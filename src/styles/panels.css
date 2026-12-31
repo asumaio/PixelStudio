@@ -1,0 +1,538 @@
+/* Tools, docks and the panels in them. */
+#workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+#centre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 48px;
+  padding: 8px 7px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--line);
+  scrollbar-width: none;
+}
+#rail button {
+  flex: none;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+}
+#rail span {
+  display: none;
+}
+#rail hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#rail #sw::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border: 1px solid #8888;
+  border-radius: 4px;
+  background: var(--colour);
+}
+.tool-names:not(.phone) #rail {
+  width: 104px;
+}
+.tool-names:not(.phone) #rail button {
+  justify-content: flex-start;
+  padding: 0 7px;
+}
+.tool-names:not(.phone) #rail span {
+  display: inline;
+}
+.tools-right:not(.phone) #rail {
+  order: 9;
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+
+.dock {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#left {
+  border-right: 1px solid var(--line);
+}
+#right {
+  border-left: 1px solid var(--line);
+}
+#bottom {
+  flex-direction: row;
+  border-top: 1px solid var(--line);
+}
+.dock.closing {
+  opacity: 0.4;
+}
+.sash {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+.sash:hover,
+.sash.active {
+  background: var(--accent);
+}
+.sash.down {
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+}
+.sash.across {
+  left: 0;
+  right: 0;
+  height: 5px;
+  cursor: ns-resize;
+}
+#left > .sash {
+  right: -3px;
+}
+#right > .sash {
+  left: -3px;
+}
+#bottom > .sash {
+  top: -3px;
+}
+.panel > .sash.across {
+  bottom: -3px;
+}
+.panel > .sash.down {
+  right: -3px;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 32px;
+}
+.panel + .panel {
+  border-top: 1px solid var(--line);
+}
+/* the short panels keep their height: the long ones scroll first */
+.panel[data-panel="size"],
+.panel[data-panel="palette"] {
+  flex-shrink: 0;
+}
+#bottom .panel {
+  flex: 1 1 0;
+  min-width: 120px;
+}
+#bottom .panel + .panel {
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+#bottom .panel.collapsed {
+  flex: 0 0 auto;
+}
+.panel.collapsed {
+  flex: none;
+}
+.collapsed > .body,
+.collapsed > .sash {
+  display: none;
+}
+.panel.dragging {
+  opacity: 0.4;
+}
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.header .name {
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 0;
+  border: 0;
+  font-weight: 600;
+}
+.header .name:hover:not(:disabled) {
+  background: none;
+}
+.panel:not(.collapsed) .name svg,
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.header .note {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header .menu > summary {
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--muted);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 12px 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.drop-zone {
+  position: fixed;
+  z-index: 20;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+}
+.drop-line {
+  position: fixed;
+  z-index: 21;
+  background: var(--accent);
+  pointer-events: none;
+}
+.drag-label {
+  position: fixed;
+  z-index: 30;
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--panel);
+  font-weight: 600;
+  box-shadow: 0 4px 12px var(--shadow);
+  pointer-events: none;
+}
+
+/* without an image there is nothing to choose yet */
+.has-image #noImage,
+body:not(.has-image) #sizeSection,
+body:not(.has-image) :is([data-panel="style"], [data-panel="adjust"]) > .body > *,
+body:not(.has-image) #history {
+  display: none;
+}
+body:not(.has-image) :is([data-panel="style"], [data-panel="adjust"]) > .body::before {
+  content: "Nothing to show without an image.";
+  color: var(--muted);
+}
+
+/* size */
+.dims {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.dims input {
+  width: 60px;
+  color: var(--text);
+}
+.dims b {
+  color: var(--text);
+  font-weight: 400;
+}
+#sizeInfo {
+  flex: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* style */
+[data-panel="style"] h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+#convertedNote {
+  margin-bottom: 8px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 4px;
+  margin-bottom: 8px;
+}
+#myStyles {
+  margin: 0;
+}
+.card {
+  position: relative;
+  display: block;
+  height: auto;
+  min-width: 0;
+  padding: 1px;
+  border-color: transparent;
+  font-size: 10px;
+  line-height: 14px;
+}
+.card span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card canvas {
+  display: block;
+  width: 100%;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--control);
+  image-rendering: pixelated;
+}
+.card.on {
+  border-color: var(--accent);
+}
+.card mark {
+  display: none;
+}
+.card.modified mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: block;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.heading h3 {
+  margin: 0 !important;
+}
+.heading .menu > summary {
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+/* adjust */
+#areaBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+#areaBar b {
+  display: block;
+  font-weight: 600;
+}
+#presetActions {
+  margin-top: 8px;
+}
+#presetActions button {
+  flex: 1;
+}
+#txt {
+  margin: 0 -12px 12px;
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--line);
+}
+#txt input[type="text"] {
+  width: 100%;
+}
+#txt label:has(select) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+#txt button {
+  width: 100%;
+  margin-top: 8px;
+}
+.fold {
+  margin: 8px -12px 0;
+  padding: 0 12px;
+  border-top: 1px solid var(--line);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: "›";
+  width: 12px;
+  font-size: 16px;
+  line-height: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+.fold mark,
+#dotsState {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  background: none;
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* an open group shows its values: only the reset button is needed */
+.fold[open] > summary mark {
+  visibility: hidden;
+}
+.reset {
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--accent);
+  font-weight: 500;
+}
+.fold[open] {
+  padding-bottom: 4px;
+}
+#shadingHint,
+#dotFold .hint {
+  margin: 8px 0;
+}
+#dotOptions label:has(select) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+#dotOptions select,
+.field select {
+  max-width: 60%;
+}
+#dotOptions small {
+  display: none;
+}
+#dotFold .row {
+  margin: 4px 0;
+}
+
+/* palette */
+.palette-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.palette-bar select {
+  flex: 0 1 160px;
+  min-width: 104px;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 20px);
+  gap: 2px;
+}
+.swatches button {
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  border-color: #8886;
+  border-radius: 2px;
+}
+.swatches button.cur {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.swatches button.off {
+  opacity: 0.2;
+}
+#palHint {
+  margin-top: 8px;
+}
+/* at the bottom: the list beside the colours */
+#paletteBody.wide {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+#paletteBody.wide .palette-bar {
+  flex: 0 0 auto;
+  max-width: 220px;
+  margin: 0;
+}
+#paletteBody.wide .swatches {
+  flex: 1;
+}
+#paletteBody.wide #palHint {
+  display: none;
+}
+.used {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.used:hover {
+  background: var(--control);
+}
+.used.on {
+  background: var(--selected);
+  color: var(--accent);
+}
+.used i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #8886;
+  border-radius: 2px;
+}
+.used small,
+.used span {
+  color: var(--muted);
+}
+.used span {
+  margin-left: auto;
+}
+
+#sheet {
+  display: none;
+}
+.maximised :is(#rail, .dock, .edge, #sheet) {
+  display: none !important;
+}

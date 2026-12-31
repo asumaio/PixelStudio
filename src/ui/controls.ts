@@ -2,7 +2,7 @@
 
 import { refresh, schedule } from '../convert/convert'
 import { redither } from '../dither/apply'
-import { ARTIST_PATTERNS } from '../dither/patterns'
+import { ARTIST_PATTERNS, DIFFUSION_KERNELS } from '../dither/patterns'
 import { imageSettings } from '../editor/area'
 import { view } from '../editor/canvas'
 import { history } from '../editor/crop'
@@ -10,7 +10,7 @@ import { beginStroke, commitStroke, setDots, setPixel } from '../editor/history'
 import { setSelection } from '../editor/selection'
 import { showStats } from '../editor/stats'
 import { renderToolOptions, setColor, setTool, useDotsBrush } from '../editor/toolbar'
-import { draw, fit, paint, zoomAt } from '../editor/view'
+import { draw, fit, paint, resized, zoomAt } from '../editor/view'
 import { findLonePixels, showCheckup } from '../export/check'
 import { openProject } from '../export/project'
 import { loadFile } from '../io/open'
@@ -21,10 +21,10 @@ import { syncControls } from '../settings/controls'
 import { applyFinish } from '../settings/finish'
 import { renderStyleCards } from '../settings/style-cards'
 import { state } from '../state'
-import { store } from '../storage/local-store'
 import { applyText, textChanged } from '../text/text'
 import { $, all, showSliderValue } from './dom'
 import { TOOLS } from './icons'
+import { isMaximised, maximise } from './panels'
 
 // forgets the hand painted dot areas, as one undo step
 function clearDotAreas() {
@@ -53,16 +53,6 @@ export function initControls() {
   $('free').onclick = () =>
     setOwnedColors(new Set(state.paletteHex.map((_, i) => i).slice(0, GAMES[state.gameId].free)))
   $('all').onclick = () => setOwnedColors(new Set(state.paletteHex.map((_, i) => i)))
-  $('useCustom').onclick = () => {
-    const list = [
-      ...new Set(($('custom').value.match(/[0-9a-f]{6}/gi) || []).map((h) => h.toLowerCase())),
-    ].slice(0, 200)
-    if (list.length < 2) return alert('Paste at least 2 hex colours.')
-    GAMES.custom.hex = list
-    store.set('custom', list)
-    store.set('own_custom', null)
-    setGame('custom')
-  }
   $('used').onclick = (e) => {
     const d = (e.target as HTMLInputElement).closest<HTMLElement>('.used')
     if (!d) return
@@ -71,19 +61,6 @@ export function initControls() {
     setColor(k)
     paint()
   }
-  all('#tabs button').forEach(
-    (b) =>
-      (b.onclick = () => {
-        // on phones, tapping the open tab again folds the panel away
-        const again = b.classList.contains('on')
-        document.body.classList.toggle(
-          'sheet-closed',
-          again && !document.body.classList.contains('sheet-closed'),
-        )
-        all('#tabs button').forEach((x) => x.classList.toggle('on', x === b))
-        all('.page').forEach((p) => (p.hidden = p.id !== `p-${b.dataset.p}`))
-      }),
-  )
   // cooldown and team size only change the time estimate
   for (const id of ['cool', 'team']) {
     showSliderValue(id)
@@ -137,12 +114,21 @@ export function initControls() {
   }
   $('fArt').onclick = () => {
     state.settings.dither = 1
-    if (!ARTIST_PATTERNS[state.settings.pattern]) state.settings.pattern = 'artist'
+    const { pattern } = state.settings
+    // the simple conversion has no shading for the artist patterns to follow
+    if (state.settings.mode === 'faithful') {
+      if (ARTIST_PATTERNS[pattern] || DIFFUSION_KERNELS[pattern]) state.settings.pattern = 'bayer4'
+      state.settings.ditherPlacement = 'smooth'
+    } else {
+      if (!ARTIST_PATTERNS[pattern]) state.settings.pattern = 'artist'
+      state.settings.ditherPlacement = 'all'
+    }
     applyFinish()
   }
   $('fDots').onclick = () => {
     state.settings.dither = 1
     if (ARTIST_PATTERNS[state.settings.pattern]) state.settings.pattern = 'bayer4'
+    state.settings.ditherPlacement = 'all'
     applyFinish()
   }
   $('algo').onchange = (e) => {
@@ -168,10 +154,6 @@ export function initControls() {
   }
   for (const id of ['tText', 'tMode', 'tH', 'tT', 'tS', 'tR']) $(id).oninput = textChanged
   $('tApply').onclick = applyText
-  $('game').innerHTML = Object.entries(GAMES)
-    .map(([id, game]) => `<option value="${id}">${game.name}</option>`)
-    .join('')
-  $('game').onchange = (e) => setGame((e.target as HTMLInputElement).value)
   $('open').onclick = $('drop').onclick = () => $('file').click()
   $('file').onchange = (e) => {
     loadFile((e.target as HTMLInputElement).files[0])
@@ -192,7 +174,7 @@ export function initControls() {
   }
   $('export').onclick = () => {
     showCheckup()
-    $('wplaceExport').hidden = $('game').value !== 'wplace'
+    $('wplaceExport').hidden = state.gameId !== 'wplace'
     $<HTMLDialogElement>('exports').showModal()
   }
   window.addEventListener('dragover', (e: DragEvent) => e.preventDefault())
@@ -217,7 +199,8 @@ export function initControls() {
       (e.target as HTMLInputElement).matches(
         'input[type=text],input[type=number],textarea,select',
       ) ||
-      !state.rendered
+      !state.rendered ||
+      document.querySelector('dialog[open]')
     )
       return
     const k = e.key.toLowerCase()
@@ -256,6 +239,7 @@ export function initControls() {
       return
     }
     if (k === 'escape') {
+      if (isMaximised()) return maximise(false)
       setSelection(null)
       setTool('pan')
       return
@@ -266,6 +250,7 @@ export function initControls() {
     }
     if (t) setTool(t)
     if (k === '0') fit()
+    if (k === 'f') maximise()
     if (k === 'o') {
       state.showOriginal = true
       draw()
@@ -281,8 +266,7 @@ export function initControls() {
       draw()
     }
   })
-  new ResizeObserver(() => fit()).observe($('stage'))
-  document.fonts.load('14px PX')
+  new ResizeObserver(resized).observe($('stage'))
   renderStyleCards()
   syncControls()
   setGame(state.gameId)

@@ -1,10 +1,11 @@
 /**
- * While an area is selected, the Convert panel works on that area only. state.settings then holds
+ * While an area is selected, the Style and Adjust panels work on that area only. state.settings then holds
  * the area's settings, and those of the whole image are kept aside until the selection ends.
  */
 import { syncControls } from '../settings/controls'
 import { state } from '../state'
 import { $ } from '../ui/dom'
+import { panelNote } from '../ui/panels'
 
 // the settings of the whole image, also while an area is selected
 export const imageSettings = () => state.imageKept?.settings ?? state.settings
@@ -29,6 +30,9 @@ function showArea() {
   const area = !!state.imageKept
   $('areaBar').hidden = !area
   $('sizeSection').hidden = area
+  $('sizeArea').hidden = !area
+  $('areaHint').hidden = area
+  panelNote('adjust', area ? 'Selected area' : 'Whole image')
   $('dotFold').hidden = area
   $('fDots').textContent = area ? 'Whole area' : 'Whole image'
   syncControls()

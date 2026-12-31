@@ -2,39 +2,59 @@
 
 [Wiki home](README.md)
 
+![Pixel Studio with an image open](../img/studio.png)
+
 ## Open an image
 
 Drag a file onto the page, click the drop area, or paste with `Ctrl+V`. PNG, JPG, WebP and SVG work. Transparent areas stay transparent, and you will not be asked to paint them.
 
-Pixel art that was enlarged is usually recognised, and converted at its true size.
+Pixel art that was enlarged is usually recognised, and converted at its true size. An image that already uses only your colours keeps its size.
 
-## Choose the game and the size
+A new image starts on the **Reduce only** style: only its size and colours change. Pick another [style](styles-and-finishes.md) to redraw it.
 
-- **Game** (top bar) sets the palette: wplace, PixelPlanet (Earth or Moon), PixelCanvas, or your own list of colours.
-- **Size** (Convert tab) is the width in pixels. The height follows the image. **Original**, **½**, **¼** and the fixed numbers are shortcuts.
+## Choose the size and the palette
+
+- **Size** is the width in pixels; the height follows the image. New images start 256 pixels wide (change this in **Settings**). **128**, **256**, **500** and **Original** are shortcuts.
+- **Palette** is wplace, or a [list of colours of your own](colours.md).
 
 The size matters more than any other setting. Small art loses faces and text, large art takes longer to paint. If details disappear, raise the width before touching the sliders. Images are not enlarged beyond their own width, except in flat colour mode.
 
 ## The screen
 
-- **Left:** tools, undo, redo, current colour and the shortcut list.
-- **Middle:** your artwork. The buttons below it compare with the original, show the grid and zoom.
-- **Right:** three tabs: **Convert** (size, method, preset, shading and fine-tuning), **Colours**, **Plan**.
-- **Top:** game, open image or project, save, export.
-- **Bottom:** size, pixel count, and the colour under the pointer.
+- **Far left:** the tools and the current colour.
+- **Left:** the **Size** and **Style** panels.
+- **Middle:** your artwork. Over it are undo and redo, compare with the original, grid, zoom, fit and maximise.
+- **Right:** **Adjust** and **Colours used**.
+- **Bottom:** the **Palette**.
+- **Top:** **File** (open image or project, save project), **Settings**, **Help** (shortcuts, community vote, Discord, coffee) and **Export**.
+
+Drag a panel by its title to another side, or use its **⋯** menu. Drag the lines between panels to resize them, click a title to collapse a panel, and use the small arrows at the edges of the canvas to hide a whole side. The layout is remembered; **Settings → Reset layout** brings it back.
+
+## Settings
+
+| Setting                   | Choices                                       |
+| ------------------------- | --------------------------------------------- |
+| Theme                     | follow the system, light or dark              |
+| Highlight colour          | blue, teal, violet or grey                    |
+| Control size              | compact or roomy                              |
+| Canvas background         | follow the theme, light, mid or dark          |
+| Zoom with the mouse wheel | on or off. `Ctrl` + wheel always zooms        |
+| Starting width            | 128, 256, 500 or the width of the image       |
+| Tools                     | on the left or the right, with or without names |
 
 ## Look around
 
 - Zoom with the mouse wheel.
 - Move with the **Move** tool (`H`), by holding the space bar, or by dragging with the middle or right button.
-- `0` fits the art to the screen.
+- `0` fits the art to the screen and `F` maximises the canvas.
 - The compare button splits the view: drag the divider. Or hold `O` to see only the original.
 - The grid appears when you zoom to 800% or more.
 
 ## On a phone
 
-- The top bar has the File menu (open, save), the game, Discord, coffee and export.
-- The tools are a row under the artwork. Swipe it to see them all. Undo and redo float at the top right.
-- The panel is at the bottom. Swipe the method cards sideways. Tap the open tab again to fold the panel and get a bigger canvas.
+<img src="../img/phone.png" width="260" alt="Pixel Studio on a phone">
+
+- The top bar has the File menu, Settings, Help and Export.
+- The panels share the bottom of the screen, one tab each: **Size**, **Style**, **Adjust**, **Draw** (the tools) and **Palette**. Tap the open tab again to fold it, or drag its handle.
+- Undo, redo and the view buttons float over the canvas.
 - **Pinch** to zoom and move with two fingers. Two fingers never paint.
-- Turn the phone on its side to get the tools on the left and the panel on the right.

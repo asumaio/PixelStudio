@@ -6,22 +6,23 @@
     <title>Pixel Studio</title>
     <meta
       name="description"
-      content="Turn images into pixel art for wplace, bplace, pixelcanvas and pixelplanet. Runs in your browser, nothing is uploaded."
+      content="Turn images into pixel art for wplace, or for any palette you add. Runs in your browser, nothing is uploaded."
     />
-    <meta name="theme-color" content="#1f1c30" />
+    <meta name="theme-color" content="#222222" />
     <meta property="og:title" content="Pixel Studio" />
     <meta
       property="og:description"
-      content="Turn images into pixel art for wplace, bplace, pixelcanvas and pixelplanet. Runs in your browser, nothing is uploaded."
+      content="Turn images into pixel art for wplace, or for any palette you add. Runs in your browser, nothing is uploaded."
     />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
   </head>
   <body>
     <header>
-      <div class="brand"><img src="/logo.svg" alt="" />Pixel<b>Studio</b></div>
+      <svg viewBox="0 0 64 64" width="24" height="24" class="logo" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="M20 40H11a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v9"/><g fill="currentColor"><path d="M24 24h17v17H24zM41 41h17v17H41z"/><path opacity=".45" d="M41 24h17v17H41zM24 41h17v17H24z"/></g></svg>
+      <strong class="brand">Pixel Studio</strong>
       <details class="menu" id="fileMenu">
-        <summary data-i="folder" title="Open, save and more">File</summary>
+        <summary title="Open, save and more">File</summary>
         <div class="menu-list">
           <button type="button" id="open" data-i="image">Open image</button>
           <button type="button" id="openP" data-i="folder">Open project</button>
@@ -29,62 +30,50 @@
         </div>
       </details>
       <span class="sp"></span>
-      <select id="game" title="Game / palette"></select>
-      <span class="sp"></span>
-      <a
-        class="social"
-        id="discord"
-        href="https://discord.gg/DJ3FEURx8e"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Join the Discord server"
-      >
-          <span>Join the Discord server</span>
-      </a>
-      <a
-        class="social"
-        id="coffee"
-        href="https://ko-fi.com/asumaio"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Buy me a coffee"
-      >
-          <span>Buy me a coffee</span>
-      </a>
-      <button type="button" id="export" class="go" data-i="download" title="Export" disabled>Export</button>
+      <button type="button" id="settings" data-i="settings" title="Settings" aria-label="Settings"></button>
+      <details class="menu" id="helpMenu">
+        <summary data-i="help" title="Help" aria-label="Help"></summary>
+        <div class="menu-list">
+          <button type="button" id="help" data-i="keyboard">Shortcuts</button>
+          <a id="voteLink" href="vote/" target="_blank" rel="noopener" data-i="vote">Vote to train the converter</a>
+          <a id="discord" href="https://discord.gg/DJ3FEURx8e" target="_blank" rel="noopener noreferrer" data-i="discord">Join the Discord server</a>
+          <a id="coffee" href="https://ko-fi.com/asumaio" target="_blank" rel="noopener noreferrer" data-i="coffee">Buy me a coffee</a>
+        </div>
+      </details>
+      <button type="button" id="export" class="go" data-i="download" disabled>Export</button>
       <input type="file" id="file" accept="image/*,.svg" hidden />
       <input type="file" id="pfile" accept=".json" hidden />
     </header>
 
-    <nav id="rail">
-      <button type="button" data-t="pan" title="Move"></button>
-      <button type="button" data-t="pick" title="Eyedropper"></button>
-      <hr />
-      <button type="button" data-t="pen" title="Pencil"></button>
-      <button type="button" data-t="erase" title="Eraser"></button>
-      <button type="button" data-t="fill" title="Fill"></button>
-      <button type="button" data-t="dither" title="Dither brush"></button>
-      <hr />
-      <button type="button" data-t="select" title="Rectangle select"></button>
-      <button type="button" data-t="lasso" title="Freehand select"></button>
-      <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
-      <button type="button" data-t="crop" title="Crop"></button>
-      <hr />
-      <button type="button" data-t="line" title="Line"></button>
-      <button type="button" data-t="rect" title="Rectangle"></button>
-      <button type="button" data-t="oval" title="Ellipse"></button>
-      <button type="button" data-t="text" title="Text"></button>
-      <hr />
-      <button type="button" id="undo" title="Undo (Ctrl+Z)"></button>
-      <button type="button" id="redo" title="Redo (Ctrl+Y)"></button>
-      <hr />
-      <button type="button" id="sw" title="Current colour"></button>
-      <button type="button" id="help" title="Shortcuts (?)"></button>
-    </nav>
+    <div id="workspace">
+      <nav id="rail" aria-label="Tools">
+        <button type="button" data-t="pan" title="Move"></button>
+        <button type="button" data-t="pick" title="Eyedropper"></button>
+        <hr />
+        <button type="button" data-t="pen" title="Pencil"></button>
+        <button type="button" data-t="erase" title="Eraser"></button>
+        <button type="button" data-t="fill" title="Fill"></button>
+        <button type="button" data-t="dither" title="Dots brush"></button>
+        <hr />
+        <button type="button" data-t="select" title="Rectangle select"></button>
+        <button type="button" data-t="lasso" title="Freehand select"></button>
+        <button type="button" data-t="wand" title="Wand: select an area of one colour"></button>
+        <button type="button" data-t="crop" title="Crop"></button>
+        <hr />
+        <button type="button" data-t="line" title="Line"></button>
+        <button type="button" data-t="rect" title="Rectangle"></button>
+        <button type="button" data-t="oval" title="Ellipse"></button>
+        <button type="button" data-t="text" title="Text"></button>
+        <hr />
+        <button type="button" id="sw" title="Current colour" aria-label="Current colour"></button>
+      </nav>
 
-    <main id="stage">
-      <canvas id="view"></canvas>
-      <div id="drop">
+      <div class="dock" id="left"></div>
+
+      <div id="centre">
+        <main id="stage">
+          <canvas id="view"></canvas>
+          <div id="drop">
         <span data-i="upload"></span><b class="mouse-only">Drop an image here</b><b class="touch-only">Open an image</b>
         <div id="dropmsg">
           <span class="mouse-only">or click to choose · Ctrl+V to paste</span
@@ -93,8 +82,80 @@
         </div>
         <button type="button" id="resume" hidden>Resume last work</button>
       </div>
-      <div class="float" id="opts" hidden></div>
-      <div class="float" id="txt" hidden>
+          <div id="opts" class="bar" hidden></div>
+          <div id="busy" hidden><canvas id="preview" hidden></canvas>Converting…</div>
+          <div id="history" class="bar">
+            <button type="button" id="undo" data-i="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+            <button type="button" id="redo" data-i="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+          </div>
+          <div id="zoombar" class="bar" hidden>
+            <button type="button" id="cmp" data-i="split" title="Compare with the original (O)" aria-label="Compare with the original"></button>
+            <button type="button" id="gridb" data-i="grid" class="on" title="Grid (when zoomed in)" aria-label="Grid"></button>
+            <hr />
+            <button type="button" id="zout" data-i="minus" title="Zoom out" aria-label="Zoom out"></button>
+            <span id="zl"></span>
+            <button type="button" id="zin" data-i="plus" title="Zoom in" aria-label="Zoom in"></button>
+            <button type="button" id="fit" data-i="fit" title="Fit to screen (0)" aria-label="Fit to screen"></button>
+            <hr />
+            <button type="button" id="maximise"></button>
+          </div>
+          <button type="button" class="edge" data-dock="left"></button>
+          <button type="button" class="edge" data-dock="right"></button>
+          <button type="button" class="edge" data-dock="bottom"></button>
+        </main>
+        <div class="dock" id="bottom"></div>
+      </div>
+
+      <div class="dock" id="right"></div>
+
+      <div id="sheet">
+        <button type="button" id="grab" aria-label="Drag to resize the panel"><i></i></button>
+        <div id="tabs"></div>
+      </div>
+    </div>
+
+    <!-- the panels: src/ui/panels.ts gives each a header and puts it in its dock -->
+    <section class="panel" data-panel="size">
+      <p class="hint" id="noImage">Open an image to choose its size and style.</p>
+      <p class="hint" id="sizeArea" hidden>Clear the selection to change the size.</p>
+      <div id="sizeSection">
+        <div class="segments" id="sizes">
+          <button type="button" data-px="128">128</button
+          ><button type="button" data-px="256">256</button
+          ><button type="button" data-px="500">500</button
+          ><button type="button" data-f="1">Original</button>
+        </div>
+        <div class="dims">
+          <span>W</span><input type="number" id="w" min="8" max="4000" value="256" aria-label="Width" />
+          <span>H</span><b id="hh">–</b>
+          <span id="sizeInfo"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="style">
+      <p class="hint" id="convertedNote" hidden>
+        This image is already converted. It only uses your colours, so it stays as it is.
+      </p>
+      <div id="styles"></div>
+      <div class="heading">
+        <h3>My styles</h3>
+        <details class="menu" id="presetMenu">
+          <summary title="Save, import and export your styles" aria-label="My styles: options" data-i="more"></summary>
+          <div class="menu-list">
+            <button type="button" id="saveStyle" data-i="plus">Save as my style</button>
+            <button type="button" id="delStyle" data-i="trash" hidden>Delete this style</button>
+            <button type="button" id="expStyle" data-i="download">Export my styles</button>
+            <button type="button" id="impStyle" data-i="upload">Import styles</button>
+          </div>
+        </details>
+        <input type="file" id="sfile" accept=".json" hidden />
+      </div>
+      <div class="cards" id="myStyles"></div>
+    </section>
+
+    <section class="panel" data-panel="adjust">
+      <div id="txt" hidden>
         <input type="text" id="tText" value="TEXT" maxlength="60" />
         <label
           >Shape<select id="tMode">
@@ -109,114 +170,36 @@
         <label id="tRl"
           >Arc radius <b></b><input type="range" id="tR" min="10" max="1000" value="90"
         /></label>
-        <p style="color: var(--d)">Drag on the image to move it.</p>
+        <p class="hint">Drag on the image to move it.</p>
         <button type="button" id="tApply" class="go" data-i="check">Apply text</button>
       </div>
-      <aside id="voteInvite" aria-labelledby="voteTitle" hidden>
-        <svg viewBox="0 0 24 18" aria-hidden="true">
-          <rect x="1" y="3" width="9" height="10" fill="#f4f0ff" />
-          <rect x="2" y="4" width="7" height="8" fill="#161426" />
-          <rect x="2" y="4" width="7" height="4" fill="#5b8cff" />
-          <rect x="6" y="5" width="2" height="2" fill="#f9dd3b" />
-          <rect x="2" y="8" width="7" height="4" fill="#0eb968" />
-          <rect x="3" y="9" width="3" height="1" fill="#13e67b" />
-          <rect x="14" y="3" width="9" height="10" fill="#f4f0ff" />
-          <rect x="15" y="4" width="7" height="8" fill="#161426" />
-          <rect x="15" y="4" width="7" height="4" fill="#ff7f27" />
-          <rect x="17" y="5" width="3" height="2" fill="#f9dd3b" />
-          <rect x="15" y="8" width="7" height="4" fill="#780c99" />
-          <rect x="17" y="9" width="4" height="1" fill="#aa38b9" />
-          <rect x="9" y="11" width="2" height="1" fill="#ff5d8f" />
-          <rect x="13" y="11" width="2" height="1" fill="#ff5d8f" />
-          <rect x="8" y="12" width="8" height="2" fill="#ff5d8f" />
-          <rect x="9" y="14" width="6" height="1" fill="#ff5d8f" />
-          <rect x="10" y="15" width="4" height="1" fill="#ff5d8f" />
-          <rect x="11" y="16" width="2" height="1" fill="#ff5d8f" />
-          <rect x="9" y="12" width="1" height="1" fill="#ffb3c9" />
-        </svg>
-        <h2 id="voteTitle">Help train the engine!</h2>
-        <p>Pick the better of two pictures. Every vote tunes the converter for everyone.</p>
-        <div class="row">
-          <a id="voteNow" href="vote/" target="_blank" rel="noopener">Vote now</a>
-          <button type="button" id="voteLater">Later</button>
-        </div>
-      </aside>
-      <div id="busy" hidden><canvas id="preview" hidden></canvas>Converting…</div>
-      <div class="float" id="zoombar" hidden>
-        <button type="button" id="cmp" data-i="split" title="Compare with the original (O)"></button>
-        <button type="button" id="gridb" data-i="grid" class="on" title="Grid (when zoomed in)"></button>
-        <button type="button" id="zout" data-i="minus"></button
-        ><span id="zl" style="width: 46px; text-align: center"></span
-        ><button type="button" id="zin" data-i="plus"></button>
-        <button type="button" id="fit" data-i="fit" title="Fit to screen (0)"></button>
+      <div id="areaBar" hidden>
+        <p><b>Selected area</b>Changes only affect it.</p>
+        <button type="button" id="areaDone">Done</button>
       </div>
-    </main>
-
-    <aside id="panel">
-      <div id="tabs">
-        <button type="button" data-p="convert" data-i="sparkle" class="on">Convert</button>
-        <button type="button" data-p="colors" data-i="palette">Colours</button>
-        <button type="button" data-p="plan" data-i="clock">Plan</button>
+      <p class="hint" id="areaHint">Select an area to change only that part.</p>
+      <p class="hint" id="styleHint"></p>
+      <div class="row" id="presetActions" hidden>
+        <button type="button" id="resetStyle"></button>
+        <button type="button" id="savePreset">Save as my style</button>
       </div>
-
-      <div class="page" id="p-convert">
-        <p class="hint" id="noImage">Open an image to choose the size, method and preset.</p>
-        <div id="areaBar" hidden>
-          <p><b>Selected area</b>Changes here only affect it.</p>
-          <button type="button" id="areaDone">Done</button>
-        </div>
-        <div id="sizeSection">
-          <h2>Size</h2>
-          <div class="row segments" id="sizes">
-            <button type="button" data-px="128">128</button
-            ><button type="button" data-px="256">256</button
-            ><button type="button" data-px="500">500</button
-            ><button type="button" data-f="1">Original</button>
-          </div>
-          <div class="row" style="margin-top: 6px">
-            <input type="number" id="w" min="8" max="4000" value="256" style="width: 84px" />×
-            <b id="hh">–</b> px
-          </div>
-          <p class="hint" id="sizeInfo"></p>
-        </div>
-
-        <div class="heading">
-          <h2>Method</h2>
-          <button type="button" id="autoStyle" data-i="sparkle" title="Pick the method and preset from the image">
-            Automatic
-          </button>
-        </div>
-        <div class="cards" id="methods"></div>
-
-        <h2>Preset</h2>
-        <div class="row segments wrap">
-          <select id="preset" title="Preset"></select>
-          <details class="menu" id="presetMenu">
-            <summary title="Save, import and export presets">⋯</summary>
-            <div class="menu-list">
-              <button type="button" id="saveStyle" data-i="plus">Save as my preset</button>
-              <button type="button" id="delStyle" data-i="trash" hidden>Delete this preset</button>
-              <button type="button" id="expStyle" data-i="download">Export my presets</button>
-              <button type="button" id="impStyle" data-i="upload">Import presets</button>
-            </div>
-          </details>
-          <input type="file" id="sfile" accept=".json" hidden />
-        </div>
-        <div class="row segments wrap" id="presetActions" style="margin-top: 6px" hidden>
-          <button type="button" id="resetStyle"></button>
-          <button type="button" id="savePreset">Save as preset</button>
-        </div>
-
-        <h2 id="shadingTitle">Shading</h2>
+      <div id="fine"></div>
+      <details class="fold" id="dotsSection">
+          <summary id="shadingTitle">Dots<small id="dotsState"></small><button type="button" class="reset" id="resetDots" hidden>Reset</button></summary>
         <div class="row segments">
           <button type="button" id="fSolid" class="on">None</button
-          ><button type="button" id="fArt">Transitions</button
+          ><button type="button" id="fArt">In gradients</button
           ><button type="button" id="fDots">Whole image</button>
         </div>
         <p class="hint" id="shadingHint"></p>
         <div id="dotOptions">
           <label
-            >Pattern<select id="pattern" style="width: 100%">
+            >Strength <b></b><input type="range" id="dstr" min="20" max="200" value="100" /><small
+              >How many dots appear.</small
+            ></label
+          >
+          <label
+            >Pattern<select id="pattern">
               <optgroup label="Transitions">
                 <option value="artist">Checker in shadows</option>
                 <option value="mix">True colour mix</option>
@@ -240,126 +223,138 @@
             </select></label
           >
           <label
-            >Strength <b></b><input type="range" id="dstr" min="20" max="200" value="100" /><small
-              >How many dots appear.</small
-            ></label
-          >
-          <label
-            >Where<select id="dplace" style="width: 100%">
+            >Where<select id="dplace">
               <option value="all">Everywhere</option>
               <option value="smooth">Only smooth areas (clean edges)</option>
             </select></label
           >
           <label
-            ><span id="dcolorName">Dot colour</span><select id="dcolor" style="width: 100%">
+            ><span id="dcolorName">Dot colour</span><select id="dcolor">
               <option value="auto">Automatic</option>
               <option value="sel">The colour I have selected</option>
             </select></label
           >
         </div>
-
-        <div id="fine"></div>
-
         <details class="fold" id="dotFold">
           <summary>Dots in some areas only</summary>
           <p class="hint">Paint over the image. Works with any shading.</p>
           <div class="row">
             <button type="button" id="dAdd" data-i="plus">Add dots</button
-            ><button type="button" id="dDel" data-i="eraser">Remove dots</button>
+            ><button type="button" id="dDel" data-i="erase">Remove dots</button>
           </div>
           <label>Brush <b></b><input type="range" id="dsize" min="2" max="80" value="16" /></label>
-          <div class="row" style="margin-top: 8px">
+          <div class="row">
             <button type="button" id="dClear" data-i="trash">Clear areas</button>
           </div>
           <p class="hint">Pink: dotted area. Blue: area without dots.</p>
         </details>
-      </div>
+        </details>
+    </section>
 
-      <div class="page" id="p-colors" hidden>
-        <label style="margin-top: 0"
-          >Colour algorithm<select id="algo" style="width: 100%">
-            <option value="balanced">Balanced</option>
-            <option value="light">Faithful to light (contrast)</option>
-            <option value="hue">Faithful to hue (vivid)</option>
-            <option value="plain">Mathematical (plain OKLab)</option>
-          </select></label
-        >
-        <div class="row" style="margin-top: 10px">
-          <button type="button" id="free">Free</button><button type="button" id="all">All</button>
+    <section class="panel" data-panel="palette">
+      <div id="paletteBody">
+        <div class="palette-bar">
+          <select id="game" aria-label="Palette"></select>
+          <button type="button" id="palNew" data-i="plus" title="Add a palette of your own">New</button>
+          <button type="button" id="palEdit" hidden>Edit</button>
+          <button type="button" id="free" title="Convert with the free wplace colours only">Free</button>
+          <button type="button" id="all" title="Convert with every colour">All</button>
         </div>
-        <h2>Available colours</h2>
-        <div class="grid" id="pal"></div>
-        <p style="color: var(--d)">
-          Click: pick to paint. Double or right click: enable/disable for conversion.
-        </p>
-        <div id="customBox" hidden>
-          <textarea
-            id="custom"
-            rows="4"
-            style="width: 100%"
-            placeholder="Paste hex codes: #000000 #ffffff …"
-          ></textarea
-          ><button type="button" id="useCustom">Use this palette</button>
-        </div>
-        <h2>Used in the image</h2>
-        <div id="used">–</div>
+        <div class="swatches" id="pal"></div>
+        <p class="hint" id="palHint">Click to paint with a colour. Double-click to turn it on or off.</p>
       </div>
+    </section>
 
-      <div class="page" id="p-plan" hidden>
-        <div class="stat"><b id="sPx">–</b><span>pixels to place</span></div>
-        <div class="stat"><b id="sTime">–</b><span>painting alone</span></div>
-        <label
-          >Seconds per pixel <b></b><input type="range" id="cool" min="1" max="60" value="30"
-        /></label>
-        <label
-          >People helping <b></b><input type="range" id="team" min="1" max="50" value="1"
-        /></label>
-        <h2>Tip</h2>
-        <p style="color: var(--d)">
-          Export the "Painting guide": it shows the grid and the number of each colour.
-        </p>
-      </div>
-    </aside>
-
-    <footer>
-      <span id="info">No image</span><span id="pos"></span><span class="sp"></span
-      ><span>H move · B pencil · G fill · O compare · Ctrl+Z undo</span>
-    </footer>
+    <section class="panel" data-panel="used">
+      <div id="used">–</div>
+    </section>
 
     <dialog id="keys">
-      <h2>Shortcuts</h2>
+      <div class="title"><h2>Shortcuts</h2></div>
       <table id="keyTable"></table>
       <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
-    <dialog id="exports">
-      <h2>Final check</h2>
-      <p id="check"></p>
-      <button type="button" id="polish" data-i="sparkle">Clean up lone pixels</button>
-      <h2>Export</h2>
-      <label
-        >PNG scale<select id="scale" style="width: 100%">
-          <option value="1">×1 (true size, for templates)</option>
-          <option value="4">×4</option>
-          <option value="8">×8</option>
-        </select></label
-      >
-      <button type="button" id="xPng" data-i="image">Transparent PNG</button>
-      <button type="button" id="xGuide" data-i="grid">Painting guide (grid and numbers)</button>
-      <button type="button" id="xCsv" data-i="palette">Colour list (CSV)</button>
-      <div id="wplaceExport">
-        <h2>wplace template</h2>
-        <label
-          >Where its top-left corner goes<input
-            type="text"
-            id="wplacePlace"
-            style="width: 100%"
-            placeholder="wplace link, or: tile x, tile y, pixel x, pixel y"
-        /></label>
-        <button type="button" id="xWplace" data-i="grid">Download .wplace</button>
-      </div>
-      <form method="dialog"><button type="submit">Close</button></form>
+    <dialog id="exports" aria-labelledby="exportTitle">
+      <div class="title"><h2 id="exportTitle">Export</h2><form method="dialog"><button type="submit" data-i="close" aria-label="Close"></button></form></div>
+      <section>
+        <label class="field">PNG scale<select id="scale">
+            <option value="1">×1 (true size, for templates)</option>
+            <option value="4">×4</option>
+            <option value="8">×8</option>
+          </select></label>
+        <button type="button" id="xPng" class="go" data-i="image">Transparent PNG</button>
+        <button type="button" id="xGuide" data-i="grid">Painting guide (grid and numbers)</button>
+        <button type="button" id="xCsv" data-i="palette">Colour list (CSV)</button>
+      </section>
+      <section id="wplaceExport">
+        <h3>wplace template</h3>
+        <label class="stacked">Where its top-left corner goes<input type="text" id="wplacePlace" placeholder="wplace link, or: tile x, tile y, pixel x, pixel y" /></label>
+        <button type="button" id="xWplace" data-i="download">Download .wplace</button>
+      </section>
+      <section>
+        <h3>Final check</h3>
+        <p id="check"></p>
+        <button type="button" id="polish" data-i="sparkle">Clean up lone pixels</button>
+      </section>
+      <section>
+        <h3>Painting time</h3>
+        <p><b id="sPx">–</b> pixels, about <b id="sTime">–</b></p>
+        <label class="slider">Seconds per pixel <b></b><input type="range" id="cool" min="1" max="60" value="30" /></label>
+        <label class="slider">People painting <b></b><input type="range" id="team" min="1" max="50" value="1" /></label>
+      </section>
     </dialog>
+
+    <dialog id="prefs" aria-labelledby="prefsTitle">
+      <div class="title"><h2 id="prefsTitle">Settings</h2><form method="dialog"><button type="submit" data-i="close" aria-label="Close"></button></form></div>
+      <section>
+        <h3>Appearance</h3>
+        <div class="field">Theme
+          <div class="segments" data-pref="theme"><button type="button" data-value="system">System</button><button type="button" data-value="light">Light</button><button type="button" data-value="dark">Dark</button></div>
+        </div>
+        <div class="field">Highlight colour
+          <div class="segments" data-pref="accent"><button type="button" data-value="blue">Blue</button><button type="button" data-value="teal">Teal</button><button type="button" data-value="violet">Violet</button><button type="button" data-value="grey">Grey</button></div>
+        </div>
+        <div class="field">Control size
+          <div class="segments" data-pref="density"><button type="button" data-value="compact">Compact</button><button type="button" data-value="roomy">Roomy</button></div>
+        </div>
+      </section>
+      <section>
+        <h3>Canvas</h3>
+        <div class="field">Background
+          <div class="segments" data-pref="canvas"><button type="button" data-value="theme">Theme</button><button type="button" data-value="light">Light</button><button type="button" data-value="mid">Mid</button><button type="button" data-value="dark">Dark</button></div>
+        </div>
+        <label class="field">Zoom with the mouse wheel<input type="checkbox" data-pref="wheelZoom" /></label>
+      </section>
+      <section>
+        <h3>New images</h3>
+        <div class="field">Starting width
+          <div class="segments" data-pref="startWidth"><button type="button" data-value="128">128</button><button type="button" data-value="256">256</button><button type="button" data-value="500">500</button><button type="button" data-value="original">Original</button></div>
+        </div>
+      </section>
+      <section class="wide-only">
+        <h3>Layout</h3>
+        <label class="field">Show tool names<input type="checkbox" data-pref="toolNames" /></label>
+        <div class="field">Tools
+          <div class="segments" data-pref="toolSide"><button type="button" data-value="left">Left</button><button type="button" data-value="right">Right</button></div>
+        </div>
+        <div class="field">Panels<button type="button" id="resetLayout">Reset layout</button></div>
+      </section>
+      <div class="actions"><button type="button" id="resetPrefs">Reset all settings</button></div>
+    </dialog>
+
+    <dialog id="paletteDialog" aria-labelledby="paletteTitle">
+      <div class="title"><h2 id="paletteTitle">New palette</h2><form method="dialog"><button type="submit" data-i="close" aria-label="Close"></button></form></div>
+      <section>
+        <label class="field">Name<input type="text" id="palName" maxlength="30" /></label>
+        <label class="stacked">Colours, as hex codes<textarea id="custom" placeholder="#000000 #ffffff #ed1c24"></textarea></label>
+        <div class="swatches" id="palPreview"></div>
+        <p class="hint" id="palCount"></p>
+      </section>
+      <div class="actions"><button type="button" id="palDelete" data-i="trash">Delete</button><span class="sp"></span><button type="button" class="go" id="useCustom">Save palette</button></div>
+    </dialog>
+
+    <div id="notice" role="status" hidden></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

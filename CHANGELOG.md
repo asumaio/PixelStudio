@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed
+
+- New interface: Size and Style on the left, Adjust on the right, Palette below, and the canvas controls over the canvas.
+- Panels can be moved, resized, collapsed and hidden. The layout is remembered.
+- New logo: layers, the original behind and the pixels in front.
+- A new image starts on **Reduce only** instead of **Automatic**.
+- The methods and presets are now one list of styles with previews.
+- wplace is the only built-in palette. Projects made with another game open with its colours as a custom palette.
+- New images start 256 pixels wide.
+- The painting time is in the Export window, and the vote is a link in the Help menu.
+
+### Added
+
+- Custom palettes with a name, saved in the browser and inside projects.
+- Settings: theme, highlight colour, control size, canvas background, starting width and position of the tools.
+
 ## 1.0.0 - 2026-12-30
 
 ### Fixed

@@ -4,11 +4,13 @@ import { refresh } from '../convert/convert'
 import { closeArea } from '../editor/area'
 import { artLayer } from '../editor/canvas'
 import { setTool } from '../editor/toolbar'
+import { activeColors } from '../palette/palette'
 import { syncControls } from '../settings/controls'
 import { isModified, markStyle, styleSettings, withKeptChoices } from '../settings/style-cards'
 import { state } from '../state'
 import type { SourceImage } from '../types'
 import { $ } from '../ui/dom'
+import { startWidth } from '../ui/prefs'
 import { looksFlat, looksPhoto, tooBusy } from './analyse'
 import { detectPixelArt } from './pixel-art'
 
@@ -54,6 +56,22 @@ export const readImage = (url: string) =>
     image.src = url
   })
 
+// was this image already converted? Then every pixel is one of the person's paints
+function usesOnlyPaints(source: CanvasImageSource & { width: number; height: number }) {
+  if (source.width * source.height > 16e6) return false
+  const canvas = document.createElement('canvas')
+  canvas.width = source.width
+  canvas.height = source.height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  context.drawImage(source, 0, 0)
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+  const paints = new Set(activeColors().map((i) => state.paletteRgb[i].join()))
+  for (let p = 0; p < data.length; p += 4) {
+    if (data[p + 3] >= 128 && !paints.has(`${data[p]},${data[p + 1]},${data[p + 2]}`)) return false
+  }
+  return true
+}
+
 // the style "auto" uses for this image
 function guessStyle(image) {
   if (image.pix) return 'draw'
@@ -84,8 +102,10 @@ export function setImage(image: any, keepWidth?: boolean, saved?: any) {
   state.autoStyleId = guessStyle(image)
   state.autoNeedsFilters = !image.pix && state.autoStyleId === 'draw' && tooBusy(image)
   if (saved) state.settings = saved
-  else if (state.styleId === 'auto' && !keepChanges)
-    state.settings = withKeptChoices(styleSettings('auto'))
+  // a project brings its own settings and no style
+  else if (state.styleId && (!keepWidth || (state.styleId === 'auto' && !keepChanges)))
+    state.settings = withKeptChoices(styleSettings(state.styleId))
+  state.alreadyConverted = usesOnlyPaints(image.pix?.c ?? image)
   syncControls()
   setTool('pan')
   refresh()
@@ -119,13 +139,17 @@ export async function loadFile(file: File) {
       }
     }
     state.originalImage = image
-    state.styleId = 'auto'
+    // a new image starts untouched: only its colours change
+    state.styleId = 'crisp'
     state.cropPast = []
     state.cropNext = []
     const maxWidth = Math.round(4000 * Math.min(1, image.width / image.height))
     if (isSVG) image.referenceWidth = VECTOR_WIDTH
-    $('w').value = String(Math.min(isSVG ? VECTOR_WIDTH : image.width, maxWidth))
     image.pix = isSVG ? null : detectPixelArt(image)
+    const ownWidth = Math.min(isSVG ? VECTOR_WIDTH : image.width, maxWidth)
+    // an image that is already converted would lose its pixels in another size
+    const width = usesOnlyPaints(image) ? ownWidth : startWidth(ownWidth)
+    $('w').value = String(width)
     if (image.pix) $('w').value = String(image.pix.w)
     setImage(image)
     markStyle()

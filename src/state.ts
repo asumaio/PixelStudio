@@ -5,7 +5,7 @@
  * pixel `i` is at `x = i % artWidth`, `y = (i / artWidth) | 0`. Values are palette indices, -1 = empty.
  */
 import type { Indices, Rgb, Settings } from './engine/types'
-import { GAMES } from './palette/games'
+import { lastPalette } from './palette/games'
 import { PRESETS } from './settings/presets'
 import { store } from './storage/local-store'
 import type { Cell, Conversion, SavedStyle, Snapshot, SourceImage } from './types'
@@ -20,7 +20,7 @@ export interface Step {
 
 export const state = {
   // palette
-  gameId: (GAMES[store.get('game')] ? store.get('game') : 'wplace') as string,
+  gameId: lastPalette(),
   paletteHex: [] as string[],
   paletteRgb: [] as Rgb[],
   ownedColors: new Set<number>(),
@@ -30,6 +30,7 @@ export const state = {
   styleId: 'auto',
   /** the style "auto" stands for with the current image */
   autoStyleId: 'draw',
+  alreadyConverted: false,
   /** busy or dark drawing: don't paint by zones */
   autoNeedsFilters: false,
   myStyles: (store.get('styles') || []) as SavedStyle[],
@@ -99,6 +100,8 @@ export const state = {
   draggingSplit: false,
 
   // view
+  /** the artwork follows the size of the canvas until the person zooms or moves it */
+  fitted: true,
   zoom: 1,
   panX: 0,
   panY: 0,
