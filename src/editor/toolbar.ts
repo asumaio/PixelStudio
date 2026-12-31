@@ -2,17 +2,18 @@
 
 import { state } from '../state'
 import { openText } from '../text/text'
-import { $, all } from '../ui/dom'
+import { $, all, showSliderValue } from '../ui/dom'
 import { icon } from '../ui/icons'
+import { revealPanel } from '../ui/panels'
 import { view } from './canvas'
 import { uncrop } from './crop'
 import { bindSelectionOptions, selectionOptions } from './selection'
-import { draw } from './view'
+import { draw, fit } from './view'
 
 // fill replaces the colour everywhere
 export function setColor(k: number) {
   state.currentColor = k
-  $('sw').style.background = `#${state.paletteHex[k]}`
+  $('sw').style.setProperty('--colour', `#${state.paletteHex[k]}`)
   all('#pal button').forEach((b) => b.classList.toggle('cur', +b.dataset.i === k))
   if (state.rendered && state.tool === 'text') draw()
 }
@@ -20,11 +21,14 @@ export function setColor(k: number) {
 // the options bar of the current tool
 export function renderToolOptions() {
   const bar = $('opts')
+  const heightBefore = bar.offsetHeight
   const button = (id: string, on: boolean, text: string) =>
     `<button type="button" id="${id}" class="${on ? 'on' : ''}">${text}</button>`
+  const slider = (id: string, name: string, min: number, max: number, value: number | string) =>
+    `<label>${name}<input type="range" id="${id}" min="${min}" max="${max}" value="${value}"><b>${value}</b></label>`
   let html = ''
   if (['pen', 'erase', 'line', 'rect', 'oval'].includes(state.tool)) {
-    html += `Thickness <input type="range" id="bsize" min="1" max="30" value="${state.brushSize}" style="width:110px"><b id="bval">${state.brushSize}</b>`
+    html += slider('bsize', 'Thickness', 1, 30, state.brushSize)
   }
   if (['pen', 'erase'].includes(state.tool)) {
     html += button('mir', state.mirrorMode, `${icon('mirror')}Mirror`)
@@ -36,6 +40,7 @@ export function renderToolOptions() {
     html += button('glob', state.wholeImage, label)
   }
   if (state.tool === 'dither') {
+    html += slider('osize', 'Brush', 2, 80, $('dsize').value)
     html += button('oAdd', state.brushAddsDots, 'Add dots')
     html += button('oDel', !state.brushAddsDots, 'Remove dots')
   }
@@ -50,9 +55,13 @@ export function renderToolOptions() {
   bar.innerHTML = html
   bar.hidden = !html || !state.rendered
   bindToolOptions()
+  // a taller bar must not cover the artwork
+  if (state.fitted && bar.offsetHeight !== heightBefore) fit()
 }
 
 function bindToolOptions() {
+  const showValue = (input: HTMLInputElement) =>
+    (input.nextElementSibling.textContent = input.value)
   const onClick = (id: string, action) => {
     if ($(id)) $(id).onclick = action
   }
@@ -65,7 +74,14 @@ function bindToolOptions() {
   if ($('bsize')) {
     $('bsize').oninput = (e) => {
       state.brushSize = +(e.target as HTMLInputElement).value
-      $('bval').textContent = String(state.brushSize)
+      showValue($('bsize'))
+    }
+  }
+  if ($('osize')) {
+    $('osize').oninput = () => {
+      showValue($('osize'))
+      $('dsize').value = $('osize').value
+      showSliderValue('dsize')
     }
   }
   toggle('mir', () => (state.mirrorMode = !state.mirrorMode))
@@ -86,8 +102,10 @@ export function setTool(name: string) {
   $('txt').hidden = name !== 'text' || !state.rendered
   renderToolOptions()
   if (!state.rendered) return
-  if (name === 'text') openText()
-  else draw()
+  if (name === 'text') {
+    revealPanel('adjust')
+    openText()
+  } else draw()
 }
 
 export function useDotsBrush(adds) {

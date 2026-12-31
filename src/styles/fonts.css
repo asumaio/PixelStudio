@@ -23,3 +23,16 @@
   src: url(/fonts/pixelify-sans-600-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-02FF;
 }
+/* Inter, OFL-1.1 licence (see public/fonts/OFL-Inter.txt): the letters of the editor */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url(/fonts/inter-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url(/fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02FF;
+}

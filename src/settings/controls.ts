@@ -14,8 +14,10 @@ export function syncDitherControls() {
   $('dplace').value = String(state.settings.ditherPlacement)
   $('algo').value = String(state.settings.colorMatching)
   $('fSolid').classList.toggle('on', !state.settings.dither)
-  $('fArt').classList.toggle('on', !!state.settings.dither && artist)
-  $('fDots').classList.toggle('on', !!state.settings.dither && !artist)
+  // dots only in gradients: the artist patterns, or a pattern kept to the smooth areas
+  const gradients = artist || state.settings.ditherPlacement === 'smooth'
+  $('fArt').classList.toggle('on', !!state.settings.dither && gradients)
+  $('fDots').classList.toggle('on', !!state.settings.dither && !gradients)
   $('pattern').value = String(state.settings.pattern)
   $('dstr').value = String(state.settings.ditherStrength)
   showSliderValue('dstr')
@@ -24,9 +26,17 @@ export function syncDitherControls() {
     group.hidden = group.disabled = (group.label === 'Transitions') !== artist
   }
   $('dotOptions').hidden = !state.settings.dither
+  // reducing only has no dots; the dithered conversion is never without them
+  $('dotsSection').hidden = state.settings.mode === 'faithful' && !state.settings.dither
+  $('fSolid').hidden = state.settings.mode === 'faithful'
+  $('dotsState').textContent = !state.settings.dither
+    ? 'Off'
+    : gradients
+      ? 'In gradients'
+      : 'Whole image'
   $('shadingHint').textContent = !state.settings.dither
     ? 'Solid colours only. Cleanest, easiest to paint.'
-    : artist
+    : gradients
       ? 'Dot patterns only where one colour turns into another.'
       : 'Dots wherever a mix gets closer to the original. Good for photos.'
   updateControlVisibility()

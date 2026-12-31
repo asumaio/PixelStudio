@@ -31,7 +31,7 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
     'the Worker did not start',
   )
   assert(
-    (await inPage(async () => (await document.fonts.load('14px PX')).length)) > 0,
+    (await inPage(async () => (await document.fonts.load('14px Inter')).length)) > 0,
     'the font did not load',
   )
   ok('converts in the Worker')
@@ -104,11 +104,12 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await page.click('#sNone')
   ok('wand selects')
 
-  for (const [opener, dialog] of [
-    ['#help', '#keys'],
-    ['#export', '#exports'],
+  for (const [openers, dialog] of [
+    [['#helpMenu > summary', '#help'], '#keys'],
+    [['#export'], '#exports'],
+    [['#settings'], '#prefs'],
   ]) {
-    await page.click(opener)
+    for (const opener of openers) await page.click(opener)
     await page.click(`${dialog} form button`)
     assert(!(await page.locator(dialog).isVisible()), `${dialog} did not close`)
   }
@@ -123,25 +124,23 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(await art(), before)
   ok('crop and undo')
 
-  const method = async (name) => {
-    await page.click(`#methods [data-method=${name}]`)
-    await done(page)
-  }
   const preset = async (id) => {
-    await page.selectOption('#preset', id)
+    const card = page.locator(`#styles [data-style=${id}]`)
+    await card.click()
     await done(page)
   }
+  const openDots = () => page.$eval('#dotsSection', (section) => (section.open = true))
   const styleId = () => inPage('window.pixelStudio.state.styleId')
 
-  await method('mosaic')
+  await preset('mosaic')
   assert(await inPage(() => pixelStudio.state.conversion.shading.level.some((v) => v)))
   assert(await inPage(`document.querySelector('[data-setting=evenAreas]').closest('label').hidden`))
-  ok('checkerboard method')
+  ok('checkerboard style')
 
   // controls that would change nothing are hidden
   const shown = (selector) =>
     inPage(`!document.querySelector('${selector}').closest('label').hidden`)
-  await method('flat')
+  await preset('flat')
   assert(!(await shown('[data-setting=detail]')))
   assert(await shown('[data-setting=saturation]'))
   const flat = await art()
@@ -153,15 +152,19 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.notStrictEqual(await art(), flat, 'saturation did nothing in flat colour mode')
   ok('no dead controls in flat colour mode')
 
-  // a method starts from its first preset and lists only its own
-  await method('painted')
-  assert.strictEqual(await styleId(), 'anime')
-  assert.deepStrictEqual(
-    await page.locator('#preset option').evaluateAll((all) => all.map((o) => o.value)),
-    ['anime', 'draw', 'sticker'],
-  )
-  ok('presets follow the method')
+  // reducing has no dots to choose; dithering is one click and always has them
+  await preset('crisp')
+  assert.strictEqual(await inPage('window.pixelStudio.state.settings.dither'), 0)
+  assert(await page.locator('#dotsSection').isHidden())
+  const reduced = await art()
+  await preset('dithered')
+  assert(await page.locator('#fArt').isVisible())
+  assert(await page.locator('#fSolid').isHidden())
+  assert.notStrictEqual(await art(), reduced, 'dithering did nothing')
+  ok('reduce and dithered styles')
 
+  await preset('anime')
+  await openDots()
   // artist shading also works while painting by zones
   await page.click('#fArt')
   await done(page)
@@ -172,29 +175,29 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert(shaded > size / 100, `only ${shaded} of ${size} pixels are shaded`)
   ok('artist shading with paint by zones')
 
-  // changed values are marked, the preset reads "custom" and a reset takes them back
+  // changed values are marked, the style reads "edited" and a reset takes them back
   await preset('draw')
   await preset('anime')
   const clean = await art()
-  const chosen = () => inPage(`document.querySelector('#preset').value`)
+  const chosen = () => inPage(`document.querySelector('#styles .card.on').dataset.style`)
   assert.strictEqual(await chosen(), 'anime')
+  await page.click('#fine details summary')
   await page.$eval('[data-setting=brightness]', (input) => {
     input.value = '130'
     input.dispatchEvent(new Event('input'))
   })
   await done(page)
-  assert.strictEqual(await chosen(), 'custom')
+  assert.strictEqual(await page.locator('#styles .card.modified').count(), 1)
   assert.strictEqual(await styleId(), 'anime')
   assert.strictEqual(await page.locator('#fine label.changed').count(), 1)
   await page.click('#resetStyle')
   await done(page)
-  assert.strictEqual(await chosen(), 'anime')
+  assert.strictEqual(await page.locator('#styles .card.modified').count(), 0)
   assert.strictEqual(await art(), clean)
-  ok('modified presets can be reset')
+  ok('modified styles can be reset')
 
-  await page.click('#autoStyle')
-  await done(page)
-  assert.strictEqual(await styleId(), 'auto')
+  // back to how the image was opened, so that the saved project matches it
+  await preset('crisp')
 
   await page.click('#export')
   for (const id of ['xPng', 'xGuide', 'xCsv']) {
@@ -234,23 +237,130 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(await page.locator('#fileMenu[open]').count(), 0, 'menu stays open')
   await page.click('#presetMenu > summary')
   await page.click('#saveStyle')
-  const mine = page.locator('#preset optgroup[label="My presets"] option')
-  assert.deepStrictEqual(await mine.allTextContents(), ['test'])
-  for (const g of ['ppEarth', 'ppMoon', 'pixelcanvas', 'wplace']) {
-    await page.selectOption('#game', g)
-    await done(page)
-  }
+  const mine = page.locator('#myStyles .card.on span')
+  assert.match(await mine.textContent(), /^test/)
   await page.setInputFiles('#pfile', temporary('project.json'))
   await done(page)
   assert.strictEqual(await art(), before)
-  ok('project, styles and games')
+  ok('project and styles')
 
-  await page.waitForTimeout(3500)
+  // only wplace is built in; the person adds, changes and deletes other palettes
+  const palettes = () => page.locator('#game option').allTextContents()
+  const hexes = () => inPage(() => pixelStudio.state.paletteHex)
+  assert.deepStrictEqual(await palettes(), ['wplace'])
+  await page.click('#palNew')
+  await page.fill('#custom', '#000000')
+  assert(await page.locator('#useCustom').isDisabled(), 'a palette of one colour was accepted')
+  await page.fill('#palName', '<b>Four</b>')
+  await page.fill('#custom', '#0F380F, #306230 8bac0f #9bbc0f #9bbc0f')
+  await page.click('#useCustom')
+  await done(page)
+  assert.deepStrictEqual(await palettes(), ['wplace', '<b>Four</b>'])
+  assert.deepStrictEqual(await hexes(), ['0f380f', '306230', '8bac0f', '9bbc0f'])
+  await page.click('#fileMenu > summary')
+  const [ownDownload] = await Promise.all([page.waitForEvent('download'), page.click('#saveP')])
+  await ownDownload.saveAs(temporary('own.json'))
+  await page.click('#palEdit')
+  await page.click('#palDelete')
+  await done(page)
+  assert.deepStrictEqual(await palettes(), ['wplace'])
+  // a project brings the palette it was made with
+  await page.setInputFiles('#pfile', temporary('own.json'))
+  await done(page)
+  assert.deepStrictEqual(await palettes(), ['wplace', '<b>Four</b>'])
+  assert.strictEqual((await hexes()).length, 4)
+  // and so does one made with a game that older versions had
+  const old = JSON.parse(fs.readFileSync(temporary('own.json'), 'utf8'))
+  delete old.palette
+  fs.writeFileSync(temporary('old.json'), JSON.stringify({ ...old, game: 'pixelcanvas' }))
+  await page.setInputFiles('#pfile', temporary('old.json'))
+  await done(page)
+  assert.strictEqual((await hexes()).length, 16)
+  await page.setInputFiles('#pfile', temporary('project.json'))
+  await done(page)
+  assert.strictEqual(await art(), before)
+  ok('palettes')
+
+  // panels move, resize, collapse and hide, and the layout is remembered
+  const dockOf = (id) => inPage(`document.querySelector('[data-panel=${id}]').parentElement.id`)
+  const boxOf = (selector) => page.locator(selector).boundingBox()
+  const dragTo = async (fromX, fromY, toX, toY) => {
+    await page.mouse.move(fromX, fromY)
+    await page.mouse.down()
+    await page.mouse.move((fromX + toX) / 2, (fromY + toY) / 2, { steps: 3 })
+    await page.mouse.move(toX, toY, { steps: 3 })
+    await page.mouse.up()
+  }
+  const grabPanel = async (id) => {
+    const header = await boxOf(`[data-panel=${id}] .header`)
+    return [header.x + 120, header.y + 16]
+  }
+  const leftDock = await boxOf('#left')
+  await dragTo(...(await grabPanel('adjust')), leftDock.x + 100, leftDock.y + 10)
+  assert.strictEqual(await dockOf('adjust'), 'left')
+  assert.strictEqual(await inPage(`document.querySelector('#left .panel').dataset.panel`), 'adjust')
+  const stageBox = await boxOf('#stage')
+  await dragTo(...(await grabPanel('used')), stageBox.x + stageBox.width / 2, stageBox.y + 200)
+  assert.strictEqual(await dockOf('used'), 'right', 'a panel dropped nowhere moved')
+  await page.click('[data-panel=adjust] .options > summary')
+  await page.click('[data-panel=adjust] .options button:has-text("right")')
+  assert.strictEqual(await dockOf('adjust'), 'right')
+  await dragTo(leftDock.x + leftDock.width, 400, leftDock.x + leftDock.width + 60, 400)
+  const wider = (await boxOf('#left')).width
+  assert(Math.abs(wider - leftDock.width - 60) < 3, `the dock is ${wider} wide`)
+  await page.click('[data-panel=size] .name')
+  assert(await page.locator('#w').isHidden(), 'the panel did not collapse')
+  await page.waitForTimeout(3500) // the autosave of the project
   await page.reload()
+  assert.strictEqual((await boxOf('#left')).width, wider, 'the layout was forgotten')
+  assert.strictEqual((await boxOf('[data-panel=size]')).height, 32)
+  await dragTo(leftDock.x + wider, 400, leftDock.x + 20, 400)
+  assert(await page.locator('#left').isHidden(), 'the dock did not close')
+  await page.click('.edge[data-dock=left]')
+  assert(await page.locator('#left').isVisible())
+  await page.click('#settings')
+  await page.click('#resetLayout')
+  await page.click('[data-pref=theme] [data-value=dark]')
+  await page.click('[data-pref=toolSide] [data-value=right]')
+  await page.click('#prefs form button')
+  assert.strictEqual((await boxOf('#left')).width, leftDock.width)
+  assert((await boxOf('#rail')).x > 700, 'the tools did not change side')
+  await page.reload()
+  assert.strictEqual(await inPage('document.documentElement.dataset.theme'), 'dark')
+  await page.click('#settings')
+  await page.click('#resetPrefs')
+  await page.click('#prefs form button')
+  ok('panels and settings')
+
+  // the page was just reloaded
   await page.click('#resume')
   await done(page)
   assert.strictEqual(await art(), before)
   ok('autosave')
+
+  // the buttons over the canvas never cover a fitted artwork, and maximising hides the rest
+  const covered = () =>
+    page.evaluate(() => {
+      const { panX, panY, zoom, artWidth, artHeight } = pixelStudio.state
+      const canvas = document.getElementById('view').getBoundingClientRect()
+      const right = canvas.x + panX + artWidth * zoom
+      const bottom = canvas.y + panY + artHeight * zoom
+      return [...document.querySelectorAll('.bar:not([hidden]), .edge:not([hidden])')]
+        .map((bar) => [bar.id || bar.dataset.dock, bar.getBoundingClientRect()])
+        .filter(([, b]) => b.width && b.x < right && b.right > canvas.x + panX)
+        .filter(([, b]) => b.y < bottom && b.bottom > canvas.y + panY)
+        .map(([name]) => name)
+    })
+  assert.deepStrictEqual(await covered(), [])
+  await page.click('[data-t=pen]')
+  assert.deepStrictEqual(await covered(), [])
+  await page.click('[data-t=pan]')
+  await page.click('#maximise')
+  assert(await page.locator('#rail').isHidden())
+  assert.deepStrictEqual(await covered(), [])
+  await page.keyboard.press('Escape')
+  assert(await page.locator('#rail').isVisible())
+  ok('canvas controls')
 
   // a phone: nothing scrolls or falls off the screen, two fingers zoom without painting
   const phone = await browser.newContext({
@@ -277,6 +387,8 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   const middle = [area.x + area.width / 2, area.y + area.height / 2]
   const zoom = () => small.evaluate(() => pixelStudio.state.zoom)
   const zoomBefore = await zoom()
+  assert(await small.locator('#export svg').isVisible(), 'Export has no icon')
+  await small.tap('[data-tab=draw]')
   await small.tap('[data-t=pen]')
   const apart = (d) => [
     [middle[0] - d, middle[1]],
@@ -291,7 +403,7 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   const stageHeight = () =>
     small.evaluate(() => document.getElementById('stage').getBoundingClientRect().height)
   const openHeight = await stageHeight()
-  await small.tap('[data-p=convert]')
+  await small.tap('[data-tab=draw]')
   assert((await stageHeight()) > openHeight, 'the panel did not fold away')
   await phone.close()
   ok('phone layout and gestures')
@@ -324,21 +436,21 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   assert.strictEqual(sharp, 0, 'the original is blurred')
   ok('sharp comparison')
 
-  // every method takes dots over the whole image, and unused controls stay hidden
-  for (const method of ['painted', 'smooth', 'mosaic', 'flat']) {
-    await page.click(`#methods [data-method=${method}]`)
-    await done(page)
+  // every kind of style takes dots over the whole image, and unused controls stay hidden
+  for (const id of ['draw', 'photo', 'mosaic']) {
+    await preset(id)
+    await openDots()
     await page.click('#fSolid')
     await done(page)
     const solid = await art()
     await page.click('#fDots')
     await done(page)
-    assert.notStrictEqual(await art(), solid, `no dots in ${method}`)
+    assert.notStrictEqual(await art(), solid, `no dots in ${id}`)
   }
   await page.click('#fArt')
   await done(page)
   assert(await page.locator('#dcolor').isHidden(), 'dot colour shown with nothing to colour')
-  ok('shading works in every method')
+  ok('shading works in every kind of style')
 
   // with an area selected, the panel changes only that area and then gives the image back
   const pixels = () =>
@@ -381,20 +493,11 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await page.keyboard.press('Control+d')
   ok('selections add up')
 
-  // the vote pop-up appears after a while and stays away once answered
-  const fresh = await browser.newPage()
-  fresh.on('pageerror', (e) => errors.push(e.message))
-  await fresh.clock.install()
-  await fresh.goto(server.url)
-  await fresh.setInputFiles('#file', example('mascot.svg'))
-  await done(fresh)
-  assert(await fresh.locator('#voteInvite').isHidden(), 'pop-up shown at once')
-  await fresh.clock.fastForward(31_000)
-  await fresh.click('#voteLater')
-  assert(await fresh.locator('#voteInvite').isHidden())
-  assert(await fresh.evaluate(() => Number(localStorage.ps_voteInvite) > Date.now()))
-  await fresh.close()
-  ok('vote pop-up')
+  // the vote is a link in the help menu: nothing pops up over the artwork
+  await page.click('#helpMenu > summary')
+  assert.strictEqual(await page.getAttribute('#voteLink', 'href'), 'vote/')
+  assert(await page.locator('#voteLink').isVisible())
+  ok('vote link')
 
   assert.deepStrictEqual(errors, [])
   await browser.close()

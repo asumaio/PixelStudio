@@ -12,8 +12,11 @@ import { $ } from '../ui/dom'
 // pixel art is converted at its true size: the original squares, or null
 function pixelArtSource(width: number, settings: Settings) {
   const pix = state.sourceImage?.pix
+  if (!pix) return null
+  // the simple conversion keeps the squares only at their own size
+  if (settings.mode === 'faithful') return width === pix.w ? pix : null
   const zones = settings.paintZones && settings.mode !== 'flat'
-  return zones && pix && width >= pix.w * 0.95 ? pix : null
+  return zones && width >= pix.w * 0.95 ? pix : null
 }
 
 // the part of the engine that will convert with these settings: they do not all read the same ones

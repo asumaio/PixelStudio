@@ -6,7 +6,7 @@ Dots (dithering) alternate two colours to suggest a third one or a smooth gradie
 
 ## The whole image
 
-Under **Shading**, press **Transitions** or **Whole image**, then choose a **Pattern**.
+In **Adjust → Dots**, press **In gradients** or **Whole image**, then choose a **Pattern**.
 
 | Pattern                        | Look                                                    |
 | ------------------------------ | ------------------------------------------------------- |
@@ -21,15 +21,15 @@ Under **Shading**, press **Transitions** or **Whole image**, then choose a **Pat
 
 - **Blue noise** looks like fine, even grain; **Sierra Lite** is the lighter version of Sierra.
 - **Where** (Whole image only) can keep the dots to smooth areas, so that edges and textures stay clean.
-- **Strength** sets how many dots appear. It is hidden when you use a Transitions pattern on an image that is already pixel art.
-- **Dot colour** lets the dots use the colour you have selected. With the Transitions patterns it only applies to areas you painted with **Add dots**.
+- **Strength** sets how many dots appear. It is hidden when you use an In gradients pattern on an image that is already pixel art.
+- **Dot colour** lets the dots use the colour you have selected. With the In gradients patterns it only applies to areas you painted with **Add dots**.
 
 ## Only in some areas
 
-Open **Dots in some areas only**. This works with any shading, None included.
+Open **Dots in some areas only**. This works with any choice above, None included.
 
 1. Press **Add dots** and paint over the image with the **Brush** size you want. Pink shows the dotted area.
 2. Press **Remove dots** to keep an area clean. It shows in blue.
 3. **Clear areas** forgets both.
 
-Every stroke can be undone. You can also select an area and use **Add dots** or **Remove dots** in the selection bar.
+Every stroke can be undone. To give one area its own dots, select it and use the **Dots** group.

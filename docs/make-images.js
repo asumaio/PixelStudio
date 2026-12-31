@@ -135,19 +135,20 @@ async function drawComparison() {
   result.width = panelWidth * 4 + gap * 5;
   result.height = panelHeight + 56 + gap;
   const context = result.getContext('2d');
-  context.fillStyle = '#14121f';
+  context.fillStyle = '#222222';
   context.fillRect(0, 0, result.width, result.height);
-  context.font = '600 24px PX';
+  await document.fonts.load('600 24px Inter');
+  context.font = '600 24px Inter';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   panels.forEach(([title, picture, smooth], n) => {
     const x = gap + n * (panelWidth + gap);
-    context.fillStyle = n === 3 ? '#4cf0b0' : '#f4f0ff';
+    context.fillStyle = n === 3 ? '#78a6ff' : '#f2f2f2';
     context.fillText(title, x + panelWidth / 2, 28);
     context.imageSmoothingEnabled = !!smooth;
     context.imageSmoothingQuality = 'high';
     // a light backing, so that transparent pictures read on the dark background
-    context.fillStyle = '#e9e7f2';
+    context.fillStyle = '#ebebeb';
     context.fillRect(x, 56, panelWidth, panelHeight);
     context.drawImage(picture, x, 56, panelWidth, panelHeight);
   });
@@ -172,16 +173,17 @@ async function sideBySide(pictures) {
   canvas.width = images.length * (width + gap) + gap;
   canvas.height = height + 56 + gap;
   const context = canvas.getContext('2d');
-  context.fillStyle = '#14121f';
+  context.fillStyle = '#222222';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.font = '600 24px PX';
+  await document.fonts.load('600 24px Inter');
+  context.font = '600 24px Inter';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   images.forEach(([title, image], n) => {
     const x = gap + n * (width + gap);
-    context.fillStyle = '#f4f0ff';
+    context.fillStyle = '#f2f2f2';
     context.fillText(title, x + width / 2, 28);
-    context.fillStyle = '#8f8ca3';
+    context.fillStyle = '#8a8a8a';
     context.fillRect(x, 56, width, height);
     context.imageSmoothingEnabled = false;
     context.drawImage(image, x, 56, width, height);
@@ -221,15 +223,8 @@ const save = (name, dataUrl) =>
     }
     await page.mouse.up();
   };
-  // a preset is listed only once its method is chosen
-  const METHOD_OF = {
-    anime: 'painted', sticker: 'painted', flat: 'flat', mosaic: 'mosaic',
-    portrait: 'smooth', poster: 'smooth', mono: 'smooth', stencil: 'smooth', retro: 'smooth',
-  };
-  const usePreset = async (id) => {
-    await click(`#methods [data-method=${METHOD_OF[id]}]`);
-    await page.selectOption('#preset', id);
-    await done(page);
+  const useStyle = async (id) => {
+    await click(`#styles [data-style=${id}]`);
   };
   const convert = async ({ file, width, style, finish, adjust = {} }) => {
     await page.evaluate(() => localStorage.clear());
@@ -239,7 +234,7 @@ const save = (name, dataUrl) =>
     await page.fill('#w', String(width));
     await page.press('#w', 'Tab');
     await done(page);
-    if (style) await usePreset(style);
+    if (style) await useStyle(style);
     if (finish) await click('#' + finish);
     for (const [setting, value] of Object.entries(adjust)) {
       await page.$eval(
@@ -262,9 +257,11 @@ const save = (name, dataUrl) =>
     console.log(name);
   }
 
-  await page.setViewportSize({ width: 1440, height: 880 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'dark' });
   const screenshot = async (name) => {
-    await page.waitForTimeout(5000); // let the style thumbnails finish
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForTimeout(9000); // let the style thumbnails finish
     await page.screenshot({ path: output(name + '.png') });
     console.log(name);
   };
@@ -278,8 +275,16 @@ const save = (name, dataUrl) =>
   await page.mouse.wheel(0, Math.log(zoom) / 0.0015);
   await screenshot('studio');
 
+  // the light theme, and the Export window
+  await page.emulateMedia({ colorScheme: 'light' });
+  await screenshot('light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.click('#export');
+  await screenshot('export');
+  await page.keyboard.press('Escape');
+
   // original and result side by side
-  await page.click('[title^="Compare"]');
+  await page.click('#cmp');
   await screenshot('compare');
 
   // editing one area: outline the cat with the lasso, invert, and edit only the background
@@ -294,6 +299,8 @@ const save = (name, dataUrl) =>
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.waitForTimeout(400);
+  await page.waitForSelector('#busy', { state: 'hidden' });
+  await done(page);
   await click('#sNone');
   save('area', await page.evaluate(sideBySide, [['Before', before], ['Only the background edited', await artwork()]]));
   console.log('area');
@@ -304,8 +311,8 @@ const save = (name, dataUrl) =>
     ['Anime', 'anime'],
     ['Checkerboard', 'mosaic'],
     ['Pop poster', 'poster'],
-    ['Black and white', 'mono'],
-    ['2-tone stencil', 'stencil'],
+    ['Black & white', 'mono'],
+    ['Stencil', 'stencil'],
     ['Sticker', 'sticker'],
     ['Retro 8-bit', 'retro'],
   ]) {
@@ -336,6 +343,26 @@ const save = (name, dataUrl) =>
     }, guide),
   );
   console.log('guide');
+
+  // the phone layout
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+  });
+  const small = await phone.newPage();
+  small.on('pageerror', (error) => errors.push(error.message));
+  await small.goto(server.url + '/?test');
+  await small.setInputFiles('#file', example(RECIPES.anime.file));
+  await done(small);
+  await small.tap('[data-tab=style]');
+  await small.$eval('#styles [data-style=anime]', (card) => card.click());
+  await done(small);
+  await small.waitForTimeout(9000);
+  await small.screenshot({ path: output('phone.png') });
+  console.log('phone');
 
   console.log('errors', errors);
   await browser.close();

@@ -3,6 +3,7 @@
 import { isPaidColor } from '../palette/palette'
 import { state } from '../state'
 import { $ } from '../ui/dom'
+import { panelNote } from '../ui/panels'
 import { colorAt } from './view'
 
 // [colour, number of pixels], most used first
@@ -29,13 +30,13 @@ export function showStats() {
     list
       .map(([k, n]) => {
         const hex = state.paletteHex[k]
-        const paid = isPaidColor(k) ? ' •' : ''
+        const paid = isPaidColor(k) ? ' <small>paid</small>' : ''
         return `<div class="used${k === state.highlightedColor ? ' on' : ''}" data-k="${k}"><i style="background:#${hex}"></i>#${hex}${paid}<span>${n.toLocaleString('en')}</span></div>`
       })
       .join('') || '–'
-  $('sizeInfo').textContent = `${total.toLocaleString('en')} pixels to paint`
+  $('sizeInfo').textContent = `${total.toLocaleString('en')} to paint`
   $('sPx').textContent = String(total.toLocaleString('en'))
   $('sTime').textContent = String(formatDuration((total * +$('cool').value) / +$('team').value))
-  $('info').textContent =
-    `${state.artWidth}×${state.artHeight} · ${total.toLocaleString('en')} pixels · ${list.length} colours`
+  panelNote('palette', `${list.length} colours used`)
+  panelNote('used', String(list.length))
 }

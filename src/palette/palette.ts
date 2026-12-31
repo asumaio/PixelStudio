@@ -6,6 +6,7 @@ import type { Rgb } from '../engine/types'
 import { state } from '../state'
 import { store } from '../storage/local-store'
 import { $, showSliderValue } from '../ui/dom'
+import { renderPaletteList } from './custom'
 import { GAMES } from './games'
 import { renderPalette } from './panel'
 
@@ -15,14 +16,11 @@ const rgbOf = (h) => [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16))
 export function setGame(id: string) {
   state.gameId = id
   store.set('game', id)
-  $('game').value = id
   state.paletteHex = GAMES[id].hex
   state.paletteRgb = state.paletteHex.map(rgbOf) as Rgb[]
   const saved = store.get(`own_${id}`)
   state.ownedColors = new Set(saved || state.paletteHex.map((_, i) => i))
-  $('free').hidden = !GAMES[id].free
-  $('customBox').hidden = id !== 'custom'
-  $('cool').value = GAMES[id].cool
+  $('cool').value = String(GAMES[id].cool)
   showSliderValue('cool')
   state.currentColor = darkestColor()
   state.edits.clear()
@@ -30,6 +28,7 @@ export function setGame(id: string) {
   state.redoStack = []
   state.rendered = null
   state.highlightedColor = -1
+  renderPaletteList()
   renderPalette()
   setColor(state.currentColor)
   refresh()

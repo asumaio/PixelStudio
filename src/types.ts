@@ -61,6 +61,8 @@ export interface Game {
 export interface Project {
   app: string
   game: string
+  /** the colours of the game, so that the project opens where they are not known */
+  palette?: { name: string; hex: string[] }
   owned: number[]
   width: number
   settings: Record<string, unknown>
@@ -84,6 +86,3 @@ export interface Snapshot {
 
 /** How an image is converted, see conversionPath() in convert/job.ts. */
 export type ConversionPath = 'filter' | 'zones' | 'pixelArt' | 'flat' | 'mosaic' | 'faithful'
-
-/** A way of converting an image, shown as a card. */
-export type Method = 'painted' | 'smooth' | 'mosaic' | 'flat'

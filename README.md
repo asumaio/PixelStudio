@@ -1,6 +1,6 @@
 <p align="center"><img src="public/logo.svg" width="96" alt="Pixel Studio logo"></p>
 <h1 align="center">Pixel Studio</h1>
-<p align="center">Turn images into ready-to-paint pixel art for <b>wplace</b>, <b>bplace</b>, <b>PixelCanvas</b> and <b>PixelPlanet</b>.<br>
+<p align="center">Turn images into ready-to-paint pixel art for <b>wplace</b>, or for any palette you add.<br>
 It runs entirely in your browser: your images are never uploaded.</p>
 
 <p align="center"><b><a href="https://studio.asuma.site">Try it at studio.asuma.site</a></b> · <a href="https://ko-fi.com/asumaio">Buy me a coffee</a></p>
@@ -9,7 +9,11 @@ It runs entirely in your browser: your images are never uploaded.</p>
   <a href="#examples">Examples</a> · <a href="#quick-start">Quick start</a> · <a href="#guide">Guide</a> · <a href="docs/wiki/README.md">Wiki</a> · <a href="#development">Development</a> · <a href="#deploy">Deploy</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-![The Pixel Studio interface](docs/img/studio.png)
+![The Pixel Studio interface in the dark theme](docs/img/studio.png)
+
+| Light theme                                                      | On a phone                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <img src="docs/img/light.png" width="640" alt="The light theme"> | <img src="docs/img/phone.png" width="200" alt="Pixel Studio on a phone"> |
 
 ## Why
 
@@ -23,7 +27,7 @@ from them. How it works and how to add pictures: [Community vote](docs/wiki/vote
 
 ## Examples
 
-All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and shading on each image, which is the way to use the app.
+All with the wplace palette. The two alternatives get the same size and the same light and colour adjustments as Pixel Studio. The settings below were picked by trying styles and dots on each image, which is the way to use the app.
 
 ### Character with a transparent background
 
@@ -45,13 +49,13 @@ All with the wplace palette. The two alternatives get the same size and the same
 
 ### Poster
 
-`Anime` style · solid colours · 320 px wide · saturation 100, brightness 108. Flat background, one red for the banner.
+`Anime` style · no dots · 320 px wide · saturation 100, brightness 108. Flat background, one red for the banner.
 
 ![Chat Noir poster: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/chat.png)
 
 ### Landscape print
 
-`Portrait` style · artist shading · 440 px wide · smooth textures 3, even out areas 3. Regular dot patterns carry the gradient of the mountain and the mist.
+`Portrait` style · dots in gradients · 440 px wide · smooth textures 3, even out areas 3. Regular dot patterns carry the gradient of the mountain and the mist.
 
 ![Red Fuji: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/fuji.png)
 
@@ -60,53 +64,42 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 ## Quick start
 
 1. **Open** an image: drag it in, click the drop area or press `Ctrl+V` (PNG, JPG, WebP or SVG).
-2. Choose the **game** at the top and the **width** in pixels.
-3. Pick a **method** and a **preset**, then the **shading**.
-4. **Touch up** what needs it.
-5. **Export** the PNG or the painting guide.
+2. Set the **width** in the **Size** panel.
+3. Pick a **style**. Every card previews your own image.
+4. **Adjust** it, and **touch up** what needs it.
+5. **Export** the PNG, the painting guide or a wplace template.
 
 ## Guide
 
 The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
 
-The **Convert** tab goes from the big choice to the small ones.
+**Size** and **Style** are on the left, **Adjust** and **Colours used** on the right, the **Palette** at the bottom and the tools at the far left. Panels can be dragged to another side, resized, collapsed and hidden, and the layout is remembered. **Settings** changes the theme, highlight colour, control size, canvas background and starting width.
 
-### 1. Size
+### Size
 
-The width in pixels. It matters more than any other setting: small art loses faces and text.
+The width in pixels. It matters more than any other setting: small art loses faces and text. New images start 256 pixels wide.
 
-### 2. Method and preset
+### Style
 
-The **method** is how the image is converted. Each card previews it on your own image. **Automatic** picks a method and a preset from what the image looks like, but it is only a starting point: try them.
+| Group         | Styles                                                                                                                                        | What they do                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Keep as it is | Reduce only, Dithered                                                                                                                         | resize the image and swap colours   |
+| Redraw        | Automatic, Photo, Portrait, Drawing, Anime, Flag / logo, Checkerboard, Pop poster, Black & white, Stencil, Sticker, Dotted photo, Retro 8-bit | redraw it to suit the kind of image |
 
-| Method       | What it does                                    | Presets                                                                                             |
-| ------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Painted      | fills whole areas with one colour, like by hand | Anime, Drawing, Sticker                                                                             |
-| Smooth       | keeps gradients and texture                     | Photo, Portrait, Faithful, Pop poster, Black and white, 2-tone stencil, Dithered photo, Retro 8-bit |
-| Checkerboard | mixes two colours in dot patterns               | Checkerboard                                                                                        |
-| Flat         | few flat colours and thin outlines              | Flag / logo                                                                                         |
+A new image starts on **Reduce only**: nothing changes but its size and colours.
 
-A **preset** is a set of values for the shading and the fine-tuning below it.
-
-![One character in the Anime, Checkerboard, Pop poster, Black and white, 2-tone stencil, Sticker and Retro 8-bit presets](docs/img/styles.png)
+![One character in the Anime, Checkerboard, Pop poster, Black & white, Stencil, Sticker and Retro 8-bit styles](docs/img/styles.png)
 
 `Checkerboard` imitates hand-made pixel art: it mixes two paints in checkerboards and dots to get colours the palette does not have, and outlines shapes in a darker shade of their own colour. It suits anime and cartoon art; it is noisier on posters and very dark areas.
 
-When you change a value the preset reads **Custom**, the changed values get a dot, and **Reset** takes them back. **Save as preset** keeps your own, under its method; presets can be exported and imported as a file.
+When you change a value the style reads **edited** and **Reset** takes the changes back. **Save as my style** keeps your own; styles can be exported and imported as a file.
 
-### 3. Shading
+### Adjust
 
-- **None:** solid colours only, the easiest to paint.
-- **Transitions:** dot patterns only where one colour turns into another. Skin stays smooth with the Painted method.
-- **Whole image:** dots wherever a mix of two colours gets closer to the original.
+Groups that show only the controls that change something with the current style:
 
-With dots on you can choose the pattern, the strength and the dot colour. **Dots in some areas only** has a brush to add or remove dots just where you paint.
-
-### Fine-tune
-
-Three groups, closed by default. They show only the controls that change something with the current method:
-
-- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft colours_ (skin), _Open shadows_, _Black and white_.
+- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft skin_, _Open shadows_, _Black & white_.
+- **Dots:** **None**, **In gradients** (only where one colour turns into another) or **Whole image**, with the pattern, strength and dot colour. **Dots in some areas only** has a brush to add or remove them where you paint.
 - **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_.
 - **Background and border:** remove the background, make it a single colour, or add a sticker border.
 
@@ -114,7 +107,7 @@ For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Sm
 
 ### Edit only one area
 
-Select with the rectangle (`V`) or draw around something with the lasso (`Q`). Hold `Shift` to add more areas, `Ctrl` to take some away. While something is selected, the **Convert** tab works on that area only: change the method, preset, shading or adjustments and nothing else moves. **Done** (or `Ctrl+D`) goes back to the whole image.
+Select with the rectangle (`V`), the lasso (`Q`) or the wand (`W`). Hold `Shift` to add more areas, `Ctrl` to take some away. While something is selected, the **Style** and **Adjust** panels work on that area only. **Done** (or `Ctrl+D`) goes back to the whole image.
 
 A bar over the image has the direct actions:
 
@@ -124,7 +117,7 @@ A bar over the image has the direct actions:
 | Paint, Erase | fills with the current colour, or makes transparent |
 | Invert       | selects everything else                             |
 
-Here the lasso went around the cat, **Invert** selected everything else, and the grayscale setting turned only that to greys:
+Here the lasso went around the cat, **Invert** selected everything else, and the _Black & white_ slider turned only that to greys:
 
 ![The cat outlined with the lasso, with the selection toolbar](docs/img/selection.png)
 
@@ -132,7 +125,7 @@ Here the lasso went around the cat, **Invert** selected everything else, and the
 
 ### Draw on top
 
-Pencil, eraser, fill (optionally replacing a colour everywhere), wand (selects an area of one colour), line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
+Pencil, eraser, fill (optionally replacing a colour everywhere), dots brush, wand, line, rectangle, ellipse, mirror mode, and **text** that can be straight or follow an arc. **Crop** re-converts the kept part. Everything can be undone.
 
 Press the compare button to slide between the original and the result, or hold `O` to see the original.
 
@@ -140,16 +133,19 @@ Press the compare button to slide between the original and the result, or hold `
 
 ### Colours
 
-Click a colour to paint with it. Double or right click it to leave it out of the conversion, or use **Free** to keep only the free colours. Palettes: wplace, PixelPlanet (Earth and Moon), PixelCanvas, or your own hex list (use this for bplace). The list of **used colours** highlights where each one is.
+Click a colour to paint with it. Double or right click it to leave it out of the conversion, or use **Free** to keep only the free colours. wplace is built in; **New** adds a palette of your own from a list of hex codes (use this for bplace, PixelCanvas or PixelPlanet). **Colours used** highlights where each one is.
 
-### Export and plan
+### Export
+
+![The Export window](docs/img/export.png)
 
 - **Transparent PNG** at true size or enlarged.
 - **.wplace template** that wplace places on the map.
 - **Painting guide:** the grid with the number of each colour and a key.
-- **Colour list** (CSV) and **project file** to continue later. The work is also autosaved.
-- **Clean up lone pixels** before exporting.
-- The **Plan** tab counts the pixels and estimates the painting time, alone or as a team.
+- **Colour list** (CSV).
+- **Clean up lone pixels** before exporting, and an estimate of the painting time, alone or as a team.
+
+**File → Save project** keeps the work to continue later; it is also autosaved.
 
 ![Detail of a painting guide: numbered pixels on a grid](docs/img/guide.png)
 
@@ -161,7 +157,8 @@ Click a colour to paint with it. Double or right click it to leave it out of the
 | `B` / `E`           | pencil / eraser | `L` `R` `C`     | line, rectangle, ellipse |
 | `G` / `W`           | fill / wand     | `T` / `D` / `K` | text / dots / crop       |
 | `I`                 | eyedropper      | `O` (hold)      | show the original        |
-| `Ctrl+Z` / `Ctrl+Y` | undo / redo     | `?`             | all shortcuts            |
+| `0`                 | fit to screen   | `F`             | maximise the canvas      |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo     | `[` `]`         | brush size               |
 
 ## Development
 
@@ -210,18 +207,20 @@ Follow updates with `journalctl -u pixelstudio-update`. A push never changes the
 
 ## Limits
 
-- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups; the `Faithful` preset (under `Smooth`) stays closest to the original, at the cost of more single dots to paint.
-- Very dark scenes lose detail, because the game palettes have few dark colours.
+- It works best on drawings, characters, flags, posters and prints. Photographs often need touch-ups; the `Dithered` style stays closest to the original, at the cost of more single dots to paint.
+- Very dark scenes lose detail, because the wplace palette has few dark colours.
 - Very large images take several seconds to convert; a small preview shows while you wait.
 - Blurred upscaled pixel art is not detected.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The font, the example images and the pictures of the community vote keep their own licences, listed below.
+The code is under the [MIT licence](LICENSE). The fonts, the icons, the example images and the pictures of the community vote keep their own licences, listed below.
 
 ## Credits
 
-- [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 ([text](public/fonts/OFL.txt)).
+- [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 ([text](public/fonts/OFL.txt)), on the vote page.
+- [Inter](https://github.com/rsms/inter), SIL Open Font License 1.1 ([text](public/fonts/OFL-Inter.txt)), in the editor.
+- [Phosphor Icons](https://phosphoricons.com) (MIT).
 - The flag example comes from [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 - Example images from Wikimedia Commons:
   - [Wikipe-tan](https://commons.wikimedia.org/wiki/File:Wikipe-tan_full_length.png) by Kasuga, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Downscaled; the converted versions in `docs/img/` are shared under the same licence.

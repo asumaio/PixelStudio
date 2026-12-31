@@ -2,7 +2,8 @@
 
 import { state } from '../state'
 import type { Cell } from '../types'
-import { $ } from '../ui/dom'
+import { panelNote } from '../ui/panels'
+import { prefs } from '../ui/prefs'
 import { view } from './canvas'
 import { crop } from './crop'
 import { beginStroke, commitStroke, inside, setPixel } from './history'
@@ -38,12 +39,12 @@ const clampToArt = (x: number, y: number): Cell => [
 
 function showPosition(x: number, y: number) {
   if (!inside(x, y)) {
-    $('pos').textContent = ''
+    panelNote('size', '')
     return
   }
   const color = colorAt(y * state.artWidth + x)
   const hex = color >= 0 ? ` · #${state.paletteHex[color]}` : ''
-  $('pos').textContent = `x ${x} · y ${y}${hex}`
+  panelNote('size', `x ${x} · y ${y}${hex}`)
 }
 
 // tools that act once, where the pointer is
@@ -146,6 +147,7 @@ export function initPointer() {
     } else if (state.panDrag) {
       state.panX = e.clientX - state.panDrag[0]
       state.panY = e.clientY - state.panDrag[1]
+      state.fitted = false
       draw()
     } else if (state.textDrag) {
       state.textX = x - state.textDrag[0]
@@ -210,7 +212,15 @@ export function initPointer() {
     'wheel',
     (e) => {
       e.preventDefault()
-      zoomAt(Math.exp(-e.deltaY * 0.0015), ...pointerPosition(e))
+      // pinching on a touchpad arrives as a wheel with Ctrl
+      if (prefs.wheelZoom || e.ctrlKey) {
+        zoomAt(Math.exp(-e.deltaY * 0.0015), ...pointerPosition(e))
+        return
+      }
+      state.panX -= e.deltaX
+      state.panY -= e.deltaY
+      state.fitted = false
+      draw()
     },
     { passive: false },
   )

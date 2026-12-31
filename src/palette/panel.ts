@@ -1,4 +1,4 @@
-/** The palette swatches in the side panel. */
+/** The palette swatches. */
 
 import { refresh } from '../convert/convert'
 import { state } from '../state'
@@ -9,11 +9,10 @@ import { isPaidColor } from './palette'
 export function renderPalette() {
   $('pal').innerHTML = state.paletteHex
     .map((hex, i) => {
-      const classes = `${state.ownedColors.has(i) ? '' : 'off'}${i === state.currentColor ? ' cur' : ''}`
-      const paid = isPaidColor(i)
-        ? '<span style="color:#fff;text-shadow:0 0 2px #000">•</span>'
-        : ''
-      return `<button type="button" data-i="${i}" class="${classes}" style="background:#${hex}" title="#${hex}">${paid}</button>`
+      const owned = state.ownedColors.has(i)
+      const classes = `${owned ? '' : 'off'}${i === state.currentColor ? ' cur' : ''}`
+      const name = `#${hex}${isPaidColor(i) ? ', paid' : ''}${owned ? '' : ', off'}`
+      return `<button type="button" data-i="${i}" class="${classes}" style="background:#${hex}" title="${name}. Double-click to turn it on or off" aria-label="${name}"></button>`
     })
     .join('')
 }

@@ -9,8 +9,8 @@ import { fit, paint } from '../editor/view'
 import type { ConvertResult } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
-import { $ } from '../ui/dom'
-import { scheduleVoteInvite } from '../ui/vote-invite'
+import { $, all } from '../ui/dom'
+import { notice } from '../ui/notice'
 import { applyBackgroundAndBorder, conversionInfo, createJob, targetSize } from './job'
 import { hidePreview, showPreview } from './preview'
 import { runConversion } from './runner'
@@ -33,13 +33,22 @@ export function refresh() {
   updateThumbnails()
 }
 
+// the size button that matches the width stands out
+function markSize(width: number) {
+  for (const button of all('#sizes button')) {
+    const { px, f } = button.dataset
+    const own = px ? +px : Math.min(state.sourceImage.width, 4000) / +f
+    button.classList.toggle('on', Math.round(own) === width)
+  }
+}
+
 function convert() {
   const [width, height] = targetSize()
   const used = { ...imageSettings() }
   $('hh').textContent = String(height)
+  markSize(width)
   if (!state.ownedColors.size) {
-    $('info').textContent = 'Enable at least one colour.'
-    return
+    return notice('Turn on at least one colour in the palette.')
   }
   const { paletteIds, request } = createJob(width, height, used)
   document.body.classList.add('has-image')
@@ -52,7 +61,7 @@ function convert() {
     () => {
       hidePreview()
       $('busy').hidden = true
-      $('info').textContent = 'Conversion failed. Try a smaller size.'
+      notice('Conversion failed. Try a smaller size.')
     },
   )
 }
@@ -99,11 +108,11 @@ function showResult(result: ConvertResult, used, paletteIds: number[]) {
   renderToolOptions()
   const pixelArt = state.sourceImage.pix
   if (pixelArt && state.settings.paintZones && state.artWidth === pixelArt.w) {
-    $('info').textContent =
-      `Pixel art: true size ${state.artWidth}×${state.artHeight}` +
-      (pixelArt.g > 1 ? `, each square became 1 pixel` : '')
+    notice(
+      `Pixel art at its true size, ${state.artWidth}×${state.artHeight}` +
+        (pixelArt.g > 1 ? ': each square became 1 pixel.' : '.'),
+    )
   }
-  scheduleVoteInvite()
   state.onConverted?.()
   state.onConverted = null
 }

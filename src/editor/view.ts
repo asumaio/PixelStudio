@@ -161,7 +161,7 @@ function drawOverlays() {
   }
   if (state.selectionDrag) {
     const [a, b] = state.selectionDrag
-    viewContext.strokeStyle = '#4cf0b0'
+    viewContext.strokeStyle = '#4c8dff'
     viewContext.strokeRect(
       state.panX + Math.min(a[0], b[0]) * state.zoom,
       state.panY + Math.min(a[1], b[1]) * state.zoom,
@@ -170,7 +170,7 @@ function drawOverlays() {
     )
   }
   if (state.lassoPoints) {
-    viewContext.strokeStyle = '#4cf0b0'
+    viewContext.strokeStyle = '#4c8dff'
     viewContext.beginPath()
     state.lassoPoints.forEach(([x, y], i) => {
       viewContext[i ? 'lineTo' : 'moveTo'](
@@ -182,7 +182,7 @@ function drawOverlays() {
   }
   if (state.cropBox) {
     const [a, b] = state.cropBox
-    viewContext.strokeStyle = '#21d4a8'
+    viewContext.strokeStyle = '#4c8dff'
     viewContext.lineWidth = 2
     viewContext.setLineDash([6, 4])
     viewContext.strokeRect(
@@ -196,20 +196,31 @@ function drawOverlays() {
   }
 }
 
+// room left around a fitted artwork, so that the buttons over the canvas do not cover it
+function margins() {
+  const options = $('opts').hidden ? 0 : $('opts').offsetHeight + 16
+  const phone = document.body.classList.contains('phone')
+  return { top: Math.max(phone ? 12 : 48, options), bottom: phone ? 64 : 56, side: phone ? 12 : 24 }
+}
+
 // fit the artwork to the screen
 export function fit() {
+  state.fitted = true
   if (!state.rendered) return draw()
   const size = view.getBoundingClientRect()
-  state.zoom = Math.max(
-    0.02,
-    Math.min(
-      (size.width - 40) / state.artWidth,
-      (size.height - Math.min(120, size.height * 0.25)) / state.artHeight,
-    ),
-  )
+  const { top, bottom, side } = margins()
+  const width = Math.max(1, size.width - side * 2)
+  const height = Math.max(1, size.height - top - bottom)
+  state.zoom = Math.max(0.02, Math.min(width / state.artWidth, height / state.artHeight))
   state.panX = (size.width - state.artWidth * state.zoom) / 2
-  state.panY = (size.height - state.artHeight * state.zoom) / 2
+  state.panY = top + (height - state.artHeight * state.zoom) / 2
   draw()
+}
+
+// the canvas changed size: a zoomed artwork stays where it is
+export function resized() {
+  if (state.fitted) fit()
+  else draw()
 }
 
 // zoom keeping the point (x, y) of the screen still (the centre by default)
@@ -221,5 +232,6 @@ export function zoomAt(factor: number, x?: number, y?: number) {
   state.panX = x - ((x - state.panX) * next) / state.zoom
   state.panY = y - ((y - state.panY) * next) / state.zoom
   state.zoom = next
+  state.fitted = false
   draw()
 }

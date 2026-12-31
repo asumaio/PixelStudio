@@ -40,7 +40,7 @@ Images are flat arrays: pixel `i` is at `x = i % width`, `y = (i / width) | 0`. 
 - `src/engine/` never touches the DOM.
 - The shared state of the app is `state` (`src/state.ts`).
 - Settings are saved in styles and projects. If you rename one, add the old name to `LEGACY_SETTING_NAMES` in `src/settings/settings.ts`.
-- To add a game, add its palette to `src/palette/games.ts`. To add a style, add an entry to `src/settings/presets.ts`.
+- wplace is the only built-in palette (`src/palette/games.ts`). To add a style, add an entry to `src/settings/presets.ts` and list it in `STYLE_GROUPS`.
 - Code, comments and interface are in English. Commit and PR titles say what changes, for example `fix(engine): keep thin outlines`.
 
 ## Tests

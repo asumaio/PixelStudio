@@ -4,7 +4,7 @@ import { applyDithering } from '../dither/apply'
 import { closeArea, imageSettings } from '../editor/area'
 import { paint } from '../editor/view'
 import { readImage, setImage } from '../io/open'
-import { GAMES } from '../palette/games'
+import { GAMES, paletteOfProject } from '../palette/games'
 import { setGame } from '../palette/palette'
 import { renderPalette } from '../palette/panel'
 import { readSettings } from '../settings/settings'
@@ -21,6 +21,7 @@ export function projectData() {
   return JSON.stringify({
     app: 'pixelstudio',
     game: state.gameId,
+    palette: { name: GAMES[state.gameId].name, hex: state.paletteHex },
     owned: [...state.ownedColors],
     width: state.artWidth,
     settings: imageSettings(),
@@ -65,7 +66,7 @@ export async function openProject(file: File) {
     if (project.referenceWidth > 0) image.referenceWidth = +project.referenceWidth
     state.originalImage = image
     state.sourceImage = null
-    setGame(GAMES[project.game] ? project.game : 'wplace')
+    setGame(paletteOfProject(project.game, project.palette))
     state.ownedColors = new Set(
       project.owned.filter((k: number) => k >= 0 && k < state.paletteHex.length),
     )

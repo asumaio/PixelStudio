@@ -1,8 +1,7 @@
 # Community vote
 
 The page at `/vote/` shows two conversions of one picture and asks which is better. The votes tune
-the presets of the studio. A small pop-up in the studio invites people to vote; **Later** keeps it
-away for a week.
+the styles of the studio. The **Help** menu links to it.
 
 ## How it learns
 

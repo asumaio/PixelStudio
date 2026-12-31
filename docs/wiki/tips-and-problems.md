@@ -4,11 +4,11 @@
 
 ## A good order of work
 
-1. Pick the game and disable the colours you do not have.
+1. Pick the palette and disable the colours you do not have.
 2. Set the width.
-3. Try the methods, then their presets.
-4. Choose the shading.
-5. Fine-tune one or two sliders.
+3. Try the styles.
+4. Choose the dots.
+5. Adjust one or two sliders.
 6. Fix areas with the selection tools.
 7. Touch up by hand.
 8. Check, export and save a project.
@@ -20,9 +20,9 @@
 | Anime character        | Checkerboard with Saturation 110 and Brightness 106, or Anime for flat colours |
 | Flag or logo           | Flag / logo, with a large width                                    |
 | Painting or print      | Checkerboard or Drawing                                            |
-| Poster with text       | Anime with no shading                                           |
+| Poster with text       | Anime with no dots                                              |
 | Portrait photo         | Portrait, then raise Smooth textures if skin is noisy              |
-| Landscape              | Photo or Portrait with Transitions                              |
+| Landscape              | Photo or Portrait with dots in gradients                            |
 | Sticker                | Sticker on an image with a plain background                        |
 
 ## Problems
@@ -30,7 +30,7 @@
 | Problem                           | Try                                                                       |
 | --------------------------------- | ------------------------------------------------------------------------- |
 | Too dark, shapes disappear        | raise Brightness or Open shadows                                          |
-| Colours look washed out           | raise Saturation, or Faithful to hue                                      |
+| Colours look washed out           | raise Saturation, or Colour matching **By hue**                                      |
 | Noisy, scattered pixels           | raise Clean stray pixels and Smooth textures                              |
 | Outlines are missing or broken    | Drawing or Anime, raise Fine lines, or increase the width                 |
 | Text is unreadable                | increase the width, crop to the text area, or retype it with the Text tool |
