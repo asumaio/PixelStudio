@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor Artista · Pixel Studio</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); }
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 0; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; opacity: .75; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer; }
+  #drop.over { border-color: #4093e4; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 16px 0; align-items: end; }
+  .controls label { display: grid; gap: 4px; font-size: 13px; }
+  .controls label.check { display: flex; gap: 6px; align-items: center; }
+  input[type=number] { width: 84px; }
+  button { font: inherit; padding: 6px 12px; cursor: pointer; }
+  .views { display: flex; gap: 16px; align-items: flex-start; overflow: auto; }
+  figure { margin: 0; flex: none; }
+  figcaption { margin-bottom: 6px; font-size: 13px; }
+  canvas { image-rendering: pixelated; border: 1px solid var(--line); display: block; }
+  #status { min-height: 1.4em; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Motor Artista</h1>
+<p>Transforma uma imagem em pixel art para o wplace. A imagem não sai do teu computador.</p>
+<label id="drop">Larga aqui uma imagem, cola (Ctrl+V) ou clica para escolher
+  <input id="file" type="file" accept="image/*" hidden>
+</label>
+<div class="controls">
+  <label>Largura (píxeis)<input id="width" type="number" min="8" max="600" value="120"></label>
+  <label>Limpar textura<input id="smooth" type="range" min="0" max="2" step="0.25" value="1"></label>
+  <label>Linhas<input id="lines" type="range" min="0" max="2" step="0.25" value="1"></label>
+  <label>Manchas limpas<input id="clusters" type="range" min="0" max="2" step="0.25" value="1"></label>
+  <label>Cores no máximo<input id="maxColors" type="range" min="4" max="63" step="1" value="32"></label>
+  <label>Vivacidade<input id="saturation" type="range" min="0.8" max="1.4" step="0.02" value="1.04"></label>
+  <label class="check"><input id="outline" type="checkbox">Contorno (só imagens sem fundo)</label>
+  <label class="check"><input id="freeOnly" type="checkbox">Só cores grátis</label>
+  <label>Ampliar<input id="zoom" type="range" min="1" max="12" step="1" value="4"></label>
+  <button id="save" type="button" disabled>Guardar PNG</button>
+</div>
+<div id="status" role="status"></div>
+<div class="views">
+  <figure><figcaption>Original</figcaption><canvas id="original"></canvas></figure>
+  <figure><figcaption id="artistCaption">Artista</figcaption><canvas id="artist"></canvas></figure>
+  <figure><figcaption id="plainCaption">Só reduzir</figcaption><canvas id="plain"></canvas></figure>
+</div>
+<script id="core">
+/*CORE*/
+</script>
+<script>
+// the conversion runs in a worker, so the page does not freeze
+const workerSource = `${$core()}
+onmessage = ({ data }) => {
+  const artist = convertArtist(data.artist, data.options)
+  const plain = reduceOnly(data.plain, data.options)
+  postMessage({ id: data.id, artist, plain })
+}`
+function $core() {
+  return document.getElementById('core').textContent
+}
+const worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })))
+let latest = 0
+let started = 0
+const $ = (id) => document.getElementById(id)
+let image = null
+let name = 'imagem'
+let timer = 0
+
+function draw(width, height) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(image, 0, 0, width, height)
+  return context.getImageData(0, 0, width, height).data
+}
+
+function show(canvas, result) {
+  canvas.width = result.width
+  canvas.height = result.height
+  const context = canvas.getContext('2d')
+  const out = context.createImageData(result.width, result.height)
+  result.indices.forEach((k, i) => {
+    if (k < 0) return
+    out.data.set([...result.palette[k], 255], i * 4)
+  })
+  context.putImageData(out, 0, 0)
+}
+
+function zoom() {
+  for (const id of ['original', 'artist', 'plain']) {
+    const canvas = $(id)
+    const width = +$('width').value * +$('zoom').value
+    canvas.style.width = `${width}px`
+  }
+}
+
+function run() {
+  if (!image) return
+  const width = Math.min(600, Math.max(8, Math.round(+$('width').value) || 120))
+  const height = Math.max(1, Math.round((width * image.height) / image.width))
+  // work on a picture several times the final size, without making it huge
+  const scale = Math.max(2, Math.min(8, Math.floor(Math.sqrt(2.2e6 / (width * height)))))
+  const options = {}
+  for (const id of ['smooth', 'lines', 'clusters', 'maxColors', 'saturation']) options[id] = +$(id).value
+  for (const id of ['outline', 'freeOnly']) options[id] = $(id).checked
+  started = performance.now()
+  worker.postMessage({
+    id: ++latest,
+    options,
+    artist: { data: draw(width * scale, height * scale), width, height, scale },
+    plain: { data: draw(width, height), width, height },
+  })
+  const original = $('original')
+  original.width = width * scale
+  original.height = height * scale
+  original.getContext('2d').drawImage(image, 0, 0, original.width, original.height)
+  original.style.imageRendering = 'auto'
+  zoom()
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.id !== latest) return
+  const { artist, plain } = data
+  show($('artist'), artist)
+  show($('plain'), plain)
+  zoom()
+  for (const [id, label, result] of [['artistCaption', 'Artista', artist], ['plainCaption', 'Só reduzir', plain]]) {
+    const d = describe(result)
+    $(id).textContent = `${label}: ${d.colors} cores, ${d.lone} píxeis soltos`
+  }
+  $('status').textContent = `${artist.width} × ${artist.height}, feito em ${((performance.now() - started) / 1000).toFixed(1)} s`
+  $('save').disabled = false
+}
+worker.onerror = () => {
+  $('status').textContent = 'A conversão falhou. Experimenta uma largura menor.'
+}
+
+function schedule() {
+  clearTimeout(timer)
+  $('save').disabled = true
+  $('status').textContent = 'A converter…'
+  timer = setTimeout(run, 200)
+}
+
+async function open(file) {
+  if (!file?.type.startsWith('image/')) return
+  const picture = new Image()
+  picture.src = URL.createObjectURL(file)
+  try {
+    await picture.decode()
+  } catch {
+    $('status').textContent = 'Não consegui abrir esta imagem.'
+    return
+  }
+  image = picture
+  name = file.name.replace(/\.[^.]+$/, '') || 'imagem'
+  schedule()
+}
+
+$('file').addEventListener('change', (e) => open(e.target.files[0]))
+addEventListener('paste', (e) => open([...e.clipboardData.files][0]))
+for (const type of ['dragover', 'drop']) {
+  addEventListener(type, (e) => {
+    e.preventDefault()
+    $('drop').classList.toggle('over', type === 'dragover')
+    if (type === 'drop') open(e.dataTransfer.files[0])
+  })
+}
+for (const id of ['width', 'smooth', 'lines', 'clusters', 'maxColors', 'saturation', 'outline', 'freeOnly']) {
+  $(id).addEventListener('change', schedule)
+}
+$('zoom').addEventListener('input', zoom)
+$('save').addEventListener('click', () => {
+  const link = document.createElement('a')
+  link.download = `${name}-artista-${$('artist').width}x${$('artist').height}.png`
+  link.href = $('artist').toDataURL('image/png')
+  link.click()
+})
+</script>
+</body>
+</html>
