@@ -71,8 +71,16 @@ export const TUNING = {
   mix: {
     maxContrast: 0.07, // two colours further apart than this never share a pattern
     contrastPenalty: 0.25, // the more they differ, the more the dots show
-    patternPenalty: 0.0001, // a solid colour wins when it is about as close
+    patternPenalty: 0.0006, // a solid colour wins when it is about as close
     hueContrast: 3,
+    minHueCosine: 0.75, // two tinted colours this far apart in hue never share a pattern
+    tintedChroma: 0.015, // above this a colour has a hue to clash with
+    dimLightness: 0.56, // below this a colour may be dotted into grey
+    greyPartnerChroma: 0.07, // ...above it only a soft colour may
+    edge: 0.0016, // a step this big between neighbours is a detail: it stays solid
+    texture: 0.032, // pixels that vary more than this, but less than
+    strongTexture: 0.07, // ...this, are grain and keep the pixel-by-pixel mix
+    minBand: 40, // smaller patches of one paint join a neighbour
   },
 
   // per-pixel detail pass (detail.js)

@@ -11,7 +11,7 @@ Under **Shading**, press **Transitions** or **Whole image**, then choose a **Pat
 | Pattern                        | Look                                                    |
 | ------------------------------ | ------------------------------------------------------- |
 | Checker in shadows             | dots only in shadows and missing colours. The best start |
-| True colour mix                | every pixel mixes the two colours closest to it. Best for photos |
+| True colour mix                | mixes two related colours; clean bands on smooth areas, solid lines and letters. Best for photos |
 | Flat bands                     | solid bands, dots only where two bands meet             |
 | Diagonal hatching              | slanted strokes                                         |
 | Soft (4×4), Very soft (8×8)    | smooth ordered gradients                                |

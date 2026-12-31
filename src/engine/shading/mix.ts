@@ -4,11 +4,11 @@
  */
 
 import { createColorMatcher } from '../color/matcher'
-import { linearToSrgb, rgbToLab, srgbToLinear } from '../color/space'
+import { chroma, linearToSrgb, rgbToLab, srgbToLinear } from '../color/space'
 import { TUNING } from '../tuning'
-import type { EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
+import type { ColorMatch, EngineOptions, Indices, Lab, Pixels, Rgb, Shading } from '../types'
 
-interface Paint {
+export interface Paint {
   a: number
   b: number
   /** eighths of colour b: 0 is solid */
@@ -17,8 +17,20 @@ interface Paint {
   penalty: number
 }
 
+// an artist only checkers colours of one ramp: related hues, never a vivid colour in pale grey
+function sameRamp(p: Lab, q: Lab) {
+  const cp = chroma(p)
+  const cq = chroma(q)
+  if (Math.min(cp, cq) > TUNING.mix.tintedChroma) {
+    return (p[1] * q[1] + p[2] * q[2]) / (cp * cq) >= TUNING.mix.minHueCosine
+  }
+  // dark ramps may run into grey (a night sky fading from blue to charcoal)
+  const dim = Math.max(p[0], q[0]) < TUNING.mix.dimLightness
+  return dim || Math.min(cp, cq) >= 0.02 || Math.max(cp, cq) <= TUNING.mix.greyPartnerChroma
+}
+
 // solid colours, plus the mixes of two colours close enough not to look like noise
-function listPaints(rgb: Rgb[], strength: number): Paint[] {
+export function listPaints(rgb: Rgb[], strength: number): Paint[] {
   const lab = rgb.map((c) => rgbToLab(...c))
   const linear = rgb.map((c) => c.map(srgbToLinear))
   const paints: Paint[] = lab.map((own, a) => ({ a, b: -1, level: 0, lab: own, penalty: 0 }))
@@ -28,7 +40,7 @@ function listPaints(rgb: Rgb[], strength: number): Paint[] {
       const contrast =
         (lab[a][0] - lab[b][0]) ** 2 +
         TUNING.mix.hueContrast * ((lab[a][1] - lab[b][1]) ** 2 + (lab[a][2] - lab[b][2]) ** 2)
-      if (contrast > TUNING.mix.maxContrast) continue
+      if (contrast > TUNING.mix.maxContrast || !sameRamp(lab[a], lab[b])) continue
       // the lighter colour is the base, the darker one makes the dots
       const [base, dot] = lab[a][0] >= lab[b][0] ? [a, b] : [b, a]
       for (const level of [2, 4, 6]) {
@@ -47,6 +59,27 @@ function listPaints(rgb: Rgb[], strength: number): Paint[] {
   return paints
 }
 
+export function closestPaint(
+  paints: Paint[],
+  wanted: Lab,
+  match: ColorMatch,
+  lightnessWeight: number,
+) {
+  let best = paints[0]
+  let bestScore = Number.POSITIVE_INFINITY
+  for (const paint of paints) {
+    // lightness alone already rules most paints out
+    const lightness = lightnessWeight * (wanted[0] - paint.lab[0]) ** 2
+    if (lightness + paint.penalty >= bestScore) continue
+    const score = match(wanted, paint.lab) + paint.penalty
+    if (score < bestScore) {
+      bestScore = score
+      best = paint
+    }
+  }
+  return best
+}
+
 export function shadeWithMixes(
   source: Pixels,
   indices: Indices,
@@ -62,22 +95,6 @@ export function shadeWithMixes(
   const match = createColorMatcher(options)
   const cache = new Map<number, Paint>()
 
-  const closest = (wanted: Lab) => {
-    let best = paints[0]
-    let bestScore = Number.POSITIVE_INFINITY
-    for (const paint of paints) {
-      // lightness alone already rules most paints out
-      const lightness = options.lightnessWeight * (wanted[0] - paint.lab[0]) ** 2
-      if (lightness + paint.penalty >= bestScore) continue
-      const score = match(wanted, paint.lab) + paint.penalty
-      if (score < bestScore) {
-        bestScore = score
-        best = paint
-      }
-    }
-    return best
-  }
-
   for (let i = 0; i < count; i++) {
     if (indices[i] < 0) continue
     // outlines and strokes stay as they are
@@ -91,7 +108,7 @@ export function shadeWithMixes(
     const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2)
     let paint = cache.get(key)
     if (!paint) {
-      paint = closest(rgbToLab(r, g, b))
+      paint = closestPaint(paints, rgbToLab(r, g, b), match, options.lightnessWeight)
       cache.set(key, paint)
     }
     primary[i] = paint.a

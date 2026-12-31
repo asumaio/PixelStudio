@@ -134,7 +134,7 @@ exports[`convertImage > painted with colour mix 1`] = `
 {
   "blend": null,
   "indices": "bc4dcfaf0c7d",
-  "shading": "ac8a4165bc3c 407158faca2b ca7a965db681",
+  "shading": "61a5ac09f7a0 c636f0f8bffc af7f429f4ef2",
   "size": "72x72",
   "source": "f28347891823",
 }

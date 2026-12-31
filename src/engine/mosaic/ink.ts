@@ -6,6 +6,8 @@ import { labOfRgb } from './colour'
 
 // darker than this may be a line
 const INK_LIGHTNESS = 0.33
+// ...if the surroundings are this much lighter, out of 255: a night sky fading to black has no lines
+const INK_CONTRAST = 6
 
 // Minimum (or maximum) over a square window, one direction at a time.
 function spread(
@@ -42,6 +44,7 @@ function spread(
 // Dark pixels that are thin: a large dark area is a colour, not a line.
 function findThinDark(pixels: Pixels, width: number, height: number, scale: number) {
   const dark = new Uint8Array(width * height)
+  const light = new Uint8Array(width * height)
   const known = new Map<number, number>()
   for (let i = 0; i < dark.length; i++) {
     if (pixels[i * 4 + 3] < 128) continue
@@ -51,15 +54,24 @@ function findThinDark(pixels: Pixels, width: number, height: number, scale: numb
     const key = (r << 16) | (g << 8) | b
     let value = known.get(key)
     if (value === undefined) {
-      value = labOfRgb([r, g, b])[0] < INK_LIGHTNESS ? 1 : 0
+      value = Math.round(labOfRgb([r, g, b])[0] * 255)
       known.set(key, value)
     }
-    dark[i] = value
+    light[i] = value
+    dark[i] = value < INK_LIGHTNESS * 255 ? 1 : 0
   }
   const radius = Math.max(2, Math.ceil(1.5 * scale))
   const eroded = spread(dark, width, height, radius, Math.min)
   const wide = spread(eroded, width, height, radius + 1, Math.max)
-  return dark.map((value, i) => (value && !wide[i] ? 1 : 0))
+  // the lightness the pixel would have if the thin dark shape were painted over
+  const around = spread(
+    spread(light, width, height, radius + 1, Math.max),
+    width,
+    height,
+    radius + 1,
+    Math.min,
+  )
+  return dark.map((value, i) => (value && !wide[i] && around[i] - light[i] > INK_CONTRAST ? 1 : 0))
 }
 
 // For every pixel of the result: is it a line, and which colour is it when the lines are left out?

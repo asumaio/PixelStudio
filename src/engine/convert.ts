@@ -8,6 +8,7 @@ import { paintByZones } from './painter/paint'
 import { filterImage } from './parallel/pool'
 import { convertWithFilters } from './pipeline/filters'
 import { shadeWithPatterns } from './shading/shade'
+import { tidyMixes } from './shading/tidy'
 import type { ConvertResult, EngineOptions, Indices, Pixels, Rgb, Shading } from './types'
 
 // Entry point of the engine. Runs in the Web Worker or, when that is not possible, in the page itself.
@@ -50,7 +51,9 @@ export async function convertImage({
   if (options.isFlat) {
     return convertFlat(pixels, width, height, scale, palette, options)
   }
-  return convertWithFilters(pixels, width, height, scale, palette, options)
+  const result = await convertWithFilters(pixels, width, height, scale, palette, options)
+  if (options.shade && options.pattern === 'mix') tidyMixes(result, palette, options)
+  return result
 }
 
 async function convertFlat(
