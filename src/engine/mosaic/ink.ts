@@ -7,31 +7,33 @@ import { labOfRgb } from './colour'
 // darker than this may be a line
 const INK_LIGHTNESS = 0.33
 
-// Minimum (or maximum) over a square window, one direction at a time.
-function spread(
-  mask: Uint8Array,
-  width: number,
-  height: number,
-  radius: number,
-  pick: typeof Math.max,
-) {
+// Minimum or maximum of a 0/1 mask over a square window, one direction at a time. Counting the ones
+// inside the window as it slides gives both, whatever the radius.
+function spread(mask: Uint8Array, width: number, height: number, radius: number, grow: boolean) {
   let current = mask
-  for (const [stepX, stepY] of [
-    [1, 0],
-    [0, 1],
+  for (const [step, length, lineStep, lines] of [
+    [1, width, width, height],
+    [width, height, 1, width],
   ]) {
     const next = new Uint8Array(current.length)
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        let value = current[y * width + x]
-        for (let d = -radius; d <= radius; d++) {
-          const nx = x + d * stepX
-          const ny = y + d * stepY
-          if (nx >= 0 && ny >= 0 && nx < width && ny < height) {
-            value = pick(value, current[ny * width + nx])
-          }
+    for (let line = 0; line < lines; line++) {
+      const start = line * lineStep
+      let ones = 0
+      let inside = 0
+      for (let q = 0; q < Math.min(radius, length); q++) {
+        ones += current[start + q * step]
+        inside++
+      }
+      for (let q = 0; q < length; q++) {
+        if (q + radius < length) {
+          ones += current[start + (q + radius) * step]
+          inside++
         }
-        next[y * width + x] = value
+        if (q > radius) {
+          ones -= current[start + (q - radius - 1) * step]
+          inside--
+        }
+        next[start + q * step] = (grow ? ones > 0 : ones === inside) ? 1 : 0
       }
     }
     current = next
@@ -43,22 +45,29 @@ function spread(
 function findThinDark(pixels: Pixels, width: number, height: number, scale: number) {
   const dark = new Uint8Array(width * height)
   const known = new Map<number, number>()
+  // neighbouring pixels very often have the same colour: no need to look it up again
+  let lastKey = -1
+  let lastValue = 0
   for (let i = 0; i < dark.length; i++) {
     if (pixels[i * 4 + 3] < 128) continue
     const r = pixels[i * 4]
     const g = pixels[i * 4 + 1]
     const b = pixels[i * 4 + 2]
     const key = (r << 16) | (g << 8) | b
-    let value = known.get(key)
-    if (value === undefined) {
-      value = labOfRgb([r, g, b])[0] < INK_LIGHTNESS ? 1 : 0
-      known.set(key, value)
+    if (key !== lastKey) {
+      let value = known.get(key)
+      if (value === undefined) {
+        value = labOfRgb([r, g, b])[0] < INK_LIGHTNESS ? 1 : 0
+        known.set(key, value)
+      }
+      lastKey = key
+      lastValue = value
     }
-    dark[i] = value
+    dark[i] = lastValue
   }
   const radius = Math.max(2, Math.ceil(1.5 * scale))
-  const eroded = spread(dark, width, height, radius, Math.min)
-  const wide = spread(eroded, width, height, radius + 1, Math.max)
+  const eroded = spread(dark, width, height, radius, false)
+  const wide = spread(eroded, width, height, radius + 1, true)
   return dark.map((value, i) => (value && !wide[i] ? 1 : 0))
 }
 

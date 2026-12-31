@@ -1,8 +1,8 @@
 /** Turns the source image and settings into an engine request and back. */
 
+import { neighbors4 } from '../../engine/grid'
+import type { ConvertResult, EngineOptions, Indices, Settings } from '../../engine/types'
 import { ARTIST_PATTERNS } from '../dither/patterns'
-import { neighbors4 } from '../engine/grid'
-import type { ConvertResult, EngineOptions, Indices, Settings } from '../engine/types'
 import { activeColors, nearest } from '../palette/palette'
 import { COLOR_ALGORITHMS } from '../settings/settings'
 import { state } from '../state'

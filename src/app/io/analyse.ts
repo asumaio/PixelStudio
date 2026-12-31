@@ -1,5 +1,5 @@
 /** Guessing what kind of image it is, to pick the automatic style. */
-import type { Pixels } from '../engine/types'
+import type { Pixels } from '../../engine/types'
 
 // pixels of a copy of the image whose longest side is at most `maxSide`
 function sample(

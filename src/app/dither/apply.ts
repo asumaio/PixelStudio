@@ -1,8 +1,8 @@
 /** Dithering on top of the solid colours, so that changing it is instant. */
 
+import type { Indices, Settings } from '../../engine/types'
 import { imageSettings } from '../editor/area'
 import { paint } from '../editor/view'
-import type { Indices, Settings } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import type { Conversion } from '../types'

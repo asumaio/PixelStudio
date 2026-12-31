@@ -3,9 +3,9 @@
  * mixed with the solid colour, gets closest to the original. Only colours already in the art are
  * used.
  */
-import { rgbToLab } from '../engine/color/space'
-import { findBlendColors } from '../engine/pipeline/blend'
-import type { Indices } from '../engine/types'
+import { rgbToLab } from '../../engine/color/space'
+import { findBlendColors } from '../../engine/pipeline/blend'
+import type { Indices } from '../../engine/types'
 import { state } from '../state'
 import type { Conversion } from '../types'
 

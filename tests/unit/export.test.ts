@@ -1,7 +1,7 @@
 import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { crc32, indexedPng } from '../../src/export/indexed-png'
-import { parsePlace, wplaceTemplate } from '../../src/export/wplace'
+import { crc32, indexedPng } from '../../src/app/export/indexed-png'
+import { parsePlace, wplaceTemplate } from '../../src/app/export/wplace'
 
 // the chunks of a PNG, checking each checksum
 function chunks(file: Uint8Array) {

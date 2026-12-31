@@ -1,8 +1,8 @@
 /** The palette of the current game. */
 
+import type { Rgb } from '../../engine/types'
 import { refresh } from '../convert/convert'
 import { setColor } from '../editor/toolbar'
-import type { Rgb } from '../engine/types'
 import { state } from '../state'
 import { store } from '../storage/local-store'
 import { $, showSliderValue } from '../ui/dom'

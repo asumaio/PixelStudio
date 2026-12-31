@@ -3,7 +3,8 @@
 import { borderingValues, floodRegion } from '../grid'
 import { TUNING } from '../tuning'
 import type { Lab } from '../types'
-import { pixelGap, zoneDistance } from './distance'
+import { withKernels } from '../wasm/kernels'
+import { zoneDistance } from './distance'
 
 // Step 3: the image's own colours (k-means over a histogram).
 export function findZoneColors(
@@ -127,88 +128,29 @@ export function assignZones(pixels: Float32Array, opaque: Uint8Array, zoneColors
   return zones
 }
 
-// the eight neighbours and how much each one counts
-const STEP_X = [1, -1, 0, 0, 1, -1, 1, -1]
-const STEP_Y = [0, 0, 1, -1, 1, 1, -1, -1]
-const CLOSENESS = [1, 1, 1, 1, 0.6, 0.6, 0.6, 0.6]
-
 // Clean margins: border pixels move to the zone their similar neighbours are in.
 export function tidyZoneEdges(
-  zones,
+  zones: Int16Array,
   pixels: Float32Array,
-  zoneColors,
+  zoneColors: Lab[],
   width: number,
   height: number,
   borderCost: number,
 ) {
-  const count = width * height
-  // zones around one pixel, with the total weight of each; reused to avoid allocating
-  const nearby = new Int32Array(9)
-  const weights = new Float64Array(9)
-  const own = [0, 0, 0] as Lab
-
-  // most pixels are inside a zone: they are skipped before doing any weighing
-  const isInside = (i: number, x: number, y: number) => {
-    for (let n = 0; n < 8; n++) {
-      const nx = x + STEP_X[n]
-      const ny = y + STEP_Y[n]
-      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
-      const zone = zones[ny * width + nx]
-      if (zone >= 0 && zone !== zones[i]) return false
-    }
-    return true
-  }
-
-  for (let pass = 0; pass < 6; pass++) {
-    let moved = 0
-    for (let i = 0; i < count; i++) {
-      if (zones[i] < 0) continue
-      const x = i % width
-      const y = (i / width) | 0
-      if (isInside(i, x, y)) continue
-      let found = 0
-      let total = 0
-      let hasOwn = false
-      for (let n = 0; n < 8; n++) {
-        const nx = x + STEP_X[n]
-        const ny = y + STEP_Y[n]
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
-        const p = ny * width + nx
-        if (zones[p] < 0) continue
-        const weight = CLOSENESS[n] / (1 + pixelGap(pixels, i, p) * TUNING.painter.edgeSharpness)
-        let slot = 0
-        while (slot < found && nearby[slot] !== zones[p]) slot++
-        total += weight
-        if (slot === found) {
-          nearby[found] = zones[p]
-          weights[found++] = weight
-          if (zones[p] === zones[i]) hasOwn = true
-        } else {
-          weights[slot] += weight
-        }
-      }
-      if (!hasOwn) {
-        nearby[found] = zones[i]
-        weights[found++] = 0
-      }
-      let best = zones[i]
-      let bestCost = 99
-      for (let c = 0; c < 3; c++) own[c] = pixels[i * 3 + c]
-      for (let slot = 0; slot < found; slot++) {
-        const zone = nearby[slot]
-        const cost = zoneDistance(own, zoneColors[zone]) + borderCost * (total - weights[slot])
-        if (cost < bestCost) {
-          bestCost = cost
-          best = zone
-        }
-      }
-      if (best !== zones[i]) {
-        zones[i] = best
-        moved++
-      }
-    }
-    if (moved < count * 0.0005) break
-  }
+  const colors = Float64Array.from(zoneColors.flat())
+  withKernels(({ kernels, put, get }) => {
+    const moved = put(zones)
+    kernels.tidy_zone_edges(
+      moved,
+      put(pixels),
+      put(colors),
+      width,
+      height,
+      borderCost,
+      TUNING.painter.edgeSharpness,
+    )
+    get(moved, zones)
+  })
 }
 
 // Small, barely visible leftovers join the neighbouring zone. `colors` gives the lab colour of each value.

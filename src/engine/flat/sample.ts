@@ -61,26 +61,35 @@ export function findMainColors(data: Pixels, bigWidth: number) {
 // Labels every pixel with its closest main colour.
 // `pure` keeps the label only where the pixel really is that colour.
 export function labelPixels(data: Pixels, count: number, colors: any[]) {
-  const nearestByKey = new Map()
-  const labByKey = []
+  const keys = 1 << 18
+  // per colour key, worked out the first time it is seen
+  const nearest = new Int16Array(keys).fill(-1)
+  const near = new Uint8Array(keys)
+  const labByKey: Lab[] = new Array(keys)
   const labels = new Int16Array(count).fill(-1)
   const pure = new Int16Array(count).fill(-1)
   for (let i = 0; i < count; i++) {
     const p = i * 4
     if (data[p + 3] < 128) continue
     const key = colorKey(data, p)
-    let best = nearestByKey.get(key)
-    if (best === undefined) {
+    let best = nearest[key]
+    if (best < 0) {
       const lab = rgbToLab(data[p], data[p + 1], data[p + 2])
       best = 0
-      colors.forEach((c, j: number) => {
-        if (labDistance(c.lab, lab) < labDistance(colors[best].lab, lab)) best = j
-      })
-      nearestByKey.set(key, best)
+      let bestDistance = colors.length ? labDistance(colors[0].lab, lab) : 0
+      for (let j = 1; j < colors.length; j++) {
+        const distance = labDistance(colors[j].lab, lab)
+        if (distance < bestDistance) {
+          bestDistance = distance
+          best = j
+        }
+      }
+      nearest[key] = best
+      labByKey[key] = lab
+      near[key] = labDistance(lab, colors[best].lab) < 0.002 ? 1 : 0
     }
     labels[i] = best
-    labByKey[key] ??= rgbToLab(data[p], data[p + 1], data[p + 2])
-    if (labDistance(labByKey[key], colors[best].lab) < 0.002) pure[i] = best
+    if (near[key]) pure[i] = best
   }
   const labOfPixel = (i: number) => labByKey[colorKey(data, i * 4)]
   return { labels, pure, labOfPixel }
