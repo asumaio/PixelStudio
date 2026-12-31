@@ -7,6 +7,7 @@ import { createColorMatcher } from '../color/matcher'
 import { rgbToLab } from '../color/space'
 import { measureTexture } from '../detail/prepare'
 import { floodRegion, neighbors4 } from '../grid'
+import { isGreyPaint } from '../image/greys'
 import { TUNING } from '../tuning'
 import type { ConvertResult, EngineOptions, Pixels, Rgb } from '../types'
 import { smoothGradients } from './analyse'
@@ -17,7 +18,10 @@ export function tidyMixes(result: ConvertResult, rgb: Rgb[], options: EngineOpti
   const { source, indices, shading, width, height } = result
   const count = width * height
   const pixels = smoothGradients(source, { width, height, count, indices })
-  const { inside, grain } = findCalmPixels(source, pixels, indices, width, height)
+  const { texture, strongTexture, greyTexture } = TUNING.mix
+  const faintest = rgb.every(isGreyPaint) ? greyTexture : texture
+  const grainy = [faintest, strongTexture]
+  const { inside, grain } = findCalmPixels(source, pixels, indices, width, height, grainy)
 
   const paints = listPaints(rgb, options.shadeStrength || 1)
   const match = createColorMatcher(options)
@@ -68,6 +72,7 @@ function findCalmPixels(
   indices: ArrayLike<number>,
   width: number,
   height: number,
+  [weakest, strongest]: number[],
 ) {
   const count = width * height
   // grain and texture are read from the unsmoothed picture: dots and bands would flatten them
@@ -94,9 +99,7 @@ function findCalmPixels(
     if (indices[i] < 0 || edge[i]) continue
     inside[i] = neighbors4(i, width, count).every((j) => j < 0 || !edge[j]) ? 1 : 0
   }
-  const grain = Uint8Array.from(texture, (v) =>
-    v > TUNING.mix.texture && v < TUNING.mix.strongTexture ? 1 : 0,
-  )
+  const grain = Uint8Array.from(texture, (v) => (v > weakest && v < strongest ? 1 : 0))
   return { inside, grain }
 }
 

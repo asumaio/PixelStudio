@@ -142,10 +142,10 @@ exports[`convertImage > painted with colour mix 1`] = `
 
 exports[`convertImage > small drawing auto stroke 1`] = `
 {
-  "blend": "4b89202c7399",
-  "indices": "04a8d7623e6b",
+  "blend": "dd4ef9f7f7f6",
+  "indices": "b5b457916dc6",
   "shading": "4d4356f86f2f ea9d5d0f6332 c7142a7ad9f7",
   "size": "96x96",
-  "source": "479c89f2b628",
+  "source": "0460846e393d",
 }
 `;

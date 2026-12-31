@@ -2,6 +2,7 @@
 
 import { ARTIST_PATTERNS } from '../dither/patterns'
 import { neighbors4 } from '../engine/grid'
+import { greyPaints, isGreyImage } from '../engine/image/greys'
 import type { ConvertResult, EngineOptions, Indices, Settings } from '../engine/types'
 import { activeColors, nearest } from '../palette/palette'
 import { COLOR_ALGORITHMS } from '../settings/settings'
@@ -59,8 +60,14 @@ export function createJob(width: number, height: number, settings: Settings) {
     context.filter = `grayscale(${settings.grayscale}%) saturate(${settings.saturation}%) contrast(${settings.contrast}%) brightness(${settings.brightness}%)`
   }
   context.drawImage(pixelArt ? pixelArt.c : state.sourceImage, 0, 0, canvas.width, canvas.height)
+  const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height)
 
   let paletteIds = activeColors()
+  // pixel art keeps the colours it was drawn with
+  if (!pixelArt && isGreyImage(pixels)) {
+    const colors = paletteIds.map((i) => state.paletteRgb[i])
+    paletteIds = greyPaints(colors).map((k) => paletteIds[k])
+  }
   if (settings.blackWhite) {
     paletteIds = [
       ...new Set([nearest([0, 0, 0], paletteIds), nearest([255, 255, 255], paletteIds)]),
@@ -84,7 +91,7 @@ export function createJob(width: number, height: number, settings: Settings) {
   return {
     paletteIds,
     request: {
-      pixels: context.getImageData(0, 0, canvas.width, canvas.height).data,
+      pixels,
       width,
       height,
       scale,

@@ -9,7 +9,7 @@ import { isModified, markStyle, styleSettings, withKeptChoices } from '../settin
 import { state } from '../state'
 import type { SourceImage } from '../types'
 import { $ } from '../ui/dom'
-import { looksFlat, looksGrey, looksPhoto, tooBusy } from './analyse'
+import { looksFlat, looksPhoto, tooBusy } from './analyse'
 import { detectPixelArt } from './pixel-art'
 
 // make sure an SVG has its namespaces and is drawn large
@@ -58,9 +58,7 @@ export const readImage = (url: string) =>
 function guessStyle(image) {
   if (image.pix) return 'draw'
   if (looksFlat(image)) return 'flat'
-  if (!looksPhoto(image)) return 'draw'
-  // the palette has few greys: a black and white photo needs the contrast and detail of Portrait
-  return looksGrey(image) ? 'portrait' : 'photo'
+  return looksPhoto(image) ? 'photo' : 'draw'
 }
 
 // Starts converting `image`. `keepWidth` is used after a crop; `saved` are settings to restore.

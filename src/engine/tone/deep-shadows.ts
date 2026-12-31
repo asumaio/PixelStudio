@@ -99,7 +99,9 @@ export function enhanceDeepShadows(data: Pixels, width: number, height: number) 
       (Math.max(data[p], data[p + 1], data[p + 2]) - Math.min(data[p], data[p + 1], data[p + 2])) /
         45,
     )
-    const goal = l + amount * (base + colorBoost * colorfulness + relative * contrast - l)
+    // a black coat or night sky has no hue to reveal: it stays black around its lit folds
+    const floor = around + (base - around) * Math.min(1, colorfulness * 3)
+    const goal = l + amount * (floor + colorBoost * colorfulness + relative * contrast - l)
     // only ever opens: pushing darker turned thin structures and dark folds into black blobs
     // ...and by little, so that the darkest strokes stay dark and no bright halo grows around them
     const target = Math.max(l, Math.min(goal, l + maxLift))

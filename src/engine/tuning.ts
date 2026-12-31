@@ -80,6 +80,7 @@ export const TUNING = {
     edge: 0.0016, // a step this big between neighbours is a detail: it stays solid
     texture: 0.032, // pixels that vary more than this, but less than
     strongTexture: 0.07, // ...this, are grain and keep the pixel-by-pixel mix
+    greyTexture: 0.012, // greys are far apart: flat bands would erase even a faint grain
     minBand: 40, // smaller patches of one paint join a neighbour
   },
 
