@@ -13,7 +13,11 @@
 - The methods and presets are now one list of styles with previews.
 - wplace is the only built-in palette. Projects made with another game open with its colours as a custom palette.
 - New images start 256 pixels wide.
-- The painting time is in the Export window, and the vote is a link in the Help menu.
+- The painting time is in the Export window.
+
+### Removed
+
+- The community vote: the page at `/vote/`, its server API and the weekly workflow.
 
 ### Added
 

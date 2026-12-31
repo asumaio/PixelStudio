@@ -1,6 +1,4 @@
 studio.asuma.site {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:4180 {
-		header_up X-Forwarded-For {client_ip}
-	}
+	reverse_proxy 127.0.0.1:4180
 }

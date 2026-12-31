@@ -9,9 +9,7 @@ Environment=NODE_ENV=production PORT=4180
 ExecStart=/usr/bin/node /opt/pixelstudio/deploy/server.js
 Restart=on-failure
 RestartSec=3
-# nothing is writable except /var/lib/pixelstudio-votes, where the community votes are kept
-StateDirectory=pixelstudio-votes
-StateDirectoryMode=0750
+# the service only reads: nothing is writable
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

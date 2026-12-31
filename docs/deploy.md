@@ -10,5 +10,3 @@ sudo bash install.sh
 ```
 
 Follow updates with `journalctl -u pixelstudio-update`. A push never changes the update script or the systemd units installed on the server; run `install.sh` again for that.
-
-The community vote needs nothing else: see [Community vote](vote.md).

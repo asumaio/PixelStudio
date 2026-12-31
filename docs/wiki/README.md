@@ -22,5 +22,3 @@ How to use [Pixel Studio](https://studio.asuma.site). Start with **Getting start
 4. You **export** and paint it.
 
 Everything runs in your browser. Your images are never uploaded.
-
-The [community vote](https://studio.asuma.site/vote/) helps tune the styles ([how it works](../vote.md)).

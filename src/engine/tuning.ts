@@ -3,7 +3,6 @@
 // Fixed values of the conversion engine, found by trial and error on real images.
 // They are not user settings (those are in ../app/settings/).
 // After changing one, run `npm test` to see which results it affects.
-import tuned from '../tuned.json'
 
 export const TUNING = {
   // colour matching (color.js)
@@ -97,10 +96,4 @@ export const TUNING = {
     replacementLimit: 0.06,
     innerLineShare: 0.8,
   },
-}
-
-// engine constants the community vote chose over the ones above (see vote/evolve.js)
-for (const [key, value] of Object.entries(tuned.tuning)) {
-  const [section, name] = key.split('.')
-  ;(TUNING as any)[section][name] = value
 }
