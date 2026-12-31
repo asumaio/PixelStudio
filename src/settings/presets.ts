@@ -55,7 +55,6 @@ export const PRESETS: Preset[] = [
     name: 'Photo',
     icon: 'mountain',
     settings: withDefaults({
-      cleanRegions: 1,
       fineLines: 5,
       evenAreas: 2,
       smoothing: 2,
@@ -70,7 +69,6 @@ export const PRESETS: Preset[] = [
     name: 'Portrait',
     icon: 'face',
     settings: withDefaults({
-      cleanRegions: 1,
       fineLines: 7,
       evenAreas: 1,
       cleanStray: 3,
@@ -79,6 +77,21 @@ export const PRESETS: Preset[] = [
       contrast: 106,
       dither: 1,
       pattern: 'artist',
+    }),
+  },
+  {
+    id: 'clean',
+    name: 'Clean photo',
+    icon: 'mountain',
+    settings: withDefaults({
+      cleanRegions: 1,
+      fineLines: 5,
+      evenAreas: 2,
+      smoothing: 2,
+      cleanStray: 3,
+      detail: 3,
+      dither: 1,
+      pattern: 'mix',
     }),
   },
   {
