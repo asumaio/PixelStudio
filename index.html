@@ -27,6 +27,7 @@
           <button type="button" id="open" data-i="image">Open image</button>
           <button type="button" id="openP" data-i="folder">Open project</button>
           <button type="button" id="saveP" data-i="disk" disabled>Save project</button>
+          <button type="button" id="batch" data-i="folder">Convert many images…</button>
         </div>
       </details>
       <span class="sp"></span>
@@ -43,6 +44,7 @@
       <button type="button" id="export" class="go" data-i="download" disabled>Export</button>
       <input type="file" id="file" accept="image/*,.svg" hidden />
       <input type="file" id="pfile" accept=".json" hidden />
+      <input type="file" id="bfiles" accept="image/*,.svg" multiple hidden />
     </header>
 
     <div id="workspace">
@@ -200,7 +202,7 @@
           >
           <label
             >Pattern<select id="pattern">
-              <optgroup label="Transitions">
+              <optgroup label="Transitions" data-artist>
                 <option value="artist">Checker in shadows</option>
                 <option value="mix">True colour mix</option>
                 <option value="bands">Flat bands, dots only on transitions</option>
@@ -214,9 +216,15 @@
                 <option value="blue">Even grain (blue noise)</option>
                 <option value="checker">Checker</option>
                 <option value="lines">Lines</option>
+                <option value="cluster">Halftone dots</option>
                 <option value="noise">Random grain</option>
+                <option value="mixing">Multi-colour mix (Yliluoma)</option>
                 <option value="floyd">Floyd-Steinberg diffusion</option>
+                <option value="jarvis">Jarvis diffusion</option>
+                <option value="stucki">Stucki diffusion</option>
+                <option value="burkes">Burkes diffusion</option>
                 <option value="sierra">Sierra diffusion</option>
+                <option value="sierraTwo">Two-row Sierra diffusion</option>
                 <option value="sierraLite">Sierra Lite diffusion</option>
                 <option value="atkinson">Atkinson diffusion</option>
               </optgroup>
@@ -228,6 +236,9 @@
               <option value="smooth">Only smooth areas (clean edges)</option>
             </select></label
           >
+          <label class="field" id="serpentineRow"
+            >Alternate direction on each row<input type="checkbox" id="dserpentine"
+          /></label>
           <label
             ><span id="dcolorName">Dot colour</span><select id="dcolor">
               <option value="auto">Automatic</option>
@@ -309,6 +320,9 @@
       <div class="title"><h2 id="prefsTitle">Settings</h2><form method="dialog"><button type="submit" data-i="close" aria-label="Close"></button></form></div>
       <section>
         <h3>Appearance</h3>
+        <div class="field">Language
+          <div class="segments" data-pref="language"><button type="button" data-value="system">System</button><button type="button" data-value="en">English</button><button type="button" data-value="pt">Português</button></div>
+        </div>
         <div class="field">Theme
           <div class="segments" data-pref="theme"><button type="button" data-value="system">System</button><button type="button" data-value="light">Light</button><button type="button" data-value="dark">Dark</button></div>
         </div>

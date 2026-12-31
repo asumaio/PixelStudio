@@ -3,9 +3,10 @@
 import { toImage } from '../convert/job'
 import { currentPixels } from '../editor/view'
 import { state } from '../state'
+import { translate } from '../ui/language'
 
 export function saveBlob(blob: Blob, name: string) {
-  if (!blob) return alert('Image too large for that scale.')
+  if (!blob) return alert(translate('Image too large for that scale.'))
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
   link.download = name

@@ -10,6 +10,7 @@ import { isModified, markStyle, styleSettings, withKeptChoices } from '../settin
 import { state } from '../state'
 import type { SourceImage } from '../types'
 import { $ } from '../ui/dom'
+import { translate } from '../ui/language'
 import { startWidth } from '../ui/prefs'
 import { looksFlat, looksPhoto, tooBusy } from './analyse'
 import { detectPixelArt } from './pixel-art'
@@ -57,7 +58,7 @@ export const readImage = (url: string) =>
   })
 
 // was this image already converted? Then every pixel is one of the person's paints
-function usesOnlyPaints(source: CanvasImageSource & { width: number; height: number }) {
+export function usesOnlyPaints(source: CanvasImageSource & { width: number; height: number }) {
   if (source.width * source.height > 16e6) return false
   const canvas = document.createElement('canvas')
   canvas.width = source.width
@@ -73,7 +74,7 @@ function usesOnlyPaints(source: CanvasImageSource & { width: number; height: num
 }
 
 // the style "auto" uses for this image
-function guessStyle(image) {
+export function guessStyle(image) {
   if (image.pix) return 'draw'
   if (looksFlat(image)) return 'flat'
   return looksPhoto(image) ? 'photo' : 'draw'
@@ -112,41 +113,53 @@ export function setImage(image: any, keepWidth?: boolean, saved?: any) {
 }
 
 function showProblem(message: string) {
-  if (state.sourceImage) alert(message)
+  if (state.sourceImage) alert(translate(message))
   else $('dropmsg').textContent = String(message)
 }
+
+// reads a picked file into an image; SVG is redrawn large
+export async function decodeFile(file: File) {
+  const head = await file.slice(0, 2000).text()
+  const isSVG =
+    file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '') || /<svg[\s>]/i.test(head)
+  if (!isSVG && /<!doctype html|<html/i.test(head)) {
+    throw new Error('That is a web page, not the image. Download the original file.')
+  }
+  let image: SourceImage
+  if (isSVG) {
+    const svg = encodeURIComponent(prepareSVG(await file.text()))
+    image = await readImage(`data:image/svg+xml;charset=utf-8,${svg}`)
+  } else {
+    const url = URL.createObjectURL(file)
+    try {
+      image = await readImage(url)
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+  if (isSVG) image.referenceWidth = VECTOR_WIDTH
+  image.pix = isSVG ? null : detectPixelArt(image)
+  return { image, isSVG }
+}
+
+/** The widest a new image may start at. */
+export const ownWidthOf = (image: SourceImage, isSVG: boolean) =>
+  Math.min(
+    isSVG ? VECTOR_WIDTH : image.width,
+    Math.round(4000 * Math.min(1, image.width / image.height)),
+  )
 
 // opens a file chosen, dropped or pasted
 export async function loadFile(file: File) {
   if (!file) return
   try {
-    const head = await file.slice(0, 2000).text()
-    const isSVG =
-      file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '') || /<svg[\s>]/i.test(head)
-    if (!isSVG && /<!doctype html|<html/i.test(head)) {
-      throw new Error('That is a web page, not the image. Download the original file.')
-    }
-    let image: SourceImage
-    if (isSVG) {
-      const svg = encodeURIComponent(prepareSVG(await file.text()))
-      image = await readImage(`data:image/svg+xml;charset=utf-8,${svg}`)
-    } else {
-      const url = URL.createObjectURL(file)
-      try {
-        image = await readImage(url)
-      } finally {
-        URL.revokeObjectURL(url)
-      }
-    }
+    const { image, isSVG } = await decodeFile(file)
     state.originalImage = image
     // a new image starts untouched: only its colours change
     state.styleId = 'crisp'
     state.cropPast = []
     state.cropNext = []
-    const maxWidth = Math.round(4000 * Math.min(1, image.width / image.height))
-    if (isSVG) image.referenceWidth = VECTOR_WIDTH
-    image.pix = isSVG ? null : detectPixelArt(image)
-    const ownWidth = Math.min(isSVG ? VECTOR_WIDTH : image.width, maxWidth)
+    const ownWidth = ownWidthOf(image, isSVG)
     // an image that is already converted would lose its pixels in another size
     const width = usesOnlyPaints(image) ? ownWidth : startWidth(ownWidth)
     $('w').value = String(width)

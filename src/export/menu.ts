@@ -4,6 +4,7 @@ import { countColors } from '../editor/stats'
 import { currentPixels } from '../editor/view'
 import { state } from '../state'
 import { $ } from '../ui/dom'
+import { translate } from '../ui/language'
 import { artCanvas, saveBlob } from './download'
 import { drawColorKey, drawNumbers, drawRulers } from './guide'
 import { indexedPng } from './indexed-png'
@@ -39,10 +40,10 @@ export function initExportMenu() {
   $('xWplace').onclick = async () => {
     const origin = parsePlace($('wplacePlace').value)
     if (!origin) {
-      return alert('Paste a wplace link, or type: tile x, tile y, pixel x, pixel y.')
+      return alert(translate('Paste a wplace link, or type: tile x, tile y, pixel x, pixel y.'))
     }
     const png = await pngBlob(1)
-    if (!png) return alert('Image too large for a template.')
+    if (!png) return alert(translate('Image too large for a template.'))
     const template = wplaceTemplate(
       'Pixel Studio',
       await asDataUrl(png),
@@ -62,7 +63,8 @@ export function initExportMenu() {
         Math.sqrt(48e6 / (state.artWidth * state.artHeight)),
       ),
     )
-    if (cell < 6) return alert('Image too large for a guide. Crop it or reduce the size.')
+    if (cell < 6)
+      return alert(translate('Image too large for a guide. Crop it or reduce the size.'))
     const list = countColors()
     const numberOf = new Map(list.map(([color], i) => [color, i + 1]))
     const margin = 30

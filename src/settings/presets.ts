@@ -170,7 +170,7 @@ export const PRESETS: Preset[] = [
   },
 ]
 
-export const SLIDER_GROUPS = ['Colour', 'Detail', 'Background and border']
+export const SLIDER_GROUPS = ['Colour', 'Detail', 'Background and border', 'Tone curve']
 
 // settings the community vote chose over the ones above (see vote/evolve.js)
 for (const preset of PRESETS) Object.assign(preset.settings ?? {}, tuned.presets[preset.id])
@@ -183,6 +183,7 @@ export const SLIDERS: [string, string, number, number, number, string][] = [
   ['softColors', 'Soft skin', 0, 5, 0, 'Higher: fewer harsh oranges on skin.'],
   ['openShadows', 'Open shadows', 0, 20, 0, 'Shows shapes hidden in dark areas.'],
   ['grayscale', 'Black & white', 0, 100, 0, 'How much colour to remove.'],
+  ['hue', 'Hue', -180, 180, 0, 'Turns every colour around the colour wheel.'],
   ['evenAreas', 'Even out areas', 0, 10, 1, 'Higher: bigger flat areas, less noise.'],
   ['smoothing', 'Smooth textures', 0, 3, 1, 'Removes grain and fabric texture.'],
   ['cleanStray', 'Clean stray pixels', 0, 4, 1, 'Removes single pixels scattered around.'],
@@ -190,19 +191,35 @@ export const SLIDERS: [string, string, number, number, number, string][] = [
   ['fineLines', 'Fine lines', 0, 20, 1, 'Draws thin lines again.'],
   ['cleanStroke', 'Clean stroke', 0, 5, 1, 'Fixes broken or uneven outlines.'],
   ['outlines', 'Enhance outlines', 0, 5, 1, 'Darkens the edges between shapes.'],
+  ['sharpen', 'Sharpen', 0, 10, 1, 'Crisper edges, before the colours are chosen.'],
+  ['blur', 'Blur', 0, 6, 1, 'Softens noise, before the colours are chosen.'],
+  ['curveShadows', 'Shadows', -50, 50, 3, 'Lifts or deepens the dark tones.'],
+  ['curveMidtones', 'Midtones', -50, 50, 3, 'Lifts or deepens the middle tones.'],
+  ['curveHighlights', 'Highlights', -50, 50, 3, 'Lifts or deepens the light tones.'],
   ['border', 'Border', 0, 12, 2, 'Width of the border, in pixels.'],
 ]
 
-const COLOR_SLIDERS = ['saturation', 'contrast', 'brightness', 'grayscale', 'border']
+const TONE_SLIDERS = [
+  'saturation',
+  'contrast',
+  'brightness',
+  'grayscale',
+  'hue',
+  'curveShadows',
+  'curveMidtones',
+  'curveHighlights',
+  'border',
+]
+const COLOR_SLIDERS = [...TONE_SLIDERS, 'sharpen', 'blur']
 
 // the sliders each conversion path reads; the general filter path reads them all
 export const SLIDERS_BY_PATH: Record<ConversionPath, string[]> = {
   filter: SLIDERS.map(([key]) => key as string),
   zones: ['evenAreas', 'smoothing', 'cleanStray', 'detail', ...COLOR_SLIDERS],
-  pixelArt: COLOR_SLIDERS,
+  pixelArt: TONE_SLIDERS,
   flat: ['softColors', ...COLOR_SLIDERS],
   mosaic: COLOR_SLIDERS,
-  faithful: COLOR_SLIDERS,
+  faithful: ['cleanStray', ...COLOR_SLIDERS],
 }
 
 /** The styles as the panel groups them, by preset id. */

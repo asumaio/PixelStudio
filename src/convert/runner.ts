@@ -4,7 +4,7 @@ import { convertImage } from '../engine/convert'
 import type { ConvertRequest, ConvertResult } from '../engine/types'
 
 // Returns run(request, done, fail). Each runner keeps only its latest job: a new call cancels the previous one.
-function createRunner() {
+export function createRunner() {
   let worker: Worker | null = null
   let latestJob = 0
   let workerUnavailable = false

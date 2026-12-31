@@ -17,10 +17,13 @@ In **Adjust → Dots**, press **In gradients** or **Whole image**, then choose a
 | Soft (4×4), Very soft (8×8)    | smooth ordered gradients                                |
 | Retro (2×2)                    | strong, regular, old console look                       |
 | Checker, Lines, Random grain   | simple textures                                         |
-| Floyd-Steinberg, Sierra, Atkinson | closest from far away, very slow to paint by hand       |
+| Halftone dots                  | dots that grow, like printed paper                      |
+| Multi-colour mix (Yliluoma)    | mixes several of your colours to reach the ones you lack |
+| Floyd-Steinberg, Jarvis, Stucki, Burkes, Sierra, Atkinson | closest from far away, very slow to paint by hand |
 
 - **Blue noise** looks like fine, even grain; **Sierra Lite** is the lighter version of Sierra.
 - **Where** (Whole image only) can keep the dots to smooth areas, so that edges and textures stay clean.
+- **Alternate direction on each row** (diffusion patterns) avoids streaks that lean to one side.
 - **Strength** sets how many dots appear. It is hidden when you use an In gradients pattern on an image that is already pixel art.
 - **Dot colour** lets the dots use the colour you have selected. With the In gradients patterns it only applies to areas you painted with **Add dots**.
 

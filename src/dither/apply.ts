@@ -6,7 +6,8 @@ import type { Indices, Settings } from '../engine/types'
 import { updateControlVisibility } from '../settings/visibility'
 import { state } from '../state'
 import type { Conversion } from '../types'
-import { closestPaletteColor, plainOklab } from './color'
+import { closestPaletteColor, paintPicker, plainOklab } from './color'
+import { createMixer } from './mixing'
 import { ARTIST_PATTERNS, DIFFUSION_KERNELS, ditherThreshold, noise } from './patterns'
 import { smoothAreas } from './placement'
 import { secondColors } from './second-colors'
@@ -178,15 +179,25 @@ function applyClassicDithering(
   if (kernel && source) {
     const error = new Float32Array(result.length * 3)
     const strength = settings.ditherStrength / 100
-    for (let i = 0; i < result.length; i++) {
+    // "Reduce only" continues with the measure that chose its colours
+    const pickPaint = paintPicker(
+      paletteIds,
+      settings.mode === 'faithful' ? settings.reduceMatching : 'redmean',
+    )
+    for (let n = 0; n < result.length; n++) {
+      const row = (n / width) | 0
+      // every other row right to left, so that the error doesn't drift one way
+      const direction = settings.serpentine && row % 2 ? -1 : 1
+      const x = direction > 0 ? n % width : width - 1 - (n % width)
+      const i = row * width + x
       if (!active(i)) continue
-      const x = i % width
       const wanted = [0, 1, 2].map((c) =>
         Math.max(0, Math.min(255, source[i * 4 + c] + error[i * 3 + c])),
       )
-      const pick = closestPaletteColor(wanted, paletteIds)
+      const pick = pickPaint(wanted)
       result[i] = pick
-      for (const [dx, dy, share] of kernel) {
+      for (const [ahead, dy, share] of kernel) {
+        const dx = ahead * direction
         const j = i + dy * width + dx
         if (x + dx < 0 || x + dx >= width || j >= result.length || !active(j)) continue
         for (let c = 0; c < 3; c++) {
@@ -194,6 +205,16 @@ function applyClassicDithering(
             (wanted[c] - state.paletteRgb[pick][c]) * share * Math.min(1, strength)
         }
       }
+    }
+    return result
+  }
+
+  if (settings.pattern === 'mixing' && source) {
+    const paintAt = createMixer(state.paletteRgb, paletteIds, settings.ditherStrength)
+    for (let i = 0; i < result.length; i++) {
+      if (!active(i)) continue
+      const rgb = [source[i * 4], source[i * 4 + 1], source[i * 4 + 2]]
+      result[i] = paintAt(rgb, i % width, (i / width) | 0)
     }
     return result
   }

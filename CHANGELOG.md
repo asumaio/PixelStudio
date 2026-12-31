@@ -12,10 +12,16 @@
 - wplace is the only built-in palette. Projects made with another game open with its colours as a custom palette.
 - New images start 256 pixels wide.
 - The painting time is in the Export window, and the vote is a link in the Help menu.
+- **Reduce only** and **Dithered** choose closer colours (OKLab and CIEDE2000 instead of redmean) and clean up stray pixels. Images look different from before; **Closest colour by → Redmean** and **Clean stray pixels 0** give the old result.
 
 ### Added
 
 - Custom palettes with a name, saved in the browser and inside projects.
+- The interface in European Portuguese, chosen from the browser's language or in Settings.
+- **Convert many images** in the File menu: the style, palette and width in use, saved as one zip.
+- A tone curve over the histogram of the image, and Hue, Sharpen and Blur.
+- **Closest colour by**: eight ways of measuring which paint is closest.
+- Dot patterns: halftone, multi-colour mix (Yliluoma), Jarvis, Stucki, Burkes and two-row Sierra, and alternating direction for diffusion.
 - Settings: theme, highlight colour, control size, canvas background, starting width and position of the tools.
 
 ## 1.0.0 - 2026-12-30

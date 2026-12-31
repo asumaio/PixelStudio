@@ -3,8 +3,11 @@ import { fit } from '../editor/view'
 import { state } from '../state'
 import { store } from '../storage/local-store'
 import { $, all } from './dom'
+import { setLanguage } from './language'
 
 const DEFAULTS = {
+  /** 'system' follows the browser's language */
+  language: 'system',
   theme: 'system',
   accent: 'blue',
   density: 'compact',
@@ -22,6 +25,7 @@ export const prefs = { ...DEFAULTS, ...saved }
 const systemDark = matchMedia('(prefers-color-scheme: dark)')
 
 function applyPrefs() {
+  setLanguage(prefs.language)
   const root = document.documentElement
   const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && systemDark.matches)
   root.dataset.theme = dark ? 'dark' : 'light'

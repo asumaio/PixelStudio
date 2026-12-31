@@ -1,4 +1,5 @@
 /** Colour helpers for dithering. */
+import { createPicker } from '../engine/color/pick'
 import { redmeanDistance } from '../engine/color/redmean'
 import { state } from '../state'
 
@@ -15,6 +16,10 @@ export function closestPaletteColor(rgb: number[], candidates: number[], skip = 
   }
   return best
 }
+
+// `pick(rgb)` over the paints in `candidates`, by the measure "Reduce only" was asked to use
+export const paintPicker = (candidates: number[], method: string) =>
+  createPicker(state.paletteRgb, method, candidates)
 
 // OKLab without the lightness correction the engine applies
 export function plainOklab(rgb: number[]) {

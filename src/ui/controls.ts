@@ -1,6 +1,7 @@
 /** Wires buttons, drag and drop, paste and the keyboard. */
 
 import { refresh, schedule } from '../convert/convert'
+import { updateThumbnails } from '../convert/thumbnails'
 import { redither } from '../dither/apply'
 import { ARTIST_PATTERNS, DIFFUSION_KERNELS } from '../dither/patterns'
 import { imageSettings } from '../editor/area'
@@ -11,13 +12,14 @@ import { setSelection } from '../editor/selection'
 import { showStats } from '../editor/stats'
 import { renderToolOptions, setColor, setTool, useDotsBrush } from '../editor/toolbar'
 import { draw, fit, paint, resized, zoomAt } from '../editor/view'
+import { convertMany } from '../export/batch'
 import { findLonePixels, showCheckup } from '../export/check'
 import { openProject } from '../export/project'
 import { loadFile } from '../io/open'
 import { GAMES } from '../palette/games'
 import { setGame } from '../palette/palette'
 import { setOwnedColors, toggleOwned } from '../palette/panel'
-import { syncControls } from '../settings/controls'
+import { customized, syncControls } from '../settings/controls'
 import { applyFinish } from '../settings/finish'
 import { renderStyleCards } from '../settings/style-cards'
 import { state } from '../state'
@@ -102,6 +104,10 @@ export function initControls() {
     state.settings.ditherPlacement = $('dplace').value
     applyFinish()
   }
+  $('dserpentine').onchange = () => {
+    state.settings.serpentine = +$<HTMLInputElement>('dserpentine').checked
+    applyFinish()
+  }
   $('dcolor').oninput = () => {
     state.settings.ditherColor = $('dcolor').value
     applyFinish()
@@ -137,6 +143,11 @@ export function initControls() {
     state.settings.colorMatching = imageSettings().colorMatching = algorithm
     refresh()
   }
+  $('reduceMatching').onchange = (e) => {
+    state.settings.reduceMatching = (e.target as HTMLInputElement).value
+    customized()
+    updateThumbnails()
+  }
   $('undo').onclick = () => history(true)
   $('redo').onclick = () => history(false)
   $('fit').onclick = fit
@@ -158,6 +169,13 @@ export function initControls() {
   $('file').onchange = (e) => {
     loadFile((e.target as HTMLInputElement).files[0])
     ;(e.target as HTMLInputElement).value = ''
+  }
+  $('batch').onclick = () => $('bfiles').click()
+  $('bfiles').onchange = async (e) => {
+    const input = e.target as HTMLInputElement
+    const files = [...input.files]
+    input.value = ''
+    await convertMany(files)
   }
   $('openP').onclick = () => $('pfile').click()
   $('pfile').onchange = (e) => {

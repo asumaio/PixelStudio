@@ -5,6 +5,7 @@ import { ARTIST_PATTERNS, DIFFUSION_KERNELS } from '../dither/patterns'
 import { state } from '../state'
 import { $, all } from '../ui/dom'
 import { hasFlatBackground } from './background-check'
+import { drawCurve } from './curve'
 import { SLIDERS_BY_PATH } from './presets'
 
 export const currentPath = () =>
@@ -61,6 +62,7 @@ export function updateControlVisibility() {
   }
   // these two paths choose colours by their own rule
   show($('algo'), path !== 'mosaic' && path !== 'faithful')
+  show($('reduceMatching'), path === 'faithful')
   // artist patterns are drawn during the conversion, and true-size pixel art has none to adjust
   const pattern = state.settings.pattern
   const artist = !!ARTIST_PATTERNS[pattern]
@@ -69,9 +71,14 @@ export function updateControlVisibility() {
   show($('dplace'), !artist)
   // the chosen dot colour: artist patterns use it in the areas painted with the brush, ordered
   // patterns everywhere, diffusion never
-  show($('dcolor'), artist ? !!state.ditherMask?.includes(1) : !DIFFUSION_KERNELS[pattern])
+  show(
+    $('dcolor'),
+    artist ? !!state.ditherMask?.includes(1) : !DIFFUSION_KERNELS[pattern] && pattern !== 'mixing',
+  )
+  show($('dserpentine'), !!DIFFUSION_KERNELS[pattern])
   $('dcolorName').textContent = artist ? 'Dot colour in painted areas' : 'Dot colour'
   // a group with nothing to adjust goes away with its title
+  drawCurve()
   for (const group of all('#fine section')) {
     group.hidden = !group.querySelector('label:not([hidden])')
   }

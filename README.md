@@ -73,7 +73,7 @@ Diffusion dithering can look closer to the original from a distance, but it plac
 
 The [wiki](docs/wiki/README.md) explains every style, slider and tool in detail.
 
-**Size** and **Style** are on the left, **Adjust** and **Colours used** on the right, the **Palette** at the bottom and the tools at the far left. Panels can be dragged to another side, resized, collapsed and hidden, and the layout is remembered. **Settings** changes the theme, highlight colour, control size, canvas background and starting width.
+**Size** and **Style** are on the left, **Adjust** and **Colours used** on the right, the **Palette** at the bottom and the tools at the far left. Panels can be dragged to another side, resized, collapsed and hidden, and the layout is remembered. **Settings** changes the theme, highlight colour, control size, canvas background, starting width and language (English or European Portuguese).
 
 ### Size
 
@@ -98,9 +98,10 @@ When you change a value the style reads **edited** and **Reset** takes the chang
 
 Groups that show only the controls that change something with the current style:
 
-- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft skin_, _Open shadows_, _Black & white_.
+- **Colour:** _Brightness_, _Saturation_, _Contrast_, _Soft skin_, _Open shadows_, _Black & white_, _Hue_, and how the closest colour is measured.
 - **Dots:** **None**, **In gradients** (only where one colour turns into another) or **Whole image**, with the pattern, strength and dot colour. **Dots in some areas only** has a brush to add or remove them where you paint.
-- **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_.
+- **Detail:** _Even out areas_, _Smooth textures_, _Clean stray pixels_, _Keep details_, _Fine lines_, _Clean stroke_, _Enhance outlines_, _Sharpen_, _Blur_.
+- **Tone curve:** lift or deepen shadows, midtones and highlights over the histogram of the image.
 - **Background and border:** remove the background, make it a single colour, or add a sticker border.
 
 For dark images raise _Brightness_ or _Open shadows_. For noisy photos raise _Smooth textures_ and _Clean stray pixels_.
@@ -144,6 +145,8 @@ Click a colour to paint with it. Double or right click it to leave it out of the
 - **Painting guide:** the grid with the number of each colour and a key.
 - **Colour list** (CSV).
 - **Clean up lone pixels** before exporting, and an estimate of the painting time, alone or as a team.
+
+**File → Convert many images** converts several files with the style, palette and width in use and saves them as one zip.
 
 **File → Save project** keeps the work to continue later; it is also autosaved.
 

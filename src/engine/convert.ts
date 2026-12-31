@@ -39,7 +39,11 @@ export async function convertImage({
   options: EngineOptions
 }): Promise<ConvertResult> {
   if (options.mode === 'faithful') {
-    return convertFaithful(pixels, width, height, palette)
+    return convertFaithful(pixels, width, height, palette, {
+      matching: options.reduceMatching,
+      // pixel art converted at its true size keeps every square
+      cleanup: options.isPixelArt ? 0 : options.cleanStray,
+    })
   }
   if (options.mode === 'mosaic') {
     return paintMosaic(pixels, width, height, scale, palette, options.shadeStrength || 1)

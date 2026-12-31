@@ -13,6 +13,8 @@ export function syncDitherControls() {
   $('dcolor').value = String(state.settings.ditherColor)
   $('dplace').value = String(state.settings.ditherPlacement)
   $('algo').value = String(state.settings.colorMatching)
+  $('reduceMatching').value = state.settings.reduceMatching
+  $<HTMLInputElement>('dserpentine').checked = !!state.settings.serpentine
   $('fSolid').classList.toggle('on', !state.settings.dither)
   // dots only in gradients: the artist patterns, or a pattern kept to the smooth areas
   const gradients = artist || state.settings.ditherPlacement === 'smooth'
@@ -23,7 +25,7 @@ export function syncDitherControls() {
   showSliderValue('dstr')
   // each shading lists only its own patterns
   for (const group of all<HTMLOptGroupElement>('#pattern optgroup')) {
-    group.hidden = group.disabled = (group.label === 'Transitions') !== artist
+    group.hidden = group.disabled = group.hasAttribute('data-artist') !== artist
   }
   $('dotOptions').hidden = !state.settings.dither
   // reducing only has no dots; the dithered conversion is never without them

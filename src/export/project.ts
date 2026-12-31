@@ -11,6 +11,7 @@ import { readSettings } from '../settings/settings'
 import { markStyle } from '../settings/style-cards'
 import { state } from '../state'
 import { $ } from '../ui/dom'
+import { translate } from '../ui/language'
 
 export function projectData() {
   const canvas = document.createElement('canvas')
@@ -94,6 +95,6 @@ export async function openProject(file: File) {
     setImage(image)
     markStyle()
   } catch {
-    alert('Not a valid Pixel Studio project.')
+    alert(translate('Not a valid Pixel Studio project.'))
   }
 }

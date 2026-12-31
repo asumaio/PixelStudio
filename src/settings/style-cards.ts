@@ -25,13 +25,14 @@ const styleName = (id: string) =>
   PRESETS.find((p) => p.id === id)?.name || state.myStyles.find((m) => m.id === id)?.name || ''
 
 // what the Dots group changes
-export const DOT_SETTINGS = ['dither', 'pattern', 'ditherStrength', 'ditherPlacement']
+export const DOT_SETTINGS = ['dither', 'pattern', 'ditherStrength', 'ditherPlacement', 'serpentine']
 
 // a style's settings, keeping what belongs to the person and not to the style
 export function withKeptChoices(style) {
   const result = withDefaults(style)
   result.colorMatching = state.settings.colorMatching
   result.ditherColor = state.settings.ditherColor
+  result.reduceMatching = state.settings.reduceMatching
   return result
 }
 
