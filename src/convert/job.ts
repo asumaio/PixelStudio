@@ -68,7 +68,8 @@ export function createJob(
     (!pixelArt && settings.blur)
   if (recoloured || (!pixelArt && !isFlat)) {
     context.filter = `grayscale(${settings.grayscale}%) saturate(${settings.saturation}%) contrast(${settings.contrast}%) brightness(${settings.brightness}%) hue-rotate(${settings.hue}deg)`
-    if (!pixelArt && settings.blur) context.filter += ` blur(${((settings.blur + 1) * scale) / 2}px)`
+    if (!pixelArt && settings.blur)
+      context.filter += ` blur(${((settings.blur + 1) * scale) / 2}px)`
   }
   context.drawImage(pixelArt ? pixelArt.c : image, 0, 0, canvas.width, canvas.height)
 
