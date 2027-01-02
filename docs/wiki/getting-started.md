@@ -12,6 +12,8 @@ Pixel art that was enlarged is usually recognised, and converted at its true siz
 
 A new image starts on the **Reduce only** style: only its size and colours change. Pick another [style](styles-and-finishes.md) to redraw it.
 
+**File → Convert many images** converts several files with the style, palette and width in use and saves them as one zip.
+
 ## Choose the size and the palette
 
 - **Size** is the width in pixels; the height follows the image. New images start 256 pixels wide (change this in **Settings**). **128**, **256**, **500** and **Original** are shortcuts.
@@ -41,6 +43,7 @@ Drag a panel by its title to another side, or use its **⋯** menu. Drag the lin
 | Zoom with the mouse wheel | on or off. `Ctrl` + wheel always zooms        |
 | Starting width            | 128, 256, 500 or the width of the image       |
 | Tools                     | on the left or the right, with or without names |
+| Language                  | follow the browser, English or European Portuguese |
 
 ## Look around
 
@@ -58,3 +61,14 @@ Drag a panel by its title to another side, or use its **⋯** menu. Drag the lin
 - The panels share the bottom of the screen, one tab each: **Size**, **Style**, **Adjust**, **Draw** (the tools) and **Palette**. Tap the open tab again to fold it, or drag its handle.
 - Undo, redo and the view buttons float over the canvas.
 - **Pinch** to zoom and move with two fingers. Two fingers never paint.
+
+## Shortcuts
+
+| Key                 | Action          | Key             | Action                   |
+| ------------------- | --------------- | --------------- | ------------------------ |
+| `H`                 | move            | `V` / `Q`       | rectangle / lasso select |
+| `B` / `E`           | pencil / eraser | `L` `R` `C`     | line, rectangle, ellipse |
+| `G` / `W`           | fill / wand     | `T` / `D` / `K` | text / dots / crop       |
+| `I`                 | eyedropper      | `O` (hold)      | show the original        |
+| `0`                 | fit to screen   | `F`             | maximise the canvas      |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo     | `[` `]`         | brush size               |

@@ -24,10 +24,10 @@ function engineVersion() {
   }
   for (const part of [
     'engine',
-    'dither',
-    'convert',
-    'settings/presets.ts',
-    'settings/tuned.json',
+    'app/dither',
+    'app/convert',
+    'app/settings/presets.ts',
+    'tuned.json',
   ]) {
     add(path.join(ROOT, 'src', part))
   }

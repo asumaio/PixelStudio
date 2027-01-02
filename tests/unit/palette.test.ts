@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { GAMES } from '../../src/app/palette/games'
 import { labDistance, rgbToLab } from '../../src/engine/color/space'
-import { GAMES } from '../../src/palette/games'
 
 describe('game palettes', () => {
   it.each(Object.entries(GAMES))('%s has valid, distinct colours', (_id, game) => {

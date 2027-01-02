@@ -19,13 +19,19 @@ export const lumaAt = (data: Pixels, p: number) =>
 export function floodRegion(seed: number, visited, width: number, count: number, joins) {
   const region = [seed]
   visited[seed] = 1
-  for (let next = 0; next < region.length; next++) {
-    for (const j of neighbors4(region[next], width, count)) {
-      if (j >= 0 && !visited[j] && joins(j)) {
-        visited[j] = 1
-        region.push(j)
-      }
+  const add = (j: number) => {
+    if (!visited[j] && joins(j)) {
+      visited[j] = 1
+      region.push(j)
     }
+  }
+  // the same order as neighbors4: right, left, down, up
+  for (let next = 0; next < region.length; next++) {
+    const i = region[next]
+    if ((i + 1) % width) add(i + 1)
+    if (i % width) add(i - 1)
+    if (i + width < count) add(i + width)
+    if (i >= width) add(i - width)
   }
   return region
 }
@@ -34,11 +40,16 @@ export function floodRegion(seed: number, visited, width: number, count: number,
 export function borderingValues(region, values, width: number, count: number) {
   const own = values[region[0]]
   const touching = new Map()
+  const look = (j: number) => {
+    const value = values[j]
+    if (value < 0 || value === own) return
+    touching.set(value, (touching.get(value) || 0) + 1)
+  }
   for (const i of region) {
-    for (const j of neighbors4(i, width, count)) {
-      if (j < 0 || values[j] < 0 || values[j] === own) continue
-      touching.set(values[j], (touching.get(values[j]) || 0) + 1)
-    }
+    if ((i + 1) % width) look(i + 1)
+    if (i % width) look(i - 1)
+    if (i + width < count) look(i + width)
+    if (i >= width) look(i - width)
   }
   return touching
 }

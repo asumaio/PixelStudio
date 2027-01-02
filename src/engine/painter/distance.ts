@@ -12,9 +12,3 @@ export const pixelGap = (labs: ArrayLike<number>, i: number, j: number) =>
   (labs[i * 3] - labs[j * 3]) ** 2 +
   (labs[i * 3 + 1] - labs[j * 3 + 1]) ** 2 +
   (labs[i * 3 + 2] - labs[j * 3 + 2]) ** 2
-
-export const labAt = (labs: ArrayLike<number>, i: number) => [
-  labs[i * 3],
-  labs[i * 3 + 1],
-  labs[i * 3 + 2],
-]

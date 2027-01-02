@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Conversions are about 1.3 to 3 times faster and give the same pixels as before: the heavy loops now run in WebAssembly, style previews are drawn side by side after the image, and going back to a recent style is immediate.
+- The source code is split into the engine (`src/engine/`) and the app (`src/app/`).
 - New interface: Size and Style on the left, Adjust on the right, Palette below, and the canvas controls over the canvas.
 - Panels can be moved, resized, collapsed and hidden. The layout is remembered.
 - New logo: layers, the original behind and the pixels in front.

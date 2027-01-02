@@ -38,7 +38,6 @@ In **Reduce only**, **Clean stray pixels** moves a lone pixel to a neighbour's c
 | Open shadows        | reveals shapes in dark areas without washing out the rest |
 | Black & white       | how much colour to remove                                |
 | Hue                 | turns every colour around the colour wheel               |
-
 | Only black and white | uses just the darkest and lightest colours           |
 | Colour matching     | see [Colours](colours.md)                                |
 

@@ -9,20 +9,35 @@ import { closestMix, listMixes, type Mix } from './mixes'
 // removes single pixel noise between groups of similar colour; strong details such as letters stay
 function removeSpecks(labels: Int16Array, centres: Lab[], width: number, height: number) {
   const result = labels.slice()
+  // the labels around one pixel and how often each appears, in the order they are first seen
+  const seen = new Int16Array(9)
+  const votes = new Uint8Array(9)
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const i = y * width + x
-      if (labels[i] < 0) continue
-      const votes = new Map<number, number>()
+      const own = labels[i]
+      if (own < 0) continue
+      let found = 0
+      let mine = 0
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           const label = labels[i + dy * width + dx]
-          if (label >= 0) votes.set(label, (votes.get(label) ?? 0) + 1)
+          if (label < 0) continue
+          if (label === own) mine++
+          let slot = 0
+          while (slot < found && seen[slot] !== label) slot++
+          if (slot === found) {
+            seen[found] = label
+            votes[found++] = 1
+          } else {
+            votes[slot]++
+          }
         }
       }
-      if (votes.get(labels[i])! > 3) continue
-      const [common] = [...votes].sort((a, b) => b[1] - a[1])[0]
-      if (gap(centres[common], centres[labels[i]]) < 0.01) result[i] = common
+      if (mine > 3) continue
+      let most = 0
+      for (let slot = 1; slot < found; slot++) if (votes[slot] > votes[most]) most = slot
+      if (gap(centres[seen[most]], centres[own]) < 0.01) result[i] = seen[most]
     }
   }
   return result
@@ -40,18 +55,17 @@ function softSteps(
 ) {
   const band = new Map<number, Mix>()
   const steps = new Map<number, Mix>()
-  const around = [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-  ]
+  // the pixels next to each one, then the ones two away
+  const stepX = [1, 0, -1, 0, 2, 0, -2, 0]
+  const stepY = [0, 1, 0, -1, 0, 2, 0, -2]
   for (let i = 0; i < labels.length; i++) {
     const own = labels[i]
     if (own < 0 || ink[i]) continue
     const x = i % width
     const y = (i / width) | 0
-    for (const [dx, dy] of [...around, ...around.map(([ax, ay]) => [2 * ax, 2 * ay])]) {
+    for (let n = 0; n < 8; n++) {
+      const dx = stepX[n]
+      const dy = stepY[n]
       const nx = x + dx
       const ny = y + dy
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
@@ -89,10 +103,18 @@ export async function paintMosaic(
 
   const opaque: number[] = []
   const colours: Lab[] = []
+  // pixels of the same colour share one lab value
+  const labByColour = new Map<number, Lab>()
   for (let i = 0; i < count; i++) {
     if (source[i * 4 + 3] < 128) continue
     opaque.push(i)
-    colours.push(labOfRgb([fill[i * 4], fill[i * 4 + 1], fill[i * 4 + 2]]))
+    const key = (fill[i * 4] << 16) | (fill[i * 4 + 1] << 8) | fill[i * 4 + 2]
+    let lab = labByColour.get(key)
+    if (!lab) {
+      lab = labOfRgb([fill[i * 4], fill[i * 4 + 1], fill[i * 4 + 2]])
+      labByColour.set(key, lab)
+    }
+    colours.push(lab)
   }
 
   const indices = new Int16Array(count).fill(-1)

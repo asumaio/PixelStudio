@@ -37,15 +37,8 @@ The palette has few colours. Checkerboard places two of them in alternating pixe
 
 ## Dots
 
-The **Dots** group in **Adjust** decides whether dots are added on top.
-
-| Dots         | Result                                                             |
-| ------------ | ------------------------------------------------------------------ |
-| None         | no dots. Fastest to paint. It also clears dot areas you painted    |
-| In gradients | dots in regular patterns, only where one colour turns into another |
-| Whole image  | dots wherever a mix of two colours gets closer to the original     |
-
-**Reduce only** has no dots group, and **Dithered** always has dots. More in [Dots](dots.md).
+The **Dots** group in **Adjust** decides whether dots are added on top: **None**, **In gradients** or
+**Whole image**. **Reduce only** has no dots group, and **Dithered** always has dots. See [Dots](dots.md).
 
 ## Your own styles
 

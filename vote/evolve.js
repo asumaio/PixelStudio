@@ -1,7 +1,7 @@
 // The weekly step:  node vote/evolve.js [site]
 //
 // 1. Groups with enough new votes get a new generation of variants (vote/pool.json).
-// 2. Settings people clearly prefer are written to src/settings/tuned.json, with a description in
+// 2. Settings people clearly prefer are written to src/tuned.json, with a description in
 //    vote-proposal.md. The workflow turns that into a pull request; nothing changes without it.
 import fs from 'node:fs'
 import {
@@ -25,7 +25,7 @@ if (!response.ok) throw new Error(`${site} answered ${response.status}`)
 const results = await response.json()
 
 const pool = readJson('pool.json')
-const tuned = readJson('../src/settings/tuned.json')
+const tuned = readJson('../src/tuned.json')
 const proposal = []
 
 // where the pictures of the main branch can be linked from
@@ -74,7 +74,7 @@ for (const [name, group] of Object.entries(GROUPS)) {
 
 writeJson('pool.json', pool)
 if (proposal.length) {
-  writeJson('../src/settings/tuned.json', tuned)
+  writeJson('../src/tuned.json', tuned)
   const intro =
     'People clearly prefer these settings. Compare them on the vote page before merging.'
   fs.writeFileSync(path('../vote-proposal.md'), `${intro}\n\n${proposal.join('\n')}`)

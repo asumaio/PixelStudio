@@ -3,27 +3,16 @@
 import { lumaAt } from '../grid'
 import { TUNING } from '../tuning'
 import type { Pixels } from '../types'
+import { withKernels } from '../wasm/kernels'
 
 // box blur of a single-channel image, one horizontal and one vertical pass
-function boxBlur(values, width: number, height: number, radius: number) {
-  let current = values
-  for (const [step, length, lineStep, lines] of [
-    [1, width, width, height],
-    [width, height, 1, width],
-  ]) {
-    const blurred = new Float32Array(width * height)
-    for (let line = 0; line < lines; line++) {
-      const at = (q: number) => line * lineStep + Math.max(0, Math.min(length - 1, q)) * step
-      let sum = 0
-      for (let q = -radius; q <= radius; q++) sum += current[at(q)]
-      for (let q = 0; q < length; q++) {
-        blurred[at(q)] = sum / (2 * radius + 1)
-        sum += current[at(q + radius + 1)] - current[at(q - radius)]
-      }
-    }
-    current = blurred
-  }
-  return current
+function boxBlur(values: Float32Array, width: number, height: number, radius: number) {
+  const result = new Float32Array(width * height)
+  return withKernels(({ kernels, put, room, get }) => {
+    const to = room(result)
+    kernels.box_blur(put(values), to, width, height, radius)
+    return get(to, result)
+  })
 }
 
 // Near-black areas with drawing in them: pushes light and dark apart around each pixel,

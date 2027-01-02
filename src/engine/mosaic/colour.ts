@@ -3,7 +3,15 @@
 import { srgbToLinear } from '../color/space'
 import type { Lab, Rgb } from '../types'
 
-export const linearRgb = (rgb: ArrayLike<number>) => [0, 1, 2].map((c) => srgbToLinear(rgb[c]))
+// the colour values of an image are whole bytes: their linear values are worked out once
+const LINEAR = Float64Array.from({ length: 256 }, (_, v) => srgbToLinear(v))
+const linear = (v: number) => (v === (v & 255) ? LINEAR[v] : srgbToLinear(v))
+
+export const linearRgb = (rgb: ArrayLike<number>) => [
+  linear(rgb[0]),
+  linear(rgb[1]),
+  linear(rgb[2]),
+]
 
 // plain OKLab, from linear RGB: two dotted colours mix as light, so they are averaged in linear RGB
 export function labOfLinear([r, g, b]: number[]): Lab {

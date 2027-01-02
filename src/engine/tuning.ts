@@ -1,9 +1,9 @@
 /** Fixed values of the algorithms, found by trial and error on real images. */
 
 // Fixed values of the conversion engine, found by trial and error on real images.
-// They are not user settings (those are in ../settings/data/styles.js).
-// After changing one, run `npm run test:output` to see which results it affects.
-import tuned from '../settings/tuned.json'
+// They are not user settings (those are in ../app/settings/).
+// After changing one, run `npm test` to see which results it affects.
+import tuned from '../tuned.json'
 
 export const TUNING = {
   // colour matching (color.js)

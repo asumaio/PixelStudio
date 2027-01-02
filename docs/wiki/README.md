@@ -1,18 +1,18 @@
 # Pixel Studio wiki
 
-How to get the most out of [Pixel Studio](https://studio.asuma.site).
+How to use [Pixel Studio](https://studio.asuma.site). Start with **Getting started**; the rest is for when you need it.
 
-| Page                                           | Read it to                                            |
-| ---------------------------------------------- | ----------------------------------------------------- |
-| [Getting started](getting-started.md)          | open an image, pick a size, find your way  |
-| [Styles](styles-and-finishes.md)               | choose how the image is converted and where dots go   |
-| [Adjust](adjust.md)                            | understand every slider and checkbox                  |
-| [Dots](dots.md)                                | control dithering and paint dots by hand              |
-| [Editing](editing.md)                          | select areas, draw, add text, crop, undo              |
-| [Colours](colours.md)                          | work with the wplace palette and your own             |
-| [Export](export-and-plan.md)                   | save the art, print a painting guide, estimate time   |
-| [Tips and problems](tips-and-problems.md)      | follow recipes and fix results you do not like        |
-| [Community vote](vote.md)                      | see how people's picks tune the converter             |
+| Page                                      | What is in it                                  |
+| ----------------------------------------- | ---------------------------------------------- |
+| [Getting started](getting-started.md)     | open an image, the screen, phone, shortcuts    |
+| [Styles](styles-and-finishes.md)          | how the image is converted                     |
+| [Adjust](adjust.md)                       | every slider and checkbox                      |
+| [Dots](dots.md)                           | dithering, by setting or by hand               |
+| [Editing](editing.md)                     | select areas, draw, add text, crop, undo       |
+| [Colours](colours.md)                     | the wplace palette and your own                |
+| [Export](export-and-plan.md)              | files, painting guide, painting time           |
+| [Tips and problems](tips-and-problems.md) | recipes, fixes and known limits                |
+| [Examples](examples.md)                   | Pixel Studio next to other ways of converting  |
 
 ## The idea in one minute
 
@@ -22,3 +22,5 @@ How to get the most out of [Pixel Studio](https://studio.asuma.site).
 4. You **export** and paint it.
 
 Everything runs in your browser. Your images are never uploaded.
+
+The [community vote](https://studio.asuma.site/vote/) helps tune the styles ([how it works](../vote.md)).

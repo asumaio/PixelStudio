@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toneCurve } from '../../src/convert/adjust'
+import { toneCurve } from '../../src/app/convert/adjust'
 import { deltaE2000 } from '../../src/engine/color/cie'
 import { createPicker, MATCH_METHODS } from '../../src/engine/color/pick'
 import { cleanStray } from '../../src/engine/faithful/cleanup'
