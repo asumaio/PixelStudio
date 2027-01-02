@@ -6,8 +6,6 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    // the app and the community vote page
-    rollupOptions: { input: ['index.html', 'vote/index.html'] },
   },
   worker: { format: 'es' },
   test: { include: ['tests/unit/**/*.test.ts'] },

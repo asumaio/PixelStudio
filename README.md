@@ -37,7 +37,7 @@ npm run dev
 
 ## More
 
-[Development](docs/development.md) · [Deploy](docs/deploy.md) · [Community vote](docs/vote.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Development](docs/development.md) · [Deploy](docs/deploy.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 The code is under the [MIT licence](LICENSE). Fonts, icons and pictures keep their own licences: see [Credits](docs/credits.md).
 

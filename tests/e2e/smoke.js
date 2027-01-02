@@ -493,12 +493,6 @@ const temporary = (f) => path.join(os.tmpdir(), `ps-test-${f}`)
   await page.keyboard.press('Control+d')
   ok('selections add up')
 
-  // the vote is a link in the help menu: nothing pops up over the artwork
-  await page.click('#helpMenu > summary')
-  assert.strictEqual(await page.getAttribute('#voteLink', 'href'), 'vote/')
-  assert(await page.locator('#voteLink').isVisible())
-  ok('vote link')
-
   assert.deepStrictEqual(errors, [])
   await browser.close()
   server.close()
