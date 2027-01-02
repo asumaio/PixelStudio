@@ -3,7 +3,9 @@
 import { saveBlob } from '../export/download'
 import { state } from '../state'
 import { $, all } from '../ui/dom'
+import { translate } from '../ui/language'
 import { customized, syncControls } from './controls'
+import { CURVE, initCurve } from './curve'
 import { applyFinish } from './finish'
 import { SLIDER_GROUPS, SLIDERS } from './presets'
 import { readSettings } from './settings'
@@ -24,6 +26,8 @@ const checkbox = (key: string, text: string) =>
 
 const ALGORITHM = `<label class="field">Colour matching<select id="algo"><option value="balanced">Balanced</option><option value="light">By light</option><option value="hue">By hue (vivid)</option><option value="plain">Plain OKLab</option></select></label>`
 
+const MATCHING = `<label class="field" data-name="Closest colour by">Closest colour by<select id="reduceMatching" title="How Reduce only decides which of your colours is closest."><option value="accurate">Most accurate</option><option value="oklab">OKLab</option><option value="ciede2000">CIEDE2000</option><option value="cie94">CIE94</option><option value="cielab">CIELAB</option><option value="redmean">Redmean (fast)</option><option value="weighted">Weighted RGB</option><option value="rgb">Plain RGB</option></select></label>`
+
 // back to the values of the style in use
 function resetSettings(keys: string[]) {
   const original = originalSettings()
@@ -43,19 +47,21 @@ export function initSettingsPanel() {
       checkbox('flatBackground', 'Single-colour background'),
   ]
   const after = [
-    checkbox('blackWhite', 'Only black and white') + ALGORITHM,
+    checkbox('blackWhite', 'Only black and white') + ALGORITHM + MATCHING,
     '',
     `<label class="field" data-name="Border colour">Border colour<select id="bcolor"><option value="white">White</option><option value="black">Black</option></select></label>`,
+    CURVE,
   ]
   $('fine').innerHTML = SLIDER_GROUPS.map(
     (title, group) =>
       // colour is what gets adjusted most: open from the start
-      `<details class="fold group"${group === 0 ? ' open' : ''}><summary>${title}<mark></mark><button type="button" class="reset" hidden>Reset</button></summary>${before[group]}${SLIDERS.filter(
+      `<details class="fold group"${group === 0 ? ' open' : ''}><summary>${title}<mark></mark><button type="button" class="reset" hidden>Reset</button></summary>${before[group] ?? ''}${group === 3 ? after[group] : ''}${SLIDERS.filter(
         (s) => s[4] === group,
       )
         .map(slider)
-        .join('')}${after[group]}</details>`,
+        .join('')}${group === 3 ? '' : after[group]}</details>`,
   ).join('')
+  initCurve()
   // the dots come after the colours
   $('fine').firstElementChild.after($('dotsSection'))
   for (const group of all('#fine .group')) {
@@ -104,7 +110,10 @@ export function initSettingsPanel() {
   state.myStyles = state.myStyles.map((m) => ({ ...m, s: readSettings(m.s) }))
   // the saved preset becomes the one in use
   $('saveStyle').onclick = $('savePreset').onclick = () => {
-    const name = prompt('Style name:', `My style ${state.myStyles.length + 1}`)
+    const name = prompt(
+      translate('Style name:'),
+      translate(`My style ${state.myStyles.length + 1}`),
+    )
     if (!name) return
     state.styleId = addStyles([{ name, s: state.settings }])
     markStyle()
@@ -119,7 +128,7 @@ export function initSettingsPanel() {
     try {
       addStyles(JSON.parse(await (e.target as HTMLInputElement).files[0].text()))
     } catch {
-      alert('Invalid styles file.')
+      alert(translate('Invalid styles file.'))
     }
     ;(e.target as HTMLInputElement).value = ''
   }

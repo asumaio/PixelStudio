@@ -11,6 +11,7 @@ It runs entirely in your browser: your images are never uploaded.</p>
 
 - **Converts** with solid colours, clean outlines and dots only where they help, in styles that preview your own image.
 - **Lets you fix the rest:** edit one area on its own, draw, add text and crop.
+- **Converts many images** at once into one zip, in English or European Portuguese.
 - **Exports** a PNG, a numbered painting guide, a colour list or a `.wplace` template.
 
 ![Anime character: original, nearest colour, Floyd-Steinberg, Pixel Studio](docs/img/anime.png)

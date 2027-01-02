@@ -6,12 +6,13 @@ import { ARTIST_PATTERNS } from '../dither/patterns'
 import { activeColors, nearest } from '../palette/palette'
 import { COLOR_ALGORITHMS } from '../settings/settings'
 import { state } from '../state'
-import type { ConversionPath } from '../types'
+import type { ConversionPath, SourceImage } from '../types'
 import { $ } from '../ui/dom'
+import { adjustPixels } from './adjust'
 
 // pixel art is converted at its true size: the original squares, or null
-function pixelArtSource(width: number, settings: Settings) {
-  const pix = state.sourceImage?.pix
+function pixelArtSource(width: number, settings: Settings, image = state.sourceImage) {
+  const pix = image?.pix
   if (!pix) return null
   // the simple conversion keeps the squares only at their own size
   if (settings.mode === 'faithful') return width === pix.w ? pix : null
@@ -30,8 +31,13 @@ export function conversionPath(width: number, settings: Settings): ConversionPat
 
 // Builds the request for the engine (see ../engine/convert.ts).
 // Also returns paletteIds, which translates the engine's indices back to palette indices.
-export function createJob(width: number, height: number, settings: Settings) {
-  const pixelArt = pixelArtSource(width, settings)
+export function createJob(
+  width: number,
+  height: number,
+  settings: Settings,
+  image: SourceImage = state.sourceImage,
+) {
+  const pixelArt = pixelArtSource(width, settings, image)
   const requested = [width, height]
   if (pixelArt) {
     width = pixelArt.w
@@ -45,7 +51,7 @@ export function createJob(width: number, height: number, settings: Settings) {
       ? 1
       : isFlat
         ? Math.max(1, Math.min(8, Math.floor(Math.sqrt(4e6 / (width * height)))))
-        : Math.max(1, Math.min(4, Math.floor(state.sourceImage.width / width)))
+        : Math.max(1, Math.min(4, Math.floor(image.width / width)))
 
   const canvas = document.createElement('canvas')
   canvas.width = width * scale
@@ -57,11 +63,15 @@ export function createJob(width: number, height: number, settings: Settings) {
     settings.grayscale ||
     settings.saturation !== 100 ||
     settings.contrast !== 100 ||
-    settings.brightness !== 100
+    settings.brightness !== 100 ||
+    settings.hue ||
+    (!pixelArt && settings.blur)
   if (recoloured || (!pixelArt && !isFlat)) {
-    context.filter = `grayscale(${settings.grayscale}%) saturate(${settings.saturation}%) contrast(${settings.contrast}%) brightness(${settings.brightness}%)`
+    context.filter = `grayscale(${settings.grayscale}%) saturate(${settings.saturation}%) contrast(${settings.contrast}%) brightness(${settings.brightness}%) hue-rotate(${settings.hue}deg)`
+    if (!pixelArt && settings.blur)
+      context.filter += ` blur(${((settings.blur + 1) * scale) / 2}px)`
   }
-  context.drawImage(pixelArt ? pixelArt.c : state.sourceImage, 0, 0, canvas.width, canvas.height)
+  context.drawImage(pixelArt ? pixelArt.c : image, 0, 0, canvas.width, canvas.height)
 
   let paletteIds = activeColors()
   if (settings.blackWhite) {
@@ -81,13 +91,15 @@ export function createJob(width: number, height: number, settings: Settings) {
     outputSize: resized ? requested : null,
     shade: !!ARTIST_PATTERNS[settings.pattern],
     shadeStrength: settings.ditherStrength / 100,
-    upscale: (width * scale) / state.sourceImage.width,
-    sizeRatio: width / (state.sourceImage.referenceWidth ?? state.sourceImage.width),
+    upscale: (width * scale) / image.width,
+    sizeRatio: width / (image.referenceWidth ?? image.width),
   }
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+  adjustPixels(pixels, canvas.width, settings, pixelArt ? 0 : scale)
   return {
     paletteIds,
     request: {
-      pixels: context.getImageData(0, 0, canvas.width, canvas.height).data,
+      pixels,
       width,
       height,
       scale,

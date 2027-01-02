@@ -536,3 +536,14 @@ body:not(.has-image) :is([data-panel="style"], [data-panel="adjust"]) > .body::b
 .maximised :is(#rail, .dock, .edge, #sheet) {
   display: none !important;
 }
+
+/* the tone curve over the histogram */
+#curve {
+  width: 100%;
+  height: auto;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 6px;
+  cursor: ns-resize;
+  touch-action: none;
+}

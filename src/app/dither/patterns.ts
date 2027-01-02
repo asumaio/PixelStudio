@@ -4,6 +4,8 @@ import { blueNoise } from './blue-noise'
 
 // Dithering: applied on top of the engine's solid colours, so changing it is instant.
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+// dots that grow from the middle of each cell, like a printed halftone
+const CLUSTER = [12, 5, 6, 13, 4, 0, 1, 7, 11, 3, 2, 8, 15, 10, 9, 14]
 
 // ordered dithering: the threshold (0..1) of the pixel at x, y
 export function ditherThreshold(pattern, x: number, y: number) {
@@ -13,6 +15,8 @@ export function ditherThreshold(pattern, x: number, y: number) {
       const coarse = BAYER4[((y >> 2) & 3) * 4 + ((x >> 2) & 3)]
       return (coarse + BAYER4[(y & 3) * 4 + (x & 3)] * 16 + 0.5) / 256
     }
+    case 'cluster':
+      return (CLUSTER[(y & 3) * 4 + (x & 3)] + 0.5) / 16
     case 'blue':
       return blueNoise(x, y)
     case 'bayer8': {
@@ -49,6 +53,52 @@ export const DIFFUSION_KERNELS = {
     [-1, 2, 2 / 32],
     [0, 2, 3 / 32],
     [1, 2, 2 / 32],
+  ],
+  sierraTwo: [
+    [1, 0, 4 / 16],
+    [2, 0, 3 / 16],
+    [-2, 1, 1 / 16],
+    [-1, 1, 2 / 16],
+    [0, 1, 3 / 16],
+    [1, 1, 2 / 16],
+    [2, 1, 1 / 16],
+  ],
+  jarvis: [
+    [1, 0, 7 / 48],
+    [2, 0, 5 / 48],
+    [-2, 1, 3 / 48],
+    [-1, 1, 5 / 48],
+    [0, 1, 7 / 48],
+    [1, 1, 5 / 48],
+    [2, 1, 3 / 48],
+    [-2, 2, 1 / 48],
+    [-1, 2, 3 / 48],
+    [0, 2, 5 / 48],
+    [1, 2, 3 / 48],
+    [2, 2, 1 / 48],
+  ],
+  stucki: [
+    [1, 0, 8 / 42],
+    [2, 0, 4 / 42],
+    [-2, 1, 2 / 42],
+    [-1, 1, 4 / 42],
+    [0, 1, 8 / 42],
+    [1, 1, 4 / 42],
+    [2, 1, 2 / 42],
+    [-2, 2, 1 / 42],
+    [-1, 2, 2 / 42],
+    [0, 2, 4 / 42],
+    [1, 2, 2 / 42],
+    [2, 2, 1 / 42],
+  ],
+  burkes: [
+    [1, 0, 8 / 32],
+    [2, 0, 4 / 32],
+    [-2, 1, 2 / 32],
+    [-1, 1, 4 / 32],
+    [0, 1, 8 / 32],
+    [1, 1, 4 / 32],
+    [2, 1, 2 / 32],
   ],
   sierraLite: [
     [1, 0, 2 / 4],

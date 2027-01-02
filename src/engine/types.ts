@@ -41,6 +41,16 @@ export interface Settings {
   ditherColor: string
   ditherPlacement: string
   colorMatching: string
+  /** How "Reduce only" measures which paint is closest, see MATCH_METHODS. */
+  reduceMatching: string
+  /** Error diffusion alternates direction on every row. */
+  serpentine: number
+  hue: number
+  sharpen: number
+  blur: number
+  curveShadows: number
+  curveMidtones: number
+  curveHighlights: number
 }
 
 /** The settings plus the values derived from the image. */

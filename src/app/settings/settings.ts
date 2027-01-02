@@ -29,6 +29,14 @@ const DEFAULT_SETTINGS = {
   ditherColor: 'auto',
   ditherPlacement: 'all', // 'all' or 'smooth': where classic patterns go
   colorMatching: 'balanced',
+  reduceMatching: 'accurate',
+  serpentine: 0,
+  hue: 0, // degrees
+  sharpen: 0,
+  blur: 0,
+  curveShadows: 0, // -50..50, how far the tone curve moves at each of its three points
+  curveMidtones: 0,
+  curveHighlights: 0,
 }
 
 // styles and projects saved by older versions use these short names

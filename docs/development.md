@@ -66,7 +66,7 @@ The heaviest loops are in `src/engine/wasm/kernels.c`; `kernels.ts` calls them. 
 - The shared state of the app is `state` (`src/app/state.ts`).
 - Settings are saved in styles and projects. If you rename one, add the old name to `LEGACY_SETTING_NAMES` in `src/app/settings/settings.ts`.
 - wplace is the only built-in palette (`src/app/palette/games.ts`). To add a style, add an entry to `src/app/settings/presets.ts` and list it in `STYLE_GROUPS`.
-- Code, comments and interface are in English. Commit and PR titles say what changes, for example `fix(engine): keep thin outlines`.
+- Code, comments and interface are in English. Every new phrase of the interface also needs its Portuguese one in `src/app/ui/pt.ts`. Commit and PR titles say what changes, for example `fix(engine): keep thin outlines`.
 
 ## Tests
 

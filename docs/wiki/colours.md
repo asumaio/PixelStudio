@@ -23,6 +23,20 @@ In **Adjust**, under **Colour**.
 
 It is not offered by every style.
 
+## Closest colour by
+
+**Reduce only** and **Dithered** have their own choice, also under **Colour**: how to measure which of your colours is closest.
+
+| Choice          | What it does                                                              |
+| --------------- | ------------------------------------------------------------------------- |
+| Most accurate   | shortlists in OKLab and lets CIEDE2000 decide. The default                |
+| OKLab           | distance in OKLab                                                         |
+| CIEDE2000       | the international colour difference, over every colour                    |
+| CIE94, CIELAB   | older and simpler international differences                               |
+| Redmean (fast)  | a quick weighting of red, green and blue. What Pixel Studio used before   |
+| Weighted RGB    | red, green and blue weighted as brightness                                |
+| Plain RGB       | the plain distance between the numbers                                    |
+
 ## Your own palettes
 
 wplace is the only palette built in. For bplace, PixelCanvas, PixelPlanet or anything else, press **New**, give the palette a name, paste hex codes (`#000000 #ffffff …`, between 2 and 200) and press **Save palette**. **Edit** changes or deletes it. Palettes are saved in this browser and inside projects.
