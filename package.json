@@ -18,8 +18,6 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "vite build && node tests/e2e/smoke.js",
-    "vote:render": "vite build && node vote/render.js",
-    "vote:report": "node vote/report.js",
     "images": "vite build && node docs/make-images.js"
   },
   "devDependencies": {

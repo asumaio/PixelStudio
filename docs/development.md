@@ -37,8 +37,6 @@ src/
     export/     PNG, painting guide, wplace template, projects
     text/       the pixel text tool
     ui/         buttons, panels, keyboard, icons
-  vote/         the community vote page
-  tuned.json    preset values chosen by the community vote
 ```
 
 ## How a conversion works

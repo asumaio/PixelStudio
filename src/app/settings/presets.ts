@@ -1,6 +1,5 @@
 /** Built-in styles and the "Adjust" sliders. */
 
-import tuned from '../../tuned.json'
 import type { ConversionPath, Preset } from '../types'
 import { withDefaults } from './settings'
 
@@ -172,9 +171,6 @@ export const PRESETS: Preset[] = [
 ]
 
 export const SLIDER_GROUPS = ['Colour', 'Detail', 'Background and border', 'Tone curve']
-
-// settings the community vote chose over the ones above (see vote/evolve.js)
-for (const preset of PRESETS) Object.assign(preset.settings ?? {}, tuned.presets[preset.id])
 
 // [setting, label, minimum, maximum, group, what it does]
 export const SLIDERS: [string, string, number, number, number, string][] = [

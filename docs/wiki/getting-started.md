@@ -28,7 +28,7 @@ The size matters more than any other setting. Small art loses faces and text, la
 - **Middle:** your artwork. Over it are undo and redo, compare with the original, grid, zoom, fit and maximise.
 - **Right:** **Adjust** and **Colours used**.
 - **Bottom:** the **Palette**.
-- **Top:** **File** (open image or project, save project), **Settings**, **Help** (shortcuts, community vote, Discord, coffee) and **Export**.
+- **Top:** **File** (open image or project, save project), **Settings**, **Help** (shortcuts, Discord, coffee) and **Export**.
 
 Drag a panel by its title to another side, or use its **⋯** menu. Drag the lines between panels to resize them, click a title to collapse a panel, and use the small arrows at the edges of the canvas to hide a whole side. The layout is remembered; **Settings → Reset layout** brings it back.
 

@@ -10,7 +10,6 @@ export const PT: Record<string, string> = {
   Settings: 'Definições',
   Help: 'Ajuda',
   Shortcuts: 'Atalhos',
-  'Vote to train the converter': 'Votar para treinar o conversor',
   'Join the Discord server': 'Entrar no servidor de Discord',
   'Buy me a coffee': 'Paga-me um café',
   Export: 'Exportar',
